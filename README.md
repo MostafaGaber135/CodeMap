@@ -1,25 +1,27 @@
-# Code Map
+# CodeMap
 
-[![Live Demo](https://img.shields.io/badge/Live-Demo-blue)](https://code-map-seven.vercel.app/)
+[![Live Demo](https://img.shields.io/badge/Live-Demo-blue)](https://code-map-psi.vercel.app/)
 
-**Code Map** is a modern web application designed to organize and simplify learning for developers by showcasing structured learning paths and roadmaps. Easily browse curated tracks based on technologies with a simple and interactive UI.
+**CodeMap** is a free learning platform that guides developers through structured roadmaps. Each roadmap groups free courses and playlists by topic, in both Arabic and English, so learners always know what to study next.
 
 ## ✨ Features
 
-- Browse structured learning paths and roadmaps for developers.
-- Modern UI built with Next.js.
-- Data storage and management using Supabase.
-- Responsive design (works perfectly on all screens).
-- Fast performance and seamless deployment via Vercel.
+- **6 learning roadmaps:** Frontend, Backend, Mobile App (Flutter), Networking & Network Engineering, Cyber Security, and Kids Programming.
+- **Curated free resources** for each roadmap, grouped by topic (for example HTML, CSS, JavaScript and React in the Frontend roadmap).
+- **Arabic and English content**, with every resource tagged by language and by whether it is free.
+- **Content managed in Supabase**, so new roadmaps and resources go live without a redeploy.
+- **SEO metadata and Open Graph tags** for better search and link previews.
+- **Responsive design** built with Material UI.
 
 ## 🚀 Live Demo
 
-[https://code-map-seven.vercel.app/](https://code-map-psi.vercel.app/)
+[https://code-map-psi.vercel.app/](https://code-map-psi.vercel.app/)
 
 ## 🛠️ Tech Stack
 
-- **Frontend:** [Next.js](https://nextjs.org/)
-- **Backend as a Service:** [Supabase](https://supabase.com/)
+- **Framework:** [Next.js 15](https://nextjs.org/) (App Router) with TypeScript
+- **UI:** [Material UI](https://mui.com/)
+- **Backend as a Service:** [Supabase](https://supabase.com/) (PostgreSQL)
 - **Deployment:** [Vercel](https://vercel.com/)
 
 ## 📦 Getting Started
@@ -27,62 +29,96 @@
 To run the project locally, follow these steps:
 
 1. **Clone the repository**
+
     ```bash
-    git clone https://github.com/username/code-map.git
-    cd code-map
+    git clone https://github.com/MostafaGaber135/CodeMap.git
+    cd CodeMap
     ```
 
 2. **Install dependencies**
+
     ```bash
     npm install
     ```
 
-3. **Setup Supabase**
-    - Create a new project on [Supabase](https://supabase.com/).
-    - Set up the required tables (e.g., `learning_paths`, `technologies`, etc.).
-    - Get your Supabase project API keys (`SUPABASE_URL`, `SUPABASE_ANON_KEY`).
+3. **Set up Supabase**
+
+    Create a new project on [Supabase](https://supabase.com/) with two tables:
+
+    | Table | Columns |
+    | --- | --- |
+    | `learning_paths` | `id` (uuid), `created_at`, `title`, `slug`, `description`, `duration`, `technologies` (text[]), `icon_type` |
+    | `learning_videos` | `id`, `path_id` (references `learning_paths.id`), `section`, `title`, `instructor`, `language`, `link`, `is_free` |
+
+    The app only reads from these tables, so enable Row Level Security and allow public reads only:
+
+    ```sql
+    create policy "Public read learning_paths"
+    on public.learning_paths for select
+    to anon, authenticated
+    using (true);
+
+    create policy "Public read learning_videos"
+    on public.learning_videos for select
+    to anon, authenticated
+    using (true);
+
+    alter table public.learning_paths enable row level security;
+    alter table public.learning_videos enable row level security;
+    ```
 
 4. **Create a `.env.local` file**
+
     ```env
     NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
     NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
     ```
 
 5. **Run the development server**
+
     ```bash
     npm run dev
     ```
 
 6. Open [http://localhost:3000](http://localhost:3000) in your browser to see the app.
 
+## 📜 Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Build for production |
+| `npm run start` | Run the production build |
+| `npm run lint` | Run ESLint |
+
 ## 🗂️ Folder Structure
 
 ```text
-app/
-├── _components/              # Reusable React components
+src/
+├── app/
+│   ├── (Legal & Policies)/      # Help, privacy and terms pages
+│   │   ├── help/page.tsx
+│   │   ├── privacy/page.tsx
+│   │   └── terms/page.tsx
+│   │
+│   ├── _components/             # Reusable UI sections
+│   │   ├── hero/                # Landing hero
+│   │   ├── learningPaths/       # Roadmap cards on the home page
+│   │   ├── aboutus/             # "Why CodeMap?" section
+│   │   ├── TrackHeader/         # Header of a roadmap page
+│   │   ├── TrackRoadmap/        # Roadmap steps
+│   │   └── footer/
+│   │
+│   ├── track/[title]/page.tsx   # Roadmap page, loaded by slug
+│   ├── interfaces/              # TypeScript types (learning path, track, video)
+│   ├── utils/supabaseClient.ts  # Supabase client
+│   ├── layout.tsx               # Root layout and SEO metadata
+│   ├── page.tsx                 # Home page
+│   └── not-found.tsx            # 404 page
 │
-├── learningPaths/            # Pages related to all learning paths
-│   ├── page.tsx.tsx
-│   └── TrackHeader/
-│       └── page.tsx
-│
-├── TrackRoadmap/             # Roadmap views for tracks
-│   ├── page.tsx
-│   └── TrackStep/
-│       └── page.tsx
-│
-├── (Legal & Policies)/       # Legal and help pages
-│   ├── help/
-│   │   └── page.tsx
-│   ├── privacy/
-│   │   └── page.tsx
-│   └── terms/
-│       └── page.tsx
-│
-├── track\[title]/            # Dynamic routing for tracks
-│   └── [subtrackId]/         # Nested dynamic routing for subtracks
-│       ├── page.tsx
-│       └── index.tsx
-│
-├── utils/
-│   └── supabaseClient.ts     # Supabase client configuration
+└── theme.ts                     # Material UI theme
+```
+
+## 👤 Author
+
+Built by **Mostafa Gaber**: [GitHub](https://github.com/MostafaGaber135) · [LinkedIn](https://linkedin.com/in/mostafagaberahmed)
