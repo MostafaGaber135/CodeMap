@@ -1,3 +1,4 @@
+import { dayToDate } from "../logic/days";
 import type { AppLocale } from "./routing";
 
 // Dates in the learner's own time zone, with Western digits in both languages (like the code
@@ -5,12 +6,11 @@ import type { AppLocale } from "./routing";
 
 /** "26 December" / "26 ديسمبر" for a local day like "2026-12-26"; the year only when it differs. */
 export function formatDay(locale: AppLocale, day: string, now: Date = new Date()): string {
-  const [y, m, d] = day.split("-").map(Number);
-  const date = new Date(y, m - 1, d, 12);
+  const date = dayToDate(day);
   return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "long",
-    ...(y !== now.getFullYear() ? { year: "numeric" } : {}),
+    ...(date.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}),
     numberingSystem: "latn",
   }).format(date);
 }

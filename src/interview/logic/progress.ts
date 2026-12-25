@@ -1,32 +1,37 @@
-import { getQuestion, itemsForTopic, studyRoute, topics, type StudyItem, type TopicId } from "../content";
+import { getQuestion, getTopic, itemsForTopic, studyRoute, topics, type ItemRef, type StudyItem, type Topic, type TopicId } from "../content";
 import type { AppData } from "../storage/schema";
+import { isStillLearning } from "./review";
 
 export type ItemStatus = "new" | "review" | "done";
 
 /** done: known and not scheduled again. review: missed, or still in the review steps. */
-export function itemStatus(item: Pick<StudyItem, "kind" | "id">, data: AppData): ItemStatus {
-  if (item.kind === "question") {
-    const q = data.questions[item.id];
-    if (!q) return "new";
-    return q.status === "known" && !q.review ? "done" : "review";
+export function itemStatus({ kind, id }: ItemRef, data: AppData): ItemStatus {
+  if (kind === "question") {
+    const record = data.questions[id];
+    if (!record) return "new";
+    return isStillLearning(record) ? "review" : "done";
   }
-  const c = data.challenges[item.id];
-  return !c ? "new" : c.passed ? "done" : "review";
+  const record = data.challenges[id];
+  if (!record) return "new";
+  return record.passed ? "done" : "review";
 }
 
 export interface TopicProgress {
   done: number;
   total: number;
+  /** At least one step was tried. */
   started: boolean;
+  finished: boolean;
 }
 
 export function topicProgress(topic: TopicId, data: AppData): TopicProgress {
-  const items = itemsForTopic(topic);
-  const statuses = items.map((i) => itemStatus(i, data));
+  const statuses = itemsForTopic(topic).map((item) => itemStatus(item, data));
+  const done = statuses.filter((s) => s === "done").length;
   return {
-    done: statuses.filter((s) => s === "done").length,
-    total: items.length,
+    done,
+    total: statuses.length,
     started: statuses.some((s) => s !== "new"),
+    finished: statuses.length > 0 && done === statuses.length,
   };
 }
 
@@ -37,22 +42,21 @@ export function hasAnyProgress(data: AppData): boolean {
 /** The first step on the route that is not done yet: new steps before ones to review. */
 export function nextItem(data: AppData): StudyItem | null {
   return (
-    studyRoute.find((i) => itemStatus(i, data) === "new") ??
-    studyRoute.find((i) => itemStatus(i, data) === "review") ??
+    studyRoute.find((item) => itemStatus(item, data) === "new") ??
+    studyRoute.find((item) => itemStatus(item, data) === "review") ??
     null
   );
 }
 
-/** Topics with questions still to learn (missed or in review), most first. */
-export function weakTopicsNow(data: AppData): { topic: TopicId; count: number }[] {
+/** Topics with questions still to learn, most first; the same number in route order. */
+export function topicsToImprove(data: AppData): { topic: Topic; count: number }[] {
   const counts = new Map<TopicId, number>();
   for (const [id, record] of Object.entries(data.questions)) {
-    if (record.status !== "unknown" && !record.review) continue;
-    const q = getQuestion(id);
-    if (q) counts.set(q.topic, (counts.get(q.topic) ?? 0) + 1);
+    const question = getQuestion(id);
+    if (question && isStillLearning(record)) counts.set(question.topic, (counts.get(question.topic) ?? 0) + 1);
   }
-  const order = topics.map((t) => t.id);
+  const routeIndex = (id: TopicId) => topics.findIndex((t) => t.id === id);
   return [...counts.entries()]
-    .map(([topic, count]) => ({ topic, count }))
-    .sort((a, b) => b.count - a.count || order.indexOf(a.topic) - order.indexOf(b.topic));
+    .sort(([topicA, a], [topicB, b]) => b - a || routeIndex(topicA) - routeIndex(topicB))
+    .map(([id, count]) => ({ topic: getTopic(id), count }));
 }

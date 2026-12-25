@@ -1,44 +1,37 @@
 // Mock interview logic, pure and testable. The session is saved in the storage layer, and its
 // clock is wall time (endsAt), so leaving and coming back keeps both the place and the time.
 
-import type { Level, Question } from "../content/types";
+import { getQuestion, getTopic, type Question, type Topic, type TopicId } from "../content";
 import type { AppData, MockAnswer, MockConfig, MockRecord, MockSession } from "../storage/schema";
+import { isStillLearning } from "./review";
 
 export const MOCK_COUNTS = [5, 10, 15] as const;
 export const SECONDS_PER_QUESTION = 120;
 
-export interface MockFilter {
-  topic: string | null;
-  level: Level | null;
-}
-
-export function questionsFor(filter: MockFilter, questions: Question[]): Question[] {
-  return questions.filter((q) => (!filter.topic || q.topic === filter.topic) && (!filter.level || q.level === filter.level));
+function shuffled<T>(list: T[], random: () => number): T[] {
+  const result = [...list];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
 }
 
 /**
- * Picks the interview questions: ones you did not know first, then new ones, then known ones,
+ * Picks the interview questions: ones still being learned first, then new ones, then known ones,
  * shuffled within each group. `random` is injectable for tests.
  */
 export function pickQuestions(data: AppData, pool: Question[], count: number, random: () => number = Math.random): string[] {
-  const shuffle = <T,>(list: T[]) => {
-    const a = [...list];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  };
   const missed: string[] = [];
   const fresh: string[] = [];
   const known: string[] = [];
   for (const q of pool) {
-    const r = data.questions[q.id];
-    if (!r) fresh.push(q.id);
-    else if (r.status === "unknown" || r.review) missed.push(q.id);
+    const record = data.questions[q.id];
+    if (!record) fresh.push(q.id);
+    else if (isStillLearning(record)) missed.push(q.id);
     else known.push(q.id);
   }
-  return [...shuffle(missed), ...shuffle(fresh), ...shuffle(known)].slice(0, count);
+  return [missed, fresh, known].flatMap((group) => shuffled(group, random)).slice(0, count);
 }
 
 export function createSession(config: MockConfig, questionIds: string[], now: Date, id: string): MockSession {
@@ -74,9 +67,8 @@ export function reveal(session: MockSession, now: Date): MockSession {
 
 /** Records an answer and moves on. Returns null when that was the last question. */
 export function answer(session: MockSession, value: MockAnswer, now: Date): MockSession | null {
-  const id = session.questionIds[session.index];
-  const answers = { ...session.answers, [id]: value };
   if (session.index + 1 >= session.questionIds.length) return null;
+  const answers = { ...session.answers, [session.questionIds[session.index]]: value };
   return { ...session, answers, index: session.index + 1, revealed: false, updatedAt: now.toISOString() };
 }
 
@@ -92,14 +84,15 @@ export function toResult(session: MockSession, finalAnswers: Record<string, Mock
   };
 }
 
+export function knownCount(result: Pick<MockRecord, "answers">): number {
+  return result.answers.filter((a) => a.answer === "known").length;
+}
+
 /** Topics with at least one missed or skipped question, weakest first. */
-export function weakTopics(
-  result: Pick<MockRecord, "answers">,
-  topicOf: (questionId: string) => string | undefined
-): { topic: string; missed: number; asked: number }[] {
-  const byTopic = new Map<string, { missed: number; asked: number }>();
+export function weakTopics(result: Pick<MockRecord, "answers">): { topic: Topic; missed: number; asked: number }[] {
+  const byTopic = new Map<TopicId, { missed: number; asked: number }>();
   for (const { questionId, answer: a } of result.answers) {
-    const topic = topicOf(questionId);
+    const topic = getQuestion(questionId)?.topic;
     if (!topic) continue;
     const entry = byTopic.get(topic) ?? { missed: 0, asked: 0 };
     entry.asked += 1;
@@ -108,6 +101,6 @@ export function weakTopics(
   }
   return [...byTopic.entries()]
     .filter(([, v]) => v.missed > 0)
-    .map(([topic, v]) => ({ topic, ...v }))
+    .map(([topic, v]) => ({ topic: getTopic(topic), ...v }))
     .sort((a, b) => b.missed / b.asked - a.missed / a.asked || b.missed - a.missed);
 }

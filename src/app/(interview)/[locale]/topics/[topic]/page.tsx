@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { getTopic, plain, topics } from "@/interview/content";
 import { pageMetadata } from "@/interview/i18n/metadata";
 import { Link } from "@/interview/i18n/navigation";
-import type { AppLocale } from "@/interview/i18n/routing";
+import { pageLocale } from "@/interview/i18n/page";
 import { LineBadge } from "@/interview/components/ui/LineBadge";
 import { CourseList } from "@/interview/components/topic/CourseList";
 import { InlineText } from "@/interview/components/ui/RichText";
@@ -19,17 +19,14 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { locale, topic: id } = await params;
-  const topic = getTopic(id);
-  if (!topic) return {};
-  return pageMetadata(locale as AppLocale, `/topics/${topic.id}`, plain(topic.title, locale as AppLocale), plain(topic.summary, locale as AppLocale));
+  const locale = await pageLocale(params);
+  const topic = getTopic((await params).topic);
+  return topic ? pageMetadata(locale, `/topics/${topic.id}`, plain(topic.title, locale), plain(topic.summary, locale)) : {};
 }
 
 export default async function TopicPage({ params }: { params: Params }) {
-  const { locale: l, topic: id } = await params;
-  const locale = l as AppLocale;
-  setRequestLocale(locale);
-  const topic = getTopic(id);
+  const locale = await pageLocale(params);
+  const topic = getTopic((await params).topic);
   if (!topic) notFound();
   const t = await getTranslations("topic");
 
@@ -48,7 +45,7 @@ export default async function TopicPage({ params }: { params: Params }) {
         <InlineText text={topic.summary[locale]} />
       </p>
       <div className="mt-10">
-        <TopicSteps topicId={topic.id} color={topic.track === "javascript" ? "js" : "react"} />
+        <TopicSteps topicId={topic.id} track={topic.track} />
       </div>
       <CourseList track={topic.track} />
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "../../i18n/navigation";
 import { markQuestion } from "../../storage/actions";
@@ -8,6 +8,7 @@ import type { ReviewOutcome } from "../../logic/review";
 import { useData } from "../../storage/store";
 import { buttonPrimary, linkSecondary } from "../ui/styles";
 import { SelfCheck } from "./SelfCheck";
+import { useRevealAnswer } from "./use-reveal-answer";
 
 interface Props {
   questionId: string;
@@ -21,16 +22,9 @@ interface Props {
 export function QuestionPractice({ questionId, answer, next, backHref }: Props) {
   const t = useTranslations("question");
   const data = useData();
-  const [revealed, setRevealed] = useState(false);
+  const { revealed, reveal, answerHeading } = useRevealAnswer();
   const [outcome, setOutcome] = useState<ReviewOutcome | null>(null);
-  const answerHeading = useRef<HTMLHeadingElement>(null);
   const saved = data.questions[questionId]?.status ?? null;
-
-  function reveal() {
-    setRevealed(true);
-    // Move focus to the answer so keyboard and screen reader users land on it.
-    requestAnimationFrame(() => answerHeading.current?.focus());
-  }
 
   return (
     <div>

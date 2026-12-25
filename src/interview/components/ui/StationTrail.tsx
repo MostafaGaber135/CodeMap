@@ -10,7 +10,6 @@ export function StationTrail({ topicId }: { topicId: TopicId }) {
   const t = useTranslations("common");
   const text = useLocalized();
   const topic = getTopic(topicId);
-  if (!topic) return null;
   return (
     <nav aria-label={t("trailLabel")} className="flex flex-wrap items-center gap-2 text-sm">
       <LineBadge track={topic.track} />

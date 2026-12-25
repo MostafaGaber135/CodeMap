@@ -1,7 +1,8 @@
 // Export and import: the whole document as one file, and a merge that keeps the newer copy of each
 // record. The same merge is what an account sync will need later.
 
-import { DATA_VERSION, LIMITS, sanitizeData, type AppData } from "./schema";
+import { sanitizeData } from "./parse";
+import { DATA_VERSION, LIMITS, type AppData } from "./schema";
 
 const FILE_APP = "codemap";
 
@@ -32,29 +33,24 @@ export function parseImport(text: string): ImportResult {
   return { ok: true, data: sanitizeData((file as { data?: unknown }).data) };
 }
 
-function newer<T extends { updatedAt: string }>(a: T | undefined, b: T | undefined): T | undefined {
-  if (!a) return b;
-  if (!b) return a;
-  return Date.parse(b.updatedAt) > Date.parse(a.updatedAt) ? b : a;
+/** A copy without a time never wins over one that has it. */
+function isNewer(copy: { updatedAt?: string }, than: { updatedAt?: string } | undefined): boolean {
+  if (!copy.updatedAt) return false;
+  return !than?.updatedAt || Date.parse(copy.updatedAt) > Date.parse(than.updatedAt);
 }
 
-function mergeRecords<T extends { updatedAt: string }>(a: Record<string, T>, b: Record<string, T>): Record<string, T> {
-  const out: Record<string, T> = {};
-  for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
-    const winner = newer(a[key], b[key]);
-    if (winner) out[key] = winner;
+function mergeRecords<T extends { updatedAt: string }>(local: Record<string, T>, incoming: Record<string, T>): Record<string, T> {
+  const merged = { ...local };
+  for (const [key, record] of Object.entries(incoming)) {
+    if (isNewer(record, local[key])) merged[key] = record;
   }
-  return out;
+  return merged;
 }
 
 /** Merges `incoming` into `local`: per record the newer one wins. The local unfinished interview stays. */
 export function mergeData(local: AppData, incoming: AppData): AppData {
   const mocks = new Map(local.mocks.map((m) => [m.id, m]));
   for (const m of incoming.mocks) if (!mocks.has(m.id)) mocks.set(m.id, m);
-  const prefs =
-    incoming.prefs.updatedAt && (!local.prefs.updatedAt || Date.parse(incoming.prefs.updatedAt) > Date.parse(local.prefs.updatedAt))
-      ? incoming.prefs
-      : local.prefs;
   return {
     version: DATA_VERSION,
     questions: mergeRecords(local.questions, incoming.questions),
@@ -62,6 +58,6 @@ export function mergeData(local: AppData, incoming: AppData): AppData {
     notes: mergeRecords(local.notes, incoming.notes),
     mocks: [...mocks.values()].sort((a, b) => a.finishedAt.localeCompare(b.finishedAt)).slice(-LIMITS.mocks),
     mockSession: local.mockSession,
-    prefs,
+    prefs: isNewer(incoming.prefs, local.prefs) ? incoming.prefs : local.prefs,
   };
 }
