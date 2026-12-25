@@ -1,5 +1,5 @@
-import { afterAll, describe, expect, it } from "vitest";
-import { challenges, courses, questions, topics, tracks } from ".";
+import { describe, expect, it } from "vitest";
+import { challenges, courses, getChallenge, questions, topics, tracks, type Challenge } from ".";
 import { findContentProblems, type ContentSet } from "./validate";
 import { loadHarness } from "../testing/load-harness";
 import { wrongSolutions } from "../testing/wrong-solutions";
@@ -26,56 +26,42 @@ describe("content check", () => {
   });
 });
 
+const runSuite = loadHarness();
+
+/** Runs code against a challenge's tests and returns whether each one passed. */
+async function runTests(challenge: Challenge, code: string): Promise<boolean[]> {
+  const result = await runSuite({
+    code,
+    functionName: challenge.functionName,
+    tests: challenge.tests.map((t) => ({ code: t.code, expected: t.expected })),
+  });
+  if (result.kind !== "done") throw new Error(`the run ended with ${result.kind}`);
+  return result.tests.map((t) => t.pass);
+}
+
 describe("challenges", () => {
-  const runSuite = loadHarness();
-
-  for (const c of challenges) {
-    const request = (code: string) => ({
-      code,
-      functionName: c.functionName,
-      tests: c.tests.map((t) => ({ code: t.code, expected: t.expected })),
+  for (const challenge of challenges) {
+    it(`${challenge.id}: the reference solution passes every test`, async () => {
+      expect(await runTests(challenge, challenge.solution)).toEqual(challenge.tests.map(() => true));
     });
 
-    it(`${c.id}: the reference solution passes every test`, async () => {
-      const result = await runSuite(request(c.solution));
-      expect(result.kind).toBe("done");
-      if (result.kind === "done") expect(result.tests.map((t) => t.pass)).toEqual(c.tests.map(() => true));
-    });
-
-    it(`${c.id}: the starter code fails (the tests really test something)`, async () => {
-      const result = await runSuite(request(c.starter));
-      expect(result.kind).toBe("done");
-      if (result.kind === "done") expect(result.tests.some((t) => !t.pass)).toBe(true);
+    it(`${challenge.id}: the starter code fails (the tests really test something)`, async () => {
+      expect(await runTests(challenge, challenge.starter)).toContain(false);
     });
   }
 });
 
 describe("common wrong answers fail clearly", () => {
-  const runSuite = loadHarness();
-  const report: string[] = [];
-  afterAll(() => {
-    if (process.env.SHOW_WRONG) console.info(report.join("\n"));
-  });
-
   it("every challenge has wrong answers to check", () => {
     for (const c of challenges) expect(wrongSolutions.some((w) => w.challengeId === c.id)).toBe(true);
   });
 
-  for (const w of wrongSolutions) {
-    it(`${w.challengeId}: ${w.mistake}`, async () => {
-      const c = challenges.find((x) => x.id === w.challengeId);
-      expect(c).toBeDefined();
-      if (!c) return;
-      const result = await runSuite({
-        code: w.code,
-        functionName: c.functionName,
-        tests: c.tests.map((t) => ({ code: t.code, expected: t.expected })),
-      });
-      expect(result.kind).toBe("done");
-      const failing = result.kind === "done" ? result.tests.filter((t) => !t.pass).length : 0;
-      report.push(`${c.id} | ${w.mistake} | passes ${c.tests.length - failing} of ${c.tests.length}`);
-      if (process.env.SHOW_WRONG) console.info(`[wrong answer] ${c.id} | ${w.mistake} | passes ${c.tests.length - failing} of ${c.tests.length}`);
-      expect(failing).toBeGreaterThanOrEqual(w.minFailing);
+  for (const wrong of wrongSolutions) {
+    it(`${wrong.challengeId}: ${wrong.mistake}`, async () => {
+      const challenge = getChallenge(wrong.challengeId);
+      if (!challenge) throw new Error(`no challenge called ${wrong.challengeId}`);
+      const failing = (await runTests(challenge, wrong.code)).filter((pass) => !pass).length;
+      expect(failing).toBeGreaterThanOrEqual(wrong.minFailing);
     });
   }
 });

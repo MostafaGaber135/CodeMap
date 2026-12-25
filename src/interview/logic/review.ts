@@ -23,10 +23,6 @@ export function isStillLearning(record: QuestionRecord | undefined): boolean {
   return !!record && (record.status === "unknown" || !!record.review);
 }
 
-export function isDue(record: QuestionRecord | undefined, on: string): boolean {
-  return !!record?.review && record.review.dueOn <= on;
-}
-
 /** The new record after an answer, and what to tell the learner. Pure. */
 export function answerQuestion(
   record: QuestionRecord | undefined,

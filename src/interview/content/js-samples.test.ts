@@ -1,19 +1,15 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { BROWSER_TIMEOUT_MS, createBrowserWindow, type BrowserWindow } from "../testing/browser-window";
 import { questions } from "./questions";
 
 // Runs every JavaScript question's code exactly as written and compares what it prints with the
-// stated output. A browser DOM (jsdom) is available, for the DOM, events and storage station.
-// It is set up inside the test with a generous timeout: on a busy machine jsdom can take longer
-// to start than Vitest allows a worker to start.
+// stated output. A browser DOM is available, for the DOM, events and storage station.
 
-type Win = Window & typeof globalThis;
-let win: Win;
+let win: BrowserWindow;
 
 beforeAll(async () => {
-  // @ts-expect-error -- jsdom ships no type declarations; this test only needs its window.
-  const { JSDOM } = (await import("jsdom")) as { JSDOM: new (html: string, options: { url: string }) => { window: Win } };
-  win = new JSDOM("<!doctype html><html><body></body></html>", { url: "http://localhost/" }).window;
-}, 180_000);
+  win = await createBrowserWindow();
+}, BROWSER_TIMEOUT_MS);
 
 /**
  * Logged values must be primitives: browsers and Node print objects and arrays differently, so

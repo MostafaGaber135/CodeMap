@@ -13,7 +13,7 @@ function stations(titles: [string, string][], sub: string): MapStationInput[] {
   return titles.map(([id, title], i) => ({ id, title, track: i < 7 && !id.startsWith("r-") ? "javascript" : "react", subSample: sub }));
 }
 
-const today = {
+const six = {
   ar: stations(
     [
       ["types", "الأنواع والمقارنة"],
@@ -38,7 +38,7 @@ const today = {
   ),
 };
 
-/** About twice today's map: what step 3 may grow to. */
+/** As many stations as the site has. */
 const twelve = {
   ar: stations(
     [
@@ -78,7 +78,7 @@ const twelve = {
 
 describe("topic map layout", () => {
   for (const [name, set] of [
-    ["6 stations", today],
+    ["6 stations", six],
     ["12 stations", twelve],
   ] as const) {
     for (const locale of ["ar", "en"] as const) {
@@ -93,13 +93,13 @@ describe("topic map layout", () => {
   }
 
   it("has no large empty band: the desktop map is only as tall as its content", () => {
-    const [, , w, h] = wideLayout(tracks, today.ar, "rtl").viewBox;
+    const [, , w, h] = wideLayout(tracks, six.ar, "rtl").viewBox;
     expect(h / w).toBeLessThan(0.36);
   });
 
   it("keeps the line badge clear of the first station", () => {
     for (const dir of ["rtl", "ltr"] as const) {
-      const layout = wideLayout(tracks, today.ar, dir);
+      const layout = wideLayout(tracks, six.ar, dir);
       const badge = layout.badges[0];
       const first = layout.stations[0];
       const gap = Math.abs(badge.x - first.x) - badge.width / 2 - 27;
@@ -108,8 +108,8 @@ describe("topic map layout", () => {
   });
 
   it("runs left to right in English and right to left in Arabic", () => {
-    const ar = wideLayout(tracks, today.ar, "rtl").stations;
-    const en = wideLayout(tracks, today.en, "ltr").stations;
+    const ar = wideLayout(tracks, six.ar, "rtl").stations;
+    const en = wideLayout(tracks, six.en, "ltr").stations;
     expect(ar[0].x).toBeGreaterThan(ar[1].x);
     expect(en[0].x).toBeLessThan(en[1].x);
   });

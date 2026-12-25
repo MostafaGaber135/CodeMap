@@ -129,6 +129,8 @@ export function useStorageStatus(): StorageStatus {
   );
 }
 
+const noop = () => () => {};
+
 /** True after hydration. Saved data only exists in the browser, so server HTML shows defaults. */
 export function useIsClient(): boolean {
   return useSyncExternalStore(
@@ -137,4 +139,3 @@ export function useIsClient(): boolean {
     () => false
   );
 }
-const noop = () => () => {};
