@@ -1,25 +1,20 @@
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { pageMetadata } from "@/interview/i18n/metadata";
 import { Link } from "@/interview/i18n/navigation";
-import { routing, type AppLocale } from "@/interview/i18n/routing";
+import { pageLocale, type LocalePageProps } from "@/interview/i18n/page";
 import { linkSecondary } from "@/interview/components/ui/styles";
 import { HomeDue } from "@/interview/components/home/HomeDue";
 import { InlineText } from "@/interview/components/ui/RichText";
 import { StartButton } from "@/interview/components/home/StartButton";
 import { TopicMap } from "@/interview/components/home/TopicMap";
 
-type Params = Promise<{ locale: string }>;
-
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { locale } = await params;
-  return hasLocale(routing.locales, locale) ? pageMetadata(locale, "") : {};
+export async function generateMetadata({ params }: LocalePageProps): Promise<Metadata> {
+  return pageMetadata(await pageLocale(params), "");
 }
 
-export default async function InterviewHome({ params }: { params: Params }) {
-  const locale = (await params).locale as AppLocale;
-  setRequestLocale(locale);
+export default async function InterviewHome({ params }: LocalePageProps) {
+  await pageLocale(params);
   const t = await getTranslations("home");
   const tm = await getTranslations("map");
 
