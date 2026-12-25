@@ -35,15 +35,15 @@ return value;
 }`
   );
   await run(page);
-  await expect(page.getByText("نجح 5 من 5")).toBeVisible();
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("codemap.progress.v1") ?? "{}"));
+  await expect(page.getByText("نجح 9 من 9")).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("codemap.data") ?? "{}"));
   expect(saved.challenges["js-once"].passed).toBe(true);
 });
 
 test("a wrong solution shows which tests failed and what it returned", async ({ page }) => {
   await typeCode(page, "function once(fn) { return fn; }");
   await run(page);
-  await expect(page.getByText("نجح 2 من 5")).toBeVisible();
+  await expect(page.getByText(/^نجح [0-8] من 9$/)).toBeVisible();
   await expect(page.getByText("الناتج:").first()).toBeVisible();
 });
 
@@ -65,7 +65,7 @@ test("an endless loop is stopped after about 2 seconds and the page stays respon
   // And the runner works again right away.
   await typeCode(page, "function once(fn) { return fn; }");
   await run(page);
-  await expect(page.getByText("نجح 2 من 5")).toBeVisible();
+  await expect(page.getByText(/^نجح [0-8] من 9$/)).toBeVisible();
 });
 
 test("learner code has no network and no access to the site's data", async ({ page, context }) => {

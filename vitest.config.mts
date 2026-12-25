@@ -8,5 +8,8 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
     environment: "node",
+    // One file at a time: other projects' tests may be running on this machine, and the jsdom
+    // file is slow to start when it has to share the CPU.
+    fileParallelism: false,
   },
 });

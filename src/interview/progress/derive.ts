@@ -1,15 +1,17 @@
-import { getQuestion, itemsForTopic, questions, studyRoute, type StudyItem, type TopicId } from "../content";
-import type { MockResult, ProgressState } from "./store";
+import { getQuestion, itemsForTopic, studyRoute, topics, type StudyItem, type TopicId } from "../content";
+import type { AppData } from "../storage/schema";
 
 export type ItemStatus = "new" | "review" | "done";
 
-export function itemStatus(item: Pick<StudyItem, "kind" | "id">, state: ProgressState): ItemStatus {
+/** done: known and not scheduled again. review: missed, or still in the review steps. */
+export function itemStatus(item: Pick<StudyItem, "kind" | "id">, data: AppData): ItemStatus {
   if (item.kind === "question") {
-    const p = state.questions[item.id];
-    return !p ? "new" : p.status === "known" ? "done" : "review";
+    const q = data.questions[item.id];
+    if (!q) return "new";
+    return q.status === "known" && !q.review ? "done" : "review";
   }
-  const p = state.challenges[item.id];
-  return !p ? "new" : p.passed ? "done" : "review";
+  const c = data.challenges[item.id];
+  return !c ? "new" : c.passed ? "done" : "review";
 }
 
 export interface TopicProgress {
@@ -18,9 +20,9 @@ export interface TopicProgress {
   started: boolean;
 }
 
-export function topicProgress(topic: TopicId, state: ProgressState): TopicProgress {
+export function topicProgress(topic: TopicId, data: AppData): TopicProgress {
   const items = itemsForTopic(topic);
-  const statuses = items.map((i) => itemStatus(i, state));
+  const statuses = items.map((i) => itemStatus(i, data));
   return {
     done: statuses.filter((s) => s === "done").length,
     total: items.length,
@@ -28,46 +30,29 @@ export function topicProgress(topic: TopicId, state: ProgressState): TopicProgre
   };
 }
 
+export function hasAnyProgress(data: AppData): boolean {
+  return Object.keys(data.questions).length + Object.keys(data.challenges).length > 0;
+}
+
 /** The first step on the route that is not done yet: new steps before ones to review. */
-export function nextItem(state: ProgressState): StudyItem | null {
+export function nextItem(data: AppData): StudyItem | null {
   return (
-    studyRoute.find((i) => itemStatus(i, state) === "new") ??
-    studyRoute.find((i) => itemStatus(i, state) === "review") ??
+    studyRoute.find((i) => itemStatus(i, data) === "new") ??
+    studyRoute.find((i) => itemStatus(i, data) === "review") ??
     null
   );
 }
 
-/** Topics with at least one "did not know" or unanswered question, weakest first. */
-export function weakTopics(result: MockResult): { topic: TopicId; missed: number; asked: number }[] {
-  const byTopic = new Map<TopicId, { missed: number; asked: number }>();
-  for (const { questionId, answer } of result.answers) {
-    const q = getQuestion(questionId);
-    if (!q) continue;
-    const entry = byTopic.get(q.topic) ?? { missed: 0, asked: 0 };
-    entry.asked += 1;
-    if (answer !== "known") entry.missed += 1;
-    byTopic.set(q.topic, entry);
+/** Topics with questions still to learn (missed or in review), most first. */
+export function weakTopicsNow(data: AppData): { topic: TopicId; count: number }[] {
+  const counts = new Map<TopicId, number>();
+  for (const [id, record] of Object.entries(data.questions)) {
+    if (record.status !== "unknown" && !record.review) continue;
+    const q = getQuestion(id);
+    if (q) counts.set(q.topic, (counts.get(q.topic) ?? 0) + 1);
   }
-  return [...byTopic.entries()]
-    .filter(([, v]) => v.missed > 0)
-    .map(([topic, v]) => ({ topic, ...v }))
-    .sort((a, b) => b.missed / b.asked - a.missed / a.asked || b.missed - a.missed);
-}
-
-/**
- * Questions for a mock interview: the ones you did not know first, then new ones, then known
- * ones, shuffled within each group. `random` is injectable for tests.
- */
-export function pickMockQuestions(state: ProgressState, count: number, random: () => number = Math.random): string[] {
-  const shuffle = <T,>(list: T[]) => {
-    const a = [...list];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  };
-  const groups: Record<ItemStatus, string[]> = { review: [], new: [], done: [] };
-  for (const q of questions) groups[itemStatus({ kind: "question", id: q.id }, state)].push(q.id);
-  return [...shuffle(groups.review), ...shuffle(groups.new), ...shuffle(groups.done)].slice(0, count);
+  const order = topics.map((t) => t.id);
+  return [...counts.entries()]
+    .map(([topic, count]) => ({ topic, count }))
+    .sort((a, b) => b.count - a.count || order.indexOf(a.topic) - order.indexOf(b.topic));
 }
