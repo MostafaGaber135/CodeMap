@@ -170,7 +170,6 @@ const ar = {
   review: {
     title: "مراجعة اليوم",
     intro: "السؤال الذي لا تعرفه يعود إليك بعد يوم، ثم بعد 3 أيام، ثم بعد أسبوع. إذا لم تعرفه في أي مرة، يبدأ من جديد.",
-    dueCount: "{count, plural, one {سؤال واحد للمراجعة اليوم} two {سؤالان للمراجعة اليوم} few {{count} أسئلة للمراجعة اليوم} many {{count} سؤالًا للمراجعة اليوم} other {{count} سؤال للمراجعة اليوم}}",
     progress: "السؤال {index} من {total}",
     step: "المرة {step} من 3",
     emptyTitle: "لا شيء للمراجعة اليوم",
@@ -194,7 +193,6 @@ const ar = {
     allLevels: "كل المستويات",
     count: "عدد الأسئلة",
     countOption: "{count, plural, few {{count} أسئلة} many {{count} سؤالًا} other {{count} سؤال}}",
-    countOptionShort: "{count}",
     available: "{count, plural, zero {لا توجد أسئلة بهذه الاختيارات} one {سؤال واحد متاح بهذه الاختيارات} two {سؤالان متاحان بهذه الاختيارات} few {{count} أسئلة متاحة بهذه الاختيارات} many {{count} سؤالًا متاحًا بهذه الاختيارات} other {{count} سؤال متاح بهذه الاختيارات}}",
     tooFew: "متاح الآن {available} فقط. سنضيف أسئلة أكثر قريبًا.",
     startWithAvailable: "ابدأ بالأسئلة المتاحة ({count})",

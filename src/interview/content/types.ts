@@ -1,6 +1,6 @@
 // Content model for the interview product. Every question and challenge is a typed object
 // in this folder, so `next build` (TypeScript) rejects content with a missing or wrong field,
-// and validateContent() rejects what types cannot express (duplicate ids, empty text, ...).
+// and validate.ts rejects what types cannot express (duplicate ids, empty text, ...).
 
 /** Interface languages. Arabic is the default. Adding one here makes TypeScript list every missing text. */
 export type Locale = "ar" | "en";
@@ -70,7 +70,7 @@ export interface Question {
   code: CodeSample;
   /**
    * The exact output the code produces, one line per console.log (or what the screen shows).
-   * Checked by src/interview/content/content.test.ts, which runs every sample.
+   * Checked by js-samples.test.ts and react-samples.test.ts, which run every sample.
    */
   output: string;
   answer: {

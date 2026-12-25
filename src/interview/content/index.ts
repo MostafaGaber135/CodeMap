@@ -29,10 +29,6 @@ export function getChallenge(id: string): Challenge | undefined {
   return challenges.find((c) => c.id === id);
 }
 
-export function topicsOnTrack(track: TrackId): Topic[] {
-  return topics.filter((t) => t.track === track);
-}
-
 /** Questions first, then challenges. */
 export function itemsForTopic(topic: TopicId): StudyItem[] {
   return [

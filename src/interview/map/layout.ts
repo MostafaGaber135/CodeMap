@@ -23,7 +23,7 @@ export interface MapStationInput {
   subSample: string;
 }
 
-export type Anchor = "start" | "middle" | "end";
+type Anchor = "start" | "middle" | "end";
 
 export interface StationLabel {
   x: number;
@@ -61,7 +61,7 @@ const CLEAR = 40; // distance from a station's centre to its label
 const BADGE_H = 28;
 
 /** A generous estimate of text width in SVG units. Wider than reality is safe; narrower is not. */
-export function textWidth(text: string, size: number): number {
+function textWidth(text: string, size: number): number {
   let w = 0;
   for (const ch of text) {
     if (ch === " " || ch === " ") w += 0.3;
@@ -73,12 +73,12 @@ export function textWidth(text: string, size: number): number {
   return w * size;
 }
 
-export function badgeWidth(name: string): number {
+function badgeWidth(name: string): number {
   return name.length * 8.6 + 24;
 }
 
 /** Splits a title into at most two lines that fit `max`. A single word longer than max stays whole. */
-export function wrapTitle(title: string, size: number, max: number): string[] {
+function wrapTitle(title: string, size: number, max: number): string[] {
   if (textWidth(title, size) <= max) return [title];
   const words = title.split(" ");
   let best: string[] = [title];

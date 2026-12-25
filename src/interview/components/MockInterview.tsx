@@ -237,7 +237,7 @@ function Running({ session, onFinish }: { session: MockSession; onFinish: (resul
           </div>
         ) : (
           <div className="mt-8">
-            <AnswerPanel question={question} headingLevel={2} />
+            <AnswerPanel question={question} />
             <div className="mt-10 border-t border-line pt-8">
               <h2 className="text-lg font-bold">{tq("selfCheck")}</h2>
               <div className="mt-4 flex flex-wrap gap-3">
