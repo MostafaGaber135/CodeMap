@@ -18,6 +18,9 @@ const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Returns every problem found. An empty list means the content is valid. */
+/** Where answers are checked: MDN (English pages), react.dev, or the ECMAScript specification. */
+const SOURCE = /^https:\/\/(developer\.mozilla\.org\/en-US\/docs\/|react\.dev\/|tc39\.es\/ecma262\/)[^\s]*$/;
+
 export function findContentProblems(content: ContentSet): string[] {
   const problems: string[] = [];
   const trackIds = new Set(content.tracks.map((t) => t.id));
@@ -57,6 +60,11 @@ export function findContentProblems(content: ContentSet): string[] {
     checkText(`question ${q.id} mistake`, q.answer.mistake);
     if (!q.code.source.trim()) problems.push(`question ${q.id}: empty code`);
     if (!q.output.trim()) problems.push(`question ${q.id}: empty output`);
+    if (q.sources.length === 0) problems.push(`question ${q.id}: needs at least one source`);
+    for (const url of q.sources) {
+      if (!SOURCE.test(url)) problems.push(`question ${q.id}: source ${url} is not an MDN, react.dev or ECMAScript link`);
+    }
+    if (new Set(q.sources).size !== q.sources.length) problems.push(`question ${q.id}: a source is listed twice`);
   }
 
   for (const c of content.challenges) {
@@ -69,7 +77,7 @@ export function findContentProblems(content: ContentSet): string[] {
       problems.push(`challenge ${c.id}: functionName is not a valid identifier`);
     }
     for (const [field, source] of [["starter", c.starter], ["solution", c.solution]] as const) {
-      if (!source.includes(`function ${c.functionName}(`)) {
+      if (!source.includes(`function ${c.functionName}(`) && !source.includes(`class ${c.functionName} `)) {
         problems.push(`challenge ${c.id}: ${field} must declare function ${c.functionName}`);
       }
     }

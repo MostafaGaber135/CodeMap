@@ -19,7 +19,7 @@ const WORKER_SOURCE = `${HARNESS_SOURCE}
   delete self.codemapRunSuite;
   var post = self.postMessage.bind(self);
   self.onmessage = function (event) {
-    post(run(event.data));
+    run(event.data).then(post);
   };
 })();`;
 

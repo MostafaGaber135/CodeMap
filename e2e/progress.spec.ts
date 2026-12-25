@@ -24,7 +24,7 @@ test("marking a question survives a reload and fills its station on the map", as
   expect(saved.version).toBe(2);
 
   await page.goto("/ar");
-  await expect(page.getByRole("link", { name: /النطاق و Closures: أنهيت 1 من 2/ }).first()).toBeAttached();
+  await expect(page.getByRole("link", { name: /النطاق و Closures: أنهيت 1 من 8/ }).first()).toBeAttached();
 });
 
 test("broken or old saved data does not break the page", async ({ page }) => {
@@ -32,7 +32,7 @@ test("broken or old saved data does not break the page", async ({ page }) => {
   await page.evaluate(() => localStorage.setItem("codemap.data", "{broken"));
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: /الأنواع والمقارنة: أنهيت 0 من 2/ }).first()).toBeAttached();
+  await expect(page.getByRole("link", { name: /الأنواع والمقارنة: أنهيت 0 من 8/ }).first()).toBeAttached();
 
   // Version 1 progress is carried over.
   await page.evaluate(() => {
@@ -43,7 +43,7 @@ test("broken or old saved data does not break the page", async ({ page }) => {
     );
   });
   await page.reload();
-  await expect(page.getByRole("link", { name: /الأنواع والمقارنة: أنهيت 1 من 2/ }).first()).toBeAttached();
+  await expect(page.getByRole("link", { name: /الأنواع والمقارنة: أنهيت 1 من 8/ }).first()).toBeAttached();
 });
 
 test("a missed question comes back in review the next day", async ({ page }) => {

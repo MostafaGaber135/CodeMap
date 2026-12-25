@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { matches, normalize, search } from "./search";
+import { challenges, questions } from "./content";
 import { emptyData } from "./storage/schema";
 
 describe("search", () => {
@@ -27,8 +28,14 @@ describe("search", () => {
     data.questions["js-event-loop-order"] = { status: "unknown", updatedAt: "2026-12-25T10:00:00.000Z", review: { step: 0, dueOn: "2026-12-26" } };
     data.questions["js-equality"] = { status: "known", updatedAt: "2026-12-25T10:00:00.000Z" };
     const run = (f: Partial<Parameters<typeof search>[0]>) => search({ query: "", topic: null, level: null, missed: false, ...f }, data, "en").map((h) => h.id);
-    expect(run({ topic: "closures" })).toEqual(["js-closures-loop", "js-once"]);
-    expect(run({ level: "mid" }).every((id) => ["js-this-call-site", "js-event-loop-order", "react-effect-cleanup", "js-deep-equal"].includes(id))).toBe(true);
+    const items = [...questions, ...challenges];
+    const closures = items.filter((i) => i.topic === "closures").map((i) => i.id);
+    expect(closures).toContain("js-closures-loop");
+    expect(closures).toContain("js-once");
+    expect([...run({ topic: "closures" })].sort()).toEqual([...closures].sort());
+    const mid = run({ level: "mid" });
+    expect(mid.length).toBe(items.filter((i) => i.level === "mid").length);
+    expect(mid.every((id) => items.find((i) => i.id === id)?.level === "mid")).toBe(true);
     expect(run({ missed: true })).toEqual(["js-event-loop-order"]);
   });
 });
