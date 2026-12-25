@@ -8,7 +8,8 @@ type Tree = { [key: string]: string | Tree };
 export function icuArguments(message: string): Set<string> {
   const found = new Set<string>();
   let i = 0;
-  const fail = (why: string): never => {
+  // The explicit type lets TypeScript see that nothing runs after a call to fail().
+  const fail: (why: string) => never = (why) => {
     throw new Error(`${why} at ${i} in "${message}"`);
   };
   const skipSpaces = () => {
@@ -35,8 +36,8 @@ export function icuArguments(message: string): Set<string> {
     skipSpaces();
     const name = /^[A-Za-z_]\w*/.exec(message.slice(i));
     if (!name) fail("Expected an argument name");
-    found.add(name![0]);
-    i += name![0].length;
+    found.add(name[0]);
+    i += name[0].length;
     skipSpaces();
     if (message[i] === "}") {
       i++;
@@ -47,9 +48,9 @@ export function icuArguments(message: string): Set<string> {
     skipSpaces();
     const type = /^\w+/.exec(message.slice(i));
     if (!type) fail("Expected an argument type");
-    i += type![0].length;
+    i += type[0].length;
     skipSpaces();
-    if (type![0] === "plural" || type![0] === "select" || type![0] === "selectordinal") {
+    if (type[0] === "plural" || type[0] === "select" || type[0] === "selectordinal") {
       if (message[i] !== ",") fail("Expected , after the type");
       i++;
       const keys: string[] = [];
@@ -61,15 +62,15 @@ export function icuArguments(message: string): Set<string> {
         }
         const key = /^=?[\w-]+/.exec(message.slice(i));
         if (!key) fail("Expected a branch key");
-        keys.push(key![0]);
-        i += key![0].length;
+        keys.push(key[0]);
+        i += key[0].length;
         skipSpaces();
         if (message[i] !== "{") fail("Expected { after a branch key");
         i++;
         parseText(true);
         i++; // the closing }
       }
-      if (!keys.includes("other")) fail(`The ${type![0]} needs an "other" branch`);
+      if (!keys.includes("other")) fail(`The ${type[0]} needs an "other" branch`);
       return;
     }
     // number, date, time: an optional style, then }.

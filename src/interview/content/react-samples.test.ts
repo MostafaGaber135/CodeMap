@@ -4,6 +4,7 @@ import * as JsxRuntime from "react/jsx-runtime";
 import { act } from "react";
 import type { Root, RootOptions } from "react-dom/client";
 import { transform } from "sucrase";
+import { BROWSER_TIMEOUT_MS, createBrowserWindow, type BrowserWindow } from "../testing/browser-window";
 import { questions } from "./questions";
 import type { Question } from "./types";
 
@@ -11,24 +12,19 @@ import type { Question } from "./types";
 // click, type, change a prop, wait), and compares the result with the stated output. Below that,
 // a few tests check claims the answers make, such as "this fix gives 3".
 //
-// A browser DOM (jsdom) is set up here, inside the test with a generous timeout, rather than as
-// the file's test environment: on a busy machine jsdom can take longer to start than Vitest
-// allows a worker to start. react-dom is imported after the DOM exists, as in a browser.
+// react-dom is imported after the DOM exists, as in a browser.
 let createRoot: typeof import("react-dom/client").createRoot;
-let win: Window & typeof globalThis;
+let win: BrowserWindow;
 beforeAll(async () => {
-  // @ts-expect-error -- jsdom ships no type declarations; this test only needs its window.
-  const { JSDOM } = (await import("jsdom")) as { JSDOM: new (html: string, options: { url: string }) => { window: Window } };
-  const dom = new JSDOM("<!doctype html><html><body></body></html>", { url: "http://localhost/" });
+  win = await createBrowserWindow();
   const g = globalThis as Record<string, unknown>;
-  for (const key of Object.getOwnPropertyNames(dom.window)) {
-    if (!(key in g)) g[key] = (dom.window as unknown as Record<string, unknown>)[key];
+  for (const key of Object.getOwnPropertyNames(win)) {
+    if (!(key in g)) g[key] = win[key as keyof typeof win];
   }
-  g.window = dom.window;
-  g.document = dom.window.document;
-  win = dom.window as Window & typeof globalThis;
+  g.window = win;
+  g.document = win.document;
   ({ createRoot } = await import("react-dom/client"));
-}, 180_000);
+}, BROWSER_TIMEOUT_MS);
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

@@ -69,7 +69,7 @@ function NoteSheet({ noteId, label, note }: VariantProps) {
       <dialog
         ref={sheet}
         aria-labelledby={titleId}
-        className="note-sheet m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-3xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40 lg:hidden"
+        className="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-3xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40 lg:hidden"
         onClick={(e) => {
           // A click on the dialog itself is a click on its backdrop.
           if (e.target === e.currentTarget) sheet.current?.close();

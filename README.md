@@ -24,11 +24,24 @@
 - **Backend as a Service:** [Supabase](https://supabase.com/) (PostgreSQL)
 - **Deployment:** [Vercel](https://vercel.com/)
 
-## 🧭 Interview practice prototype (Arabic)
+## 🧭 Interview practice (new site, not public yet)
 
-A clickable prototype of the new CodeMap lives under [`/ar`](http://localhost:3000/ar): a topic map, interview questions with answers, code challenges and a mock interview, in Arabic (right to left). The old site and every `/track/*` page are unchanged.
+The new CodeMap lives under [`/ar`](http://localhost:3000/ar) and [`/en`](http://localhost:3000/en): a topic map, interview questions with answers, code challenges, review dates, notes and a mock interview, in Arabic (right to left) and English. The old site and every `/track/*` page are unchanged.
 
-- Content: typed files in `src/interview/content/`, checked when the app builds and by `npm test`, which also runs every code sample.
+- Pages: thin files in `src/app/(interview)/[locale]/`. Everything else is in `src/interview/`:
+
+  | Folder | What it holds |
+  | --- | --- |
+  | `content/` | Questions, challenges, topics and courses, one file per station, and the check that runs on them |
+  | `logic/` | Rules without any interface: review dates, progress, the mock interview, search |
+  | `storage/` | The one saved document: its shape, reading, changing, export and import |
+  | `map/` | Computes the topic map from the list of stations |
+  | `runner/` | Runs learner code in the sandbox |
+  | `i18n/` | Messages in both languages, links, dates and page titles |
+  | `components/` | The interface, grouped by page; `ui/` is shared |
+  | `testing/` | Used only by tests |
+
+- Content is checked when the app builds and by `npm test`, which also runs every code sample.
 - Progress: saved in the browser (`localStorage`), no accounts.
 - Learner code runs in a sandboxed iframe and Web Worker with no network and no access to site data, and is stopped after 2 seconds.
 

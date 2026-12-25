@@ -6,33 +6,30 @@ import { Link, usePathname } from "../../i18n/navigation";
 
 /** Switches language and stays on the same page (and the same search, on the search page). */
 export function LocaleSwitch({ keepQuery }: { keepQuery: boolean }) {
-  const locale = useLocale();
+  return keepQuery ? <SwitchWithQuery /> : <SwitchLink query="" />;
+}
+
+// On its own because useSearchParams needs a Suspense boundary: the header shows the plain link
+// until the address is known.
+function SwitchWithQuery() {
+  return <SwitchLink query={useSearchParams().toString()} />;
+}
+
+function SwitchLink({ query }: { query: string }) {
   const t = useTranslations("locale");
   const pathname = usePathname();
-  const other = locale === "ar" ? "en" : "ar";
-  return keepQuery ? <WithQuery pathname={pathname} other={other} label={t("switchLabel")} text={t("switchTo")} /> : (
-    <SwitchLink href={pathname} other={other} label={t("switchLabel")} text={t("switchTo")} />
-  );
-}
-
-function WithQuery({ pathname, other, label, text }: { pathname: string; other: "ar" | "en"; label: string; text: string }) {
-  const params = useSearchParams();
-  const query = params.toString();
-  return <SwitchLink href={query ? `${pathname}?${query}` : pathname} other={other} label={label} text={text} />;
-}
-
-function SwitchLink({ href, other, label, text }: { href: string; other: "ar" | "en"; label: string; text: string }) {
+  const other = useLocale() === "ar" ? "en" : "ar";
   return (
     <Link
-      href={href}
+      href={query ? `${pathname}?${query}` : pathname}
       locale={other}
       hrefLang={other}
       lang={other}
-      title={label}
+      title={t("switchLabel")}
       className="inline-flex h-10 items-center rounded-full border border-line px-3 text-sm font-semibold hover:bg-surface-2"
     >
-      <span className="sr-only">{label}</span>
-      <span aria-hidden="true">{text}</span>
+      <span className="sr-only">{t("switchLabel")}</span>
+      <span aria-hidden="true">{t("switchTo")}</span>
     </Link>
   );
 }
