@@ -171,7 +171,6 @@ const en: Messages = {
   review: {
     title: "Review today",
     intro: "A question you did not know comes back after 1 day, then 3 days, then a week. Miss it at any point and it starts again.",
-    dueCount: "{count, plural, one {1 question to review today} other {{count} questions to review today}}",
     progress: "Question {index} of {total}",
     step: "Round {step} of 3",
     emptyTitle: "Nothing to review today",
@@ -195,7 +194,6 @@ const en: Messages = {
     allLevels: "All levels",
     count: "Number of questions",
     countOption: "{count, plural, one {1 question} other {{count} questions}}",
-    countOptionShort: "{count}",
     available: "{count, plural, =0 {No questions match these choices} one {1 question matches these choices} other {{count} questions match these choices}}",
     tooFew: "Only {available} for now. More questions are coming soon.",
     startWithAvailable: "Start with the available questions ({count})",

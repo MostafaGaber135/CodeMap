@@ -56,7 +56,7 @@ export function createSession(config: MockConfig, questionIds: string[], now: Da
   };
 }
 
-export function totalSeconds(session: MockSession): number {
+function totalSeconds(session: MockSession): number {
   return Math.round((Date.parse(session.endsAt) - Date.parse(session.startedAt)) / 1000);
 }
 

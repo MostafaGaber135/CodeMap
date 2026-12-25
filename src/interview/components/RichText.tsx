@@ -8,7 +8,7 @@ const ARTICLE_NBSP = "الـ ";
  * Arabic writes the article before an English term as "الـ microtasks". A no-break space keeps
  * the two on one line, so a line never ends with a lone "الـ".
  */
-export function keepArticle(text: string): string {
+function keepArticle(text: string): string {
   return text.replace(ARTICLE_SPACE, ARTICLE_NBSP);
 }
 
@@ -16,7 +16,7 @@ export function keepArticle(text: string): string {
  * Short code such as `useEffect` stays on one line. Longer code, such as a whole expression,
  * may wrap: on a phone it would otherwise push the page sideways.
  */
-export function inlineCodeClass(code: string): string {
+function inlineCodeClass(code: string): string {
   return code.includes(" ") || code.length > 24 ? "code-inline code-wrap" : "code-inline";
 }
 

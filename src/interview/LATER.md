@@ -7,8 +7,8 @@ publishing) are planned separately; the items below are extra.
 - Study links are whole YouTube courses for each technology, not videos for each topic: the
   backup only has whole courses. Linking a single video for each topic needs new, checked links.
 - There is no Arabic React course in the backup. The React topics list only English courses.
-- A mock interview of 10 or 15 questions starts with the questions that exist (12 today). The
-  setup page says how many are available.
+- A mock interview with a topic and a level chosen may find fewer questions than asked for. It
+  starts with the ones that exist, and the setup page says how many are available.
 
 ## Product
 - Search keeps its filters in the URL, but going back and forward does not update the search box.

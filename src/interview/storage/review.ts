@@ -9,7 +9,7 @@
 
 import { toDay, type AppData, type QuestionRecord, type QuestionStatus, type ReviewStep } from "./schema";
 
-export const REVIEW_INTERVALS = [1, 3, 7] as const;
+const REVIEW_INTERVALS = [1, 3, 7] as const;
 
 export function today(now: Date = new Date()): string {
   return toDay(now);

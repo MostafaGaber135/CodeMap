@@ -17,10 +17,10 @@ export const MOCK_QUESTION_COUNT = 5;
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Returns every problem found. An empty list means the content is valid. */
 /** Where answers are checked: MDN (English pages), react.dev, or the ECMAScript specification. */
 const SOURCE = /^https:\/\/(developer\.mozilla\.org\/en-US\/docs\/|react\.dev\/|tc39\.es\/ecma262\/)[^\s]*$/;
 
+/** Returns every problem found. An empty list means the content is valid. */
 export function findContentProblems(content: ContentSet): string[] {
   const problems: string[] = [];
   const trackIds = new Set(content.tracks.map((t) => t.id));

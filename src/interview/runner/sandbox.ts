@@ -10,7 +10,7 @@ import { HARNESS_SOURCE, type RunRequest, type RunResult } from "./harness";
 // 3. The code runs in that Worker, on its own thread, so an endless loop never freezes the page.
 // 4. After TIMEOUT_MS the page removes the iframe, which ends the Worker, and reports a timeout.
 
-export const TIMEOUT_MS = 2000;
+const TIMEOUT_MS = 2000;
 const CHANNEL = "codemap-runner";
 
 const WORKER_SOURCE = `${HARNESS_SOURCE}

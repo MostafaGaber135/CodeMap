@@ -35,8 +35,8 @@ export type RunResult =
   | { kind: "sandbox-error"; logs: string[]; error: string };
 
 export const MAX_LOG_LINES = 100;
-export const MAX_LINE_LENGTH = 500;
-export const ASYNC_TEST_LIMIT_MS = 500;
+const MAX_LINE_LENGTH = 500;
+const ASYNC_TEST_LIMIT_MS = 500;
 
 export const HARNESS_SOURCE = String.raw`
 (function (scope) {

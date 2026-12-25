@@ -70,14 +70,12 @@
   --color-js: var(--js);
   --color-js-soft: var(--js-soft);
   --color-react: var(--react);
-  --color-react-soft: var(--react-soft);
   --color-known: var(--known);
   --color-known-soft: var(--known-soft);
   --color-unknown: var(--unknown);
   --color-unknown-soft: var(--unknown-soft);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
-  --color-code: var(--code-bg);
   --font-sans: var(--font-arabic), "Segoe UI", Tahoma, sans-serif;
   --font-mono: var(--font-code), ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
@@ -150,9 +148,7 @@
 }
 
 .tok-keyword,
-.tok-bool,
-.tok-null,
-.tok-atom {
+.tok-bool {
   color: var(--tok-keyword);
 }
 .tok-string,
@@ -169,17 +165,13 @@
 .tok-propertyName {
   color: var(--tok-property);
 }
-.tok-typeName,
-.tok-className,
-.tok-tagName,
-.tok-angleBracket {
+.tok-tagName {
   color: var(--tok-tag);
 }
 .tok-definition {
   font-weight: 600;
 }
-.tok-punctuation,
-.tok-operator {
+.tok-punctuation {
   color: var(--tok-punct);
 }
 
