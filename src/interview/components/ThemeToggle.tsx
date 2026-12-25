@@ -1,8 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { getDictionary } from "../i18n";
-import { THEME_KEY } from "./theme";
+import { useTranslations } from "next-intl";
+import { setTheme } from "../storage/actions";
+import { dataStore } from "../storage/store";
 
 function apply(dark: boolean) {
   const root = document.documentElement;
@@ -10,17 +11,14 @@ function apply(dark: boolean) {
   root.style.colorScheme = dark ? "dark" : "light";
 }
 
-// The theme lives on <html class="dark">, set before paint by THEME_SCRIPT.
-// This store reads it, and follows the system setting while the learner has not chosen one.
+// The theme lives on <html class="dark">, set before paint by THEME_SCRIPT. This store reads it,
+// and follows the system setting while the learner has not chosen a theme.
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   const media = window.matchMedia("(prefers-color-scheme: dark)");
   const onSystemChange = (e: MediaQueryListEvent) => {
-    try {
-      if (localStorage.getItem(THEME_KEY)) return;
-    } catch {}
-    apply(e.matches);
+    if (!dataStore.getSnapshot().prefs.theme) apply(e.matches);
   };
   media.addEventListener("change", onSystemChange);
   return () => {
@@ -33,25 +31,23 @@ const getSnapshot = () => document.documentElement.classList.contains("dark");
 const getServerSnapshot = () => null;
 
 export function ThemeToggle() {
-  const t = getDictionary();
+  const t = useTranslations("theme");
   const dark = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   function toggle() {
     const next = !document.documentElement.classList.contains("dark");
     apply(next);
-    try {
-      localStorage.setItem(THEME_KEY, next ? "dark" : "light");
-    } catch {}
+    setTheme(next ? "dark" : "light");
   }
 
-  const label = dark ? t.theme.toLight : t.theme.toDark;
+  const label = dark ? t("toLight") : t("toDark");
   return (
     <button
       type="button"
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="inline-flex size-10 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-surface-2"
+      className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-surface-2"
     >
       {/* Sun in dark mode (switch to light), moon in light mode. Hidden until known. */}
       <svg viewBox="0 0 24 24" className={`size-5 ${dark === null ? "opacity-0" : ""}`} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">

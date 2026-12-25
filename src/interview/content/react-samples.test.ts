@@ -1,11 +1,27 @@
-// @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import * as React from "react";
 import * as JsxRuntime from "react/jsx-runtime";
 import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
 import { transform } from "sucrase";
 import { getQuestion } from "./index";
+
+// A browser DOM (jsdom) is set up here, inside the test with a generous timeout, rather than as
+// the file's test environment: on a busy machine jsdom can take longer to start than Vitest
+// allows a worker to start. react-dom is imported after the DOM exists, as in a browser.
+let createRoot: typeof import("react-dom/client").createRoot;
+beforeAll(async () => {
+  // @ts-expect-error -- jsdom ships no type declarations; this test only needs its window.
+  const { JSDOM } = (await import("jsdom")) as { JSDOM: new (html: string, options: { url: string }) => { window: Window } };
+  const dom = new JSDOM("<!doctype html><html><body></body></html>", { url: "http://localhost/" });
+  const g = globalThis as Record<string, unknown>;
+  for (const key of Object.getOwnPropertyNames(dom.window)) {
+    if (!(key in g)) g[key] = (dom.window as unknown as Record<string, unknown>)[key];
+  }
+  g.window = dom.window;
+  g.document = dom.window.document;
+  ({ createRoot } = await import("react-dom/client"));
+}, 180_000);
 
 // Runs the React questions' code exactly as written in the content, and checks the stated output
 // plus the claims the answers make.

@@ -1,11 +1,15 @@
-import type { Challenge, LocalizedText, Question, Topic, Track } from "./types";
+import type { Challenge, Course, LocalizedText, Question, Topic, Track } from "./types";
 
 export interface ContentSet {
   tracks: Track[];
   topics: Topic[];
   questions: Question[];
   challenges: Challenge[];
+  courses: Course[];
 }
+
+/** Every language a text must have. Keep in step with Locale in types.ts. */
+const LOCALES = ["ar", "en"] as const;
 
 /** Questions a mock interview draws; content must provide at least this many. */
 export const MOCK_QUESTION_COUNT = 5;
@@ -20,7 +24,8 @@ export function findContentProblems(content: ContentSet): string[] {
   const topicIds = new Set<string>();
 
   const checkText = (where: string, text: LocalizedText) => {
-    for (const [locale, value] of Object.entries(text)) {
+    for (const locale of LOCALES) {
+      const value = (text as Record<string, string | undefined>)[locale];
       if (!value || !value.trim()) problems.push(`${where}: empty ${locale} text`);
       else if ((value.match(/`/g) ?? []).length % 2 !== 0) {
         problems.push(`${where}: unbalanced backticks in ${locale} text`);
@@ -59,6 +64,7 @@ export function findContentProblems(content: ContentSet): string[] {
     if (!topicIds.has(c.topic)) problems.push(`challenge ${c.id}: unknown topic ${c.topic}`);
     checkText(`challenge ${c.id} title`, c.title);
     checkText(`challenge ${c.id} prompt`, c.prompt);
+    checkText(`challenge ${c.id} hint`, c.hint);
     if (!IDENTIFIER.test(c.functionName)) {
       problems.push(`challenge ${c.id}: functionName is not a valid identifier`);
     }
@@ -72,6 +78,25 @@ export function findContentProblems(content: ContentSet): string[] {
       checkText(`challenge ${c.id} test ${i + 1} name`, t.name);
       if (!/\breturn\b/.test(t.code)) problems.push(`challenge ${c.id} test ${i + 1}: code must return a value`);
     });
+  }
+
+  for (const track of content.tracks) {
+    if (track.branchesFrom) {
+      const from = content.topics.find((t) => t.id === track.branchesFrom);
+      if (!from) problems.push(`track ${track.id}: branches from unknown topic ${track.branchesFrom}`);
+      else if (from.track === track.id) problems.push(`track ${track.id}: cannot branch from its own station`);
+    }
+  }
+
+  const urls = new Set<string>();
+  for (const course of content.courses) {
+    if (!trackIds.has(course.track)) problems.push(`course ${course.url}: unknown track ${course.track}`);
+    if (!/^https:\/\/www\.youtube\.com\/playlist\?list=[\w-]+$/.test(course.url)) {
+      problems.push(`course ${course.url}: must be a https://www.youtube.com/playlist?list= link`);
+    }
+    if (urls.has(course.url)) problems.push(`course ${course.url}: listed twice`);
+    urls.add(course.url);
+    if (!course.title.trim() || !course.instructor.trim()) problems.push(`course ${course.url}: missing title or instructor`);
   }
 
   for (const topic of content.topics) {

@@ -1,30 +1,27 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { itemHref } from "../content";
-import { basePath, getDictionary } from "../i18n";
-import { itemStatus, nextItem } from "../progress/derive";
-import { useProgress } from "../progress/store";
+import { Link } from "../i18n/navigation";
+import { hasAnyProgress, itemStatus, nextItem } from "../progress/derive";
+import { useData } from "../storage/store";
+import { buttonPrimary } from "./bits";
 
 /** The one main button: goes to the next step, and says so in words that match the progress. */
 export function StartButton() {
-  const t = getDictionary();
-  const progress = useProgress();
-  const next = nextItem(progress);
-  const hasProgress = Object.keys(progress.questions).length + Object.keys(progress.challenges).length > 0;
+  const t = useTranslations("home");
+  const data = useData();
+  const next = nextItem(data);
 
-  let href = `${basePath()}/mock`;
-  let label = t.home.allDone;
+  let href = "/mock";
+  let label = t("allDone");
   if (next) {
     href = itemHref(next);
-    label = !hasProgress ? t.home.start : itemStatus(next, progress) === "new" ? t.home.continue : t.home.review;
+    label = !hasAnyProgress(data) ? t("start") : itemStatus(next, data) === "new" ? t("continue") : t("review");
   }
 
   return (
-    <Link
-      href={href}
-      className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-accent px-7 text-[1.05rem] font-semibold text-accent-ink transition-transform hover:-translate-y-0.5"
-    >
+    <Link href={href} className={`${buttonPrimary} px-7 text-[1.05rem]`}>
       {label}
       <svg viewBox="0 0 20 20" className="size-5 rtl:-scale-x-100" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M4 10h12M11 5l5 5-5 5" />

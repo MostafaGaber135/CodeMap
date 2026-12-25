@@ -2,8 +2,8 @@
 // in this folder, so `next build` (TypeScript) rejects content with a missing or wrong field,
 // and validateContent() rejects what types cannot express (duplicate ids, empty text, ...).
 
-/** Interface languages. Arabic first; add "en" here, then TypeScript lists every missing string. */
-export type Locale = "ar";
+/** Interface languages. Arabic is the default. Adding one here makes TypeScript list every missing text. */
+export type Locale = "ar" | "en";
 
 /**
  * Text shown to learners. Inline code goes between backticks: `const`, `useEffect`.
@@ -27,6 +27,20 @@ export interface Track {
   id: TrackId;
   /** Technology name, never translated. */
   name: string;
+  /** The station of the main line where this line branches off. Omit for the main line. */
+  branchesFrom?: TopicId;
+}
+
+/** A free course on YouTube, copied from the old site's list. Shown on every station of its track. */
+export interface Course {
+  track: TrackId;
+  title: string;
+  instructor: string;
+  /** The language the course is taught in. */
+  language: Locale;
+  url: string;
+  /** "65 videos" in the old list, as a number. */
+  videos: number;
 }
 
 export interface Topic {
@@ -82,6 +96,8 @@ export interface Challenge {
   level: Level;
   title: LocalizedText;
   prompt: LocalizedText;
+  /** A nudge in the right direction, shown before the suggested solution. Never the answer itself. */
+  hint: LocalizedText;
   /** Name of the function the learner writes; tests call it. */
   functionName: string;
   starter: string;

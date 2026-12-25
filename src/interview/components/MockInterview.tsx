@@ -1,225 +1,219 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { getQuestion, getTopic } from "../content";
-import { MOCK_QUESTION_COUNT } from "../content/validate";
-import { basePath, getDictionary } from "../i18n";
-import { pickMockQuestions, weakTopics } from "../progress/derive";
-import { progressStore, type MockAnswer, type MockResult } from "../progress/store";
+import { useEffect, useId, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { getQuestion, getTopic, plain, questions, topics, type Level } from "../content";
+import { clock } from "../i18n/format";
+import { Link } from "../i18n/navigation";
+import { useLocalized } from "../i18n/use-localized";
+import { answerMock, finishMock, revealMockAnswer, startMock } from "../storage/actions";
+import { isExpired, MOCK_COUNTS, pickQuestions, questionsFor, remainingSeconds, SECONDS_PER_QUESTION, weakTopics } from "../storage/mock";
+import type { MockRecord, MockSession } from "../storage/schema";
+import { dataStore, useData, useIsClient } from "../storage/store";
 import { AnswerPanel } from "./AnswerPanel";
+import { buttonPrimary, LineBadge, linkSecondary } from "./bits";
 import { CodeBlock } from "./CodeBlock";
+import { useDuration } from "./Duration";
 import { InlineText } from "./RichText";
-import { LineBadge } from "./bits";
 
-export const MOCK_DURATION_SECONDS = 10 * 60;
+/** The mock interview page: set up, run (saved, so leaving and coming back keeps it), summary. */
+export function MockInterview() {
+  const t = useTranslations("mock");
+  const isClient = useIsClient();
+  const data = useData();
+  const [finished, setFinished] = useState<{ result: MockRecord; timeUp: "now" | "away" | null } | null>(null);
+  const [checkedAway, setCheckedAway] = useState(false);
+  const session = data.mockSession;
 
-type Phase =
-  | { name: "intro" }
-  | { name: "running"; ids: string[]; index: number; revealed: boolean; answers: Record<string, MockAnswer>; startedAt: number }
-  | { name: "summary"; result: MockResult; timeUp: boolean };
+  // Came back after the time ran out: finish it now and show the result.
+  useEffect(() => {
+    if (!isClient || checkedAway) return;
+    const s = dataStore.getSnapshot().mockSession;
+    const result = s && isExpired(s, new Date()) ? finishMock() : null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time check of saved state after hydration
+    setCheckedAway(true);
+    if (result) setFinished({ result, timeUp: "away" });
+  }, [isClient, checkedAway]);
 
-function clock(seconds: number) {
-  const s = Math.max(0, seconds);
-  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  if (!isClient || !checkedAway) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-14">
+        <h1 className="text-3xl font-bold sm:text-4xl">{t("title")}</h1>
+      </div>
+    );
+  }
+  if (session) return <Running session={session} onFinish={(result, timeUp) => setFinished({ result, timeUp: timeUp ? "now" : null })} />;
+  if (finished) return <Summary result={finished.result} timeUp={finished.timeUp} onAgain={() => setFinished(null)} />;
+  return <Setup />;
 }
 
-export function MockInterview() {
-  const t = getDictionary();
-  const [phase, setPhase] = useState<Phase>({ name: "intro" });
-  const [now, setNow] = useState(() => Date.now());
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  // The interval below reads the latest phase and finish() through these refs.
-  const phaseRef = useRef(phase);
-  const finishRef = useRef<typeof finish | null>(null);
-  useEffect(() => {
-    phaseRef.current = phase;
-    finishRef.current = finish;
-  });
+// ---- Setup -----------------------------------------------------------------------------------
 
-  function finish(ids: string[], answers: Record<string, MockAnswer>, startedAt: number, timeUp: boolean) {
-    const result: MockResult = {
-      finishedAt: new Date().toISOString(),
-      durationSeconds: Math.min(MOCK_DURATION_SECONDS, Math.round((Date.now() - startedAt) / 1000)),
-      answers: ids.map((id) => ({ questionId: id, answer: answers[id] ?? "skipped" })),
-    };
-    progressStore.addMock(result);
-    for (const a of result.answers) if (a.answer !== "skipped") progressStore.markQuestion(a.questionId, a.answer);
-    setPhase({ name: "summary", result, timeUp });
+function Setup() {
+  const t = useTranslations("mock");
+  const locale = useLocale();
+  const [topic, setTopic] = useState<string | null>(null);
+  const [level, setLevel] = useState<Level | null>(null);
+  const [count, setCount] = useState<number>(MOCK_COUNTS[0]);
+  const topicId = useId();
+  const levelId = useId();
+  const countName = useId();
+  const pool = questionsFor({ topic, level }, questions);
+  const available = pool.length;
+  const willAsk = Math.min(count, available);
+
+  function start(n: number) {
+    const picked = pickQuestions(dataStore.getSnapshot(), pool, n);
+    if (picked.length > 0) startMock({ topic, level, count: picked.length }, picked);
   }
 
-  // Tick while running, and finish the interview when the time is up.
+  const select = "mt-2 block min-h-12 w-full rounded-xl border border-line bg-bg px-3 text-base focus:border-ink";
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-14">
+      <h1 className="text-3xl font-bold sm:text-4xl">{t("title")}</h1>
+      <p className="mt-4 text-lg text-muted">{t("intro")}</p>
+
+      <section aria-labelledby="setup-title" className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+        <h2 id="setup-title" className="text-lg font-bold">
+          {t("setupTitle")}
+        </h2>
+        <div className="mt-4 grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor={topicId} className="font-medium">
+              {t("topic")}
+            </label>
+            <select id={topicId} value={topic ?? ""} onChange={(e) => setTopic(e.target.value || null)} className={select}>
+              <option value="">{t("allTopics")}</option>
+              {topics.map((tp) => (
+                <option key={tp.id} value={tp.id}>
+                  {plain(tp.title, locale)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={levelId} className="font-medium">
+              {t("level")}
+            </label>
+            <select id={levelId} value={level ?? ""} onChange={(e) => setLevel((e.target.value || null) as Level | null)} className={select}>
+              <option value="">{t("allLevels")}</option>
+              <option value="junior">Junior</option>
+              <option value="mid">Mid</option>
+            </select>
+          </div>
+        </div>
+
+        <fieldset className="mt-5">
+          <legend className="font-medium">{t("count")}</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {MOCK_COUNTS.map((n) => (
+              <label
+                key={n}
+                className="relative inline-flex min-h-12 cursor-pointer items-center rounded-full border border-line px-5 font-semibold has-checked:border-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+              >
+                <input type="radio" name={countName} value={n} checked={count === n} onChange={() => setCount(n)} className="sr-only" />
+                {t("countOption", { count: n })}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <p className="mt-5 text-muted" aria-live="polite">
+          {t("available", { count: available })}
+          {available > 0 && available < count ? <> {t("tooFew", { available })}</> : null}
+        </p>
+        {available > 0 ? <p className="mt-1 text-sm text-muted">{t("duration", { minutes: (willAsk * SECONDS_PER_QUESTION) / 60 })}</p> : null}
+
+        <div className="mt-5">
+          {available === 0 ? (
+            <p className="rounded-xl bg-surface-2 px-4 py-3">{t("noneAvailable")}</p>
+          ) : available < count ? (
+            <button type="button" onClick={() => start(available)} className={`${buttonPrimary} px-7`}>
+              {t("startWithAvailable", { count: available })}
+            </button>
+          ) : (
+            <button type="button" onClick={() => start(count)} className={`${buttonPrimary} px-7`}>
+              {t("start")}
+            </button>
+          )}
+        </div>
+      </section>
+
+      <h2 className="mt-10 font-semibold">{t("howTitle")}</h2>
+      <ol className="mt-3 space-y-2">
+        {[t("how1"), t("how2"), t("how3")].map((line, i) => (
+          <li key={i} className="flex gap-3">
+            <span aria-hidden="true" className="mt-1 inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-line text-sm font-semibold">
+              {i + 1}
+            </span>
+            <span>{line}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+// ---- Running ---------------------------------------------------------------------------------
+
+function Running({ session, onFinish }: { session: MockSession; onFinish: (result: MockRecord, timeUp: boolean) => void }) {
+  const t = useTranslations("mock");
+  const tq = useTranslations("question");
+  const tc = useTranslations("common");
+  const text = useLocalized();
+  const [now, setNow] = useState(() => Date.now());
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const onFinishRef = useRef(onFinish);
   useEffect(() => {
-    if (phase.name !== "running") return;
+    onFinishRef.current = onFinish;
+  });
+
+  // Tick, and end the interview when the time is up.
+  useEffect(() => {
     const id = setInterval(() => {
-      const ts = Date.now();
-      setNow(ts);
-      const p = phaseRef.current;
-      if (p.name === "running" && ts - p.startedAt >= MOCK_DURATION_SECONDS * 1000) {
-        finishRef.current?.(p.ids, p.answers, p.startedAt, true);
+      const ts = new Date();
+      setNow(ts.getTime());
+      const s = dataStore.getSnapshot().mockSession;
+      if (s && isExpired(s, ts)) {
+        const result = finishMock(undefined, ts);
+        if (result) onFinishRef.current(result, true);
       }
     }, 250);
     return () => clearInterval(id);
-  }, [phase.name]);
+  }, []);
 
-  const remaining =
-    phase.name === "running" ? MOCK_DURATION_SECONDS - Math.floor((now - phase.startedAt) / 1000) : MOCK_DURATION_SECONDS;
-  // Screen readers hear these once each: the text only changes at one minute and at the end.
-  const announcement =
-    phase.name === "summary" && phase.timeUp ? t.mock.timeUp : phase.name === "running" && remaining <= 60 ? t.mock.oneMinuteLeft : "";
-
-  // Put focus on each new question, and on the summary.
-  const focusKey = phase.name === "running" ? `q${phase.index}` : phase.name;
+  // Focus each new question's heading.
   useEffect(() => {
-    if (phase.name !== "intro") headingRef.current?.focus();
-  }, [focusKey, phase.name]);
+    headingRef.current?.focus();
+  }, [session.index]);
 
-  function start() {
-    const ids = pickMockQuestions(progressStore.getSnapshot(), MOCK_QUESTION_COUNT);
-    setNow(Date.now());
-    setPhase({ name: "running", ids, index: 0, revealed: false, answers: {}, startedAt: Date.now() });
-  }
-
-  function answer(value: MockAnswer) {
-    if (phase.name !== "running") return;
-    const answers = { ...phase.answers, [phase.ids[phase.index]]: value };
-    if (phase.index + 1 >= phase.ids.length) finish(phase.ids, answers, phase.startedAt, false);
-    else setPhase({ ...phase, answers, index: phase.index + 1, revealed: false });
-  }
-
-  const live = (
-    <p role="status" aria-live="assertive" className="sr-only">
-      {announcement}
-    </p>
-  );
-
-  if (phase.name === "intro") {
-    return (
-      <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-14">
-        {live}
-        <h1 className="text-3xl font-bold sm:text-4xl">{t.mock.title}</h1>
-        <p className="mt-4 text-lg text-muted">{t.mock.intro}</p>
-        <h2 className="mt-8 font-semibold">{t.mock.howTitle}</h2>
-        <ol className="mt-3 space-y-2">
-          {t.mock.how.map((line, i) => (
-            <li key={i} className="flex gap-3">
-              <span aria-hidden="true" className="mt-1 inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-line text-sm font-semibold">
-                {i + 1}
-              </span>
-              <span>{line}</span>
-            </li>
-          ))}
-        </ol>
-        <button
-          type="button"
-          onClick={start}
-          className="mt-8 inline-flex min-h-12 items-center rounded-full bg-accent px-7 font-semibold text-accent-ink transition-transform hover:-translate-y-0.5"
-        >
-          {t.mock.start}
-        </button>
-      </div>
-    );
-  }
-
-  if (phase.name === "summary") {
-    const { result } = phase;
-    const known = result.answers.filter((a) => a.answer === "known").length;
-    const weak = weakTopics(result);
-    return (
-      <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-14">
-        {live}
-        {phase.timeUp ? <p className="mb-3 font-semibold text-unknown">{t.mock.timeUp}</p> : null}
-        <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-bold sm:text-4xl">
-          {t.mock.summaryTitle}
-        </h1>
-        <p className="mt-3 text-lg">{t.mock.summaryLine(known, result.answers.length, t.formatDuration(result.durationSeconds))}</p>
-
-        <section className="mt-10" aria-labelledby="weak-title">
-          <h2 id="weak-title" className="text-xl font-bold">
-            {t.mock.weakTitle}
-          </h2>
-          {weak.length === 0 ? (
-            <p className="mt-3 text-muted">{t.mock.weakNone}</p>
-          ) : (
-            <ul className="mt-4 divide-y divide-line border-y border-line">
-              {weak.map((w) => {
-                const topic = getTopic(w.topic);
-                if (!topic) return null;
-                return (
-                  <li key={w.topic}>
-                    <Link href={`${basePath()}/topics/${topic.id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-4 hover:bg-surface-2">
-                      <span className="flex items-center gap-3">
-                        <LineBadge track={topic.track} />
-                        <span className="font-semibold">
-                          <InlineText text={topic.title.ar} />
-                        </span>
-                      </span>
-                      <span className="text-sm text-unknown">{t.mock.weakItem(w.missed, w.asked)}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-
-        <section className="mt-10" aria-labelledby="answers-title">
-          <h2 id="answers-title" className="text-xl font-bold">
-            {t.mock.answersTitle}
-          </h2>
-          <ol className="mt-4 space-y-3">
-            {result.answers.map((a, i) => {
-              const q = getQuestion(a.questionId);
-              if (!q) return null;
-              const tone = a.answer === "known" ? "text-known" : a.answer === "unknown" ? "text-unknown" : "text-muted";
-              return (
-                <li key={a.questionId} className="flex gap-3">
-                  <span className="w-5 shrink-0 font-semibold text-muted">{i + 1}</span>
-                  <span className="min-w-0 flex-1">
-                    <Link href={`${basePath()}/questions/${q.id}`} className="underline-offset-4 hover:underline">
-                      <InlineText text={q.prompt.ar} />
-                    </Link>
-                    <span className={`ms-2 text-sm font-semibold ${tone}`}>({t.mock.answer[a.answer]})</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-
-        <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <button type="button" onClick={start} className="inline-flex min-h-12 items-center rounded-full bg-accent px-6 font-semibold text-accent-ink">
-            {t.mock.again}
-          </button>
-          <Link href={`${basePath()}#map`} className="font-medium underline decoration-line decoration-2 underline-offset-[6px] hover:decoration-ink">
-            {t.mock.toMap}
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  const question = getQuestion(phase.ids[phase.index]);
-  if (!question) return null;
+  const remaining = remainingSeconds(session, new Date(now));
   const lowTime = remaining <= 60;
+  const question = getQuestion(session.questionIds[session.index]);
+  if (!question) return null;
+
+  function respond(value: "known" | "unknown" | "skipped") {
+    const result = answerMock(value);
+    if (result) onFinishRef.current(result, false);
+  }
 
   return (
     <div className="mx-auto max-w-3xl px-4 pt-8 sm:px-6 sm:pt-12">
-      {live}
+      <p role="status" aria-live="assertive" className="sr-only">
+        {lowTime ? t("oneMinuteLeft") : ""}
+      </p>
       <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="min-w-0">
-          <p className="text-sm font-semibold">{t.mock.questionOf(phase.index + 1, phase.ids.length)}</p>
-          <div className="mt-1.5 flex gap-1.5" aria-hidden="true">
-            {phase.ids.map((id, i) => (
-              <span
-                key={id}
-                className={`h-1.5 w-8 rounded-full sm:w-10 ${i < phase.index ? "bg-ink" : i === phase.index ? "bg-js" : "bg-line"}`}
-              />
+          <p className="text-sm font-semibold">{t("questionOf", { index: session.index + 1, total: session.questionIds.length })}</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5" aria-hidden="true">
+            {session.questionIds.map((id, i) => (
+              <span key={id} className={`h-1.5 w-6 rounded-full sm:w-8 ${i < session.index ? "bg-ink" : i === session.index ? "bg-js" : "bg-line"}`} />
             ))}
           </div>
         </div>
-        <div className="text-end">
-          <p className="text-xs text-muted">{t.mock.timeLeft}</p>
+        <div className="shrink-0 text-end">
+          <p className="text-xs text-muted">{t("timeLeft")}</p>
           <p role="timer" aria-live="off" dir="ltr" className={`font-mono text-2xl font-medium tabular-nums ${lowTime ? "text-unknown" : ""}`}>
             {clock(remaining)}
           </p>
@@ -228,34 +222,30 @@ export function MockInterview() {
 
       <div className="pt-8">
         <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold sm:text-3xl">
-          <InlineText text={question.prompt.ar} />
+          <InlineText text={text(question.prompt)} />
         </h1>
-        <CodeBlock source={question.code.source} language={question.code.language} label={t.codeLabel} className="mt-6" />
+        <CodeBlock source={question.code.source} language={question.code.language} label={tc("codeLabel")} className="mt-6" />
 
-        {!phase.revealed ? (
+        {!session.revealed ? (
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <button
-              type="button"
-              onClick={() => setPhase({ ...phase, revealed: true })}
-              className="inline-flex min-h-12 items-center rounded-full bg-accent px-7 font-semibold text-accent-ink"
-            >
-              {t.question.showAnswer}
+            <button type="button" onClick={() => revealMockAnswer()} className={`${buttonPrimary} px-7`}>
+              {tq("showAnswer")}
             </button>
-            <button type="button" onClick={() => answer("skipped")} className="font-medium text-muted underline underline-offset-4 hover:text-ink">
-              {t.mock.skip}
+            <button type="button" onClick={() => respond("skipped")} className="font-medium text-muted underline underline-offset-4 hover:text-ink">
+              {t("skip")}
             </button>
           </div>
         ) : (
           <div className="mt-8">
             <AnswerPanel question={question} headingLevel={2} />
             <div className="mt-10 border-t border-line pt-8">
-              <h2 className="text-lg font-bold">{t.question.selfCheck}</h2>
+              <h2 className="text-lg font-bold">{tq("selfCheck")}</h2>
               <div className="mt-4 flex flex-wrap gap-3">
-                <button type="button" onClick={() => answer("known")} className="inline-flex min-h-12 items-center rounded-full border-2 border-known px-6 font-semibold text-known hover:bg-known-soft">
-                  {t.question.knew}
+                <button type="button" onClick={() => respond("known")} className="inline-flex min-h-12 items-center rounded-full border-2 border-known px-6 font-semibold text-known hover:bg-known-soft">
+                  {tq("knew")}
                 </button>
-                <button type="button" onClick={() => answer("unknown")} className="inline-flex min-h-12 items-center rounded-full border-2 border-unknown px-6 font-semibold text-unknown hover:bg-unknown-soft">
-                  {t.question.didNotKnow}
+                <button type="button" onClick={() => respond("unknown")} className="inline-flex min-h-12 items-center rounded-full border-2 border-unknown px-6 font-semibold text-unknown hover:bg-unknown-soft">
+                  {tq("didNotKnow")}
                 </button>
               </div>
             </div>
@@ -264,11 +254,108 @@ export function MockInterview() {
 
         <button
           type="button"
-          onClick={() => finish(phase.ids, phase.answers, phase.startedAt, false)}
+          onClick={() => {
+            const result = finishMock();
+            if (result) onFinishRef.current(result, false);
+          }}
           className="mt-12 text-sm font-medium text-muted underline underline-offset-4 hover:text-ink"
         >
-          {t.mock.finishNow}
+          {t("finishNow")}
         </button>
+      </div>
+    </div>
+  );
+}
+
+// ---- Summary ---------------------------------------------------------------------------------
+
+function Summary({ result, timeUp, onAgain }: { result: MockRecord; timeUp: "now" | "away" | null; onAgain: () => void }) {
+  const t = useTranslations("mock");
+  const text = useLocalized();
+  const duration = useDuration();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => headingRef.current?.focus(), []);
+  const known = result.answers.filter((a) => a.answer === "known").length;
+  const weak = weakTopics(result, (id) => getQuestion(id)?.topic);
+  const missedAny = result.answers.some((a) => a.answer === "unknown");
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-14">
+      {timeUp ? (
+        <p role="status" className="mb-3 font-semibold text-unknown">
+          {timeUp === "away" ? t("timeUpAway") : t("timeUp")}
+        </p>
+      ) : null}
+      <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-bold sm:text-4xl">
+        {t("summaryTitle")}
+      </h1>
+      <p className="mt-3 text-lg">{t("summaryLine", { known, total: result.answers.length, duration: duration(result.durationSeconds) })}</p>
+
+      <section className="mt-10" aria-labelledby="weak-title">
+        <h2 id="weak-title" className="text-xl font-bold">
+          {t("weakTitle")}
+        </h2>
+        {weak.length === 0 ? (
+          <p className="mt-3 text-muted">{t("weakNone")}</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-line border-y border-line">
+            {weak.map((w) => {
+              const topic = getTopic(w.topic);
+              if (!topic) return null;
+              return (
+                <li key={w.topic}>
+                  <Link href={`/topics/${topic.id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-4 hover:bg-surface-2">
+                    <span className="flex items-center gap-3">
+                      <LineBadge track={topic.track} />
+                      <span className="font-semibold">
+                        <InlineText text={text(topic.title)} />
+                      </span>
+                    </span>
+                    <span className="text-sm text-unknown">{t("weakItem", { missed: w.missed, asked: w.asked })}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-10" aria-labelledby="answers-title">
+        <h2 id="answers-title" className="text-xl font-bold">
+          {t("answersTitle")}
+        </h2>
+        <ol className="mt-4 space-y-3">
+          {result.answers.map((a, i) => {
+            const q = getQuestion(a.questionId);
+            if (!q) return null;
+            const tone = a.answer === "known" ? "text-known" : a.answer === "unknown" ? "text-unknown" : "text-muted";
+            return (
+              <li key={a.questionId} className="flex gap-3">
+                <span className="w-5 shrink-0 font-semibold text-muted">{i + 1}</span>
+                <span className="min-w-0 flex-1">
+                  <Link href={`/questions/${q.id}`} className="underline decoration-line underline-offset-4 hover:decoration-ink">
+                    <InlineText text={text(q.prompt)} />
+                  </Link>
+                  <span className={`ms-2 text-sm font-semibold ${tone}`}>({t(`answer.${a.answer}`)})</span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="button" onClick={onAgain} className={buttonPrimary}>
+          {t("again")}
+        </button>
+        {missedAny ? (
+          <Link href="/review" className={linkSecondary}>
+            {t("toReview")}
+          </Link>
+        ) : null}
+        <Link href="/" className={linkSecondary}>
+          {t("toMap")}
+        </Link>
       </div>
     </div>
   );
