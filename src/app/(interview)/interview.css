@@ -1,0 +1,226 @@
+/* Styles for the interview product only. Loaded by app/(interview)/layout.tsx, never by the
+   old MUI pages, so Tailwind's reset cannot change how they look. */
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f5f2ea;
+  --surface: #fbfaf6;
+  --surface-2: #ece7dc;
+  --ink: #1c2321;
+  --muted: #545d59;
+  --line: #d9d2c4;
+  --js: #95600f;
+  --js-soft: #f1e2c6;
+  --react: #10697a;
+  --react-soft: #d3e9ec;
+  --known: #2a6a43;
+  --known-soft: #dcebdf;
+  --unknown: #9e3f28;
+  --unknown-soft: #f4dfd7;
+  --accent: #1c2321;
+  --accent-ink: #fbfaf6;
+  --focus: #10697a;
+  --code-bg: #efeae0;
+  --tok-keyword: #9a3f1d;
+  --tok-string: #2c6a3b;
+  --tok-number: #855500;
+  --tok-comment: #5f6662;
+  --tok-property: #1b5a80;
+  --tok-tag: #10697a;
+  --tok-punct: #545d59;
+}
+
+.dark {
+  --bg: #111614;
+  --surface: #171d1a;
+  --surface-2: #1f2623;
+  --ink: #e9e6de;
+  --muted: #a5ada9;
+  --line: #2f3733;
+  --js: #e2a84f;
+  --js-soft: #3a2f1c;
+  --react: #5cbfce;
+  --react-soft: #193338;
+  --known: #74c595;
+  --known-soft: #1b3325;
+  --unknown: #eb917a;
+  --unknown-soft: #3b2420;
+  --accent: #e9e6de;
+  --accent-ink: #111614;
+  --focus: #5cbfce;
+  --code-bg: #1a201e;
+  --tok-keyword: #ef9b76;
+  --tok-string: #a3d297;
+  --tok-number: #e6bd6c;
+  --tok-comment: #85908b;
+  --tok-property: #93c6e6;
+  --tok-tag: #6fcfdc;
+  --tok-punct: #a5ada9;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-js: var(--js);
+  --color-js-soft: var(--js-soft);
+  --color-react: var(--react);
+  --color-react-soft: var(--react-soft);
+  --color-known: var(--known);
+  --color-known-soft: var(--known-soft);
+  --color-unknown: var(--unknown);
+  --color-unknown-soft: var(--unknown-soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-code: var(--code-bg);
+  --font-sans: var(--font-arabic), "Segoe UI", Tahoma, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.8;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--react-soft);
+  }
+}
+
+/* Code: always left to right, isolated from the Arabic text around it. */
+.code-inline {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--surface-2);
+  border-radius: 5px;
+  padding: 0.05em 0.35em;
+  white-space: nowrap;
+}
+.code-block {
+  direction: ltr;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.7;
+  background: var(--code-bg);
+  tab-size: 2;
+}
+
+@media (min-width: 640px) {
+  .code-block {
+    font-size: 0.9rem;
+  }
+}
+
+.tok-keyword,
+.tok-bool,
+.tok-null,
+.tok-atom {
+  color: var(--tok-keyword);
+}
+.tok-string,
+.tok-string2 {
+  color: var(--tok-string);
+}
+.tok-number {
+  color: var(--tok-number);
+}
+.tok-comment {
+  color: var(--tok-comment);
+  font-style: italic;
+}
+.tok-propertyName {
+  color: var(--tok-property);
+}
+.tok-typeName,
+.tok-className,
+.tok-tagName,
+.tok-angleBracket {
+  color: var(--tok-tag);
+}
+.tok-definition {
+  font-weight: 600;
+}
+.tok-punctuation,
+.tok-operator {
+  color: var(--tok-punct);
+}
+
+/* Topic map */
+.station-link .station-focus {
+  opacity: 0;
+}
+.station-link:focus {
+  outline: none;
+}
+.station-link:focus-visible .station-focus {
+  opacity: 1;
+}
+.station-link .station-core {
+  transition: transform 160ms ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.station-link:hover .station-core {
+  transform: scale(1.12);
+}
+.station-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: station-pulse 2.4s ease-out infinite;
+}
+@keyframes station-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.55;
+  }
+  80%,
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .station-pulse {
+    display: none;
+  }
+}

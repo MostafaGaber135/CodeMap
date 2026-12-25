@@ -39,5 +39,12 @@ jobs:
       - name: Types
         run: npm run typecheck
 
+      - name: Unit tests (content, code runner, saved progress)
+        run: npm test
+
       - name: Build
         run: npm run build
+
+      # Browser tests use the Google Chrome that GitHub's Ubuntu runner already has.
+      - name: Browser tests (runner isolation and timeout, saved progress)
+        run: npm run test:e2e
