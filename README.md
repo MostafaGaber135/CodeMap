@@ -19,7 +19,7 @@
 
 ## 🛠️ Tech Stack
 
-- **Framework:** [Next.js 15](https://nextjs.org/) (App Router) with TypeScript
+- **Framework:** [Next.js 16](https://nextjs.org/) (App Router) with TypeScript
 - **UI:** [Material UI](https://mui.com/)
 - **Backend as a Service:** [Supabase](https://supabase.com/) (PostgreSQL)
 - **Deployment:** [Vercel](https://vercel.com/)
@@ -35,7 +35,7 @@ To run the project locally, follow these steps:
     cd CodeMap
     ```
 
-2. **Install dependencies**
+2. **Install dependencies** (Node.js 20.9 or newer)
 
     ```bash
     npm install
@@ -90,6 +90,7 @@ To run the project locally, follow these steps:
 | `npm run build` | Build for production |
 | `npm run start` | Run the production build |
 | `npm run lint` | Run ESLint |
+| `npm run typecheck` | Generate route types and run the TypeScript compiler |
 
 ## 🗂️ Folder Structure
 
@@ -106,12 +107,11 @@ src/
 │   │   ├── learningPaths/       # Roadmap cards on the home page
 │   │   ├── aboutus/             # "Why CodeMap?" section
 │   │   ├── TrackHeader/         # Header of a roadmap page
-│   │   ├── TrackRoadmap/        # Roadmap steps
 │   │   └── footer/
 │   │
 │   ├── track/[title]/page.tsx   # Roadmap page, loaded by slug
 │   ├── interfaces/              # TypeScript types (learning path, track, video)
-│   ├── utils/supabaseClient.ts  # Supabase client
+│   ├── utils/supabaseClient.ts  # Shared Supabase client (reads env variables only)
 │   ├── layout.tsx               # Root layout and SEO metadata
 │   ├── page.tsx                 # Home page
 │   └── not-found.tsx            # 404 page

@@ -1,42 +1,14 @@
-'use client';
+"use client";
 
 import { Box, Typography, Stack, IconButton } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import { useRouter } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
-import { useEffect, useState } from "react";
 
-import { Props, TrackData } from "../../interfaces/track";
+import { Props } from "../../interfaces/track";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
-
-export default function TrackHeader({ title }: Props) {
-  const [track, setTrack] = useState<TrackData | null>(null);
+export default function TrackHeader({ track }: Props) {
   const router = useRouter();
-
-  useEffect(() => {
-    const fetchTrack = async () => {
-      const { data, error } = await supabase
-        .from("learning_paths")
-        .select("title, description, duration")
-        .eq("slug", title)
-        .maybeSingle();
-
-      if (error || !data) {
-        console.error("Supabase Error:", error?.message || "No data returned");
-      } else {
-        setTrack(data);
-      }
-    };
-
-    fetchTrack();
-  }, [title]);
-
-  if (!track) return null;
 
   return (
     <Box

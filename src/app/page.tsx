@@ -1,6 +1,6 @@
-import AboutUs from "./_components/aboutus/page";
-import Hero from "./_components/hero/page";
-import LearningPaths from "./_components/learningPaths/page";
+import AboutUs from "./_components/aboutus/AboutUs";
+import Hero from "./_components/hero/Hero";
+import LearningPaths from "./_components/learningPaths/LearningPaths";
 
 export default function Home() {
   return (

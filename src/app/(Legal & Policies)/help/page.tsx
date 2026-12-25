@@ -1,3 +1,5 @@
+"use client";
+
 import React from 'react';
 import { Container, Typography, Paper, List, ListItem, ListItemText, Button, Box } from '@mui/material';
 import Link from 'next/link';
