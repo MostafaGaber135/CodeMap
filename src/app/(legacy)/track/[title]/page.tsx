@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import TrackHeader from '@/app/_components/TrackHeader/TrackHeader';
-import { VideoResource, SectionGroup } from '../../interfaces/video';
+import { VideoResource, SectionGroup } from '@/app/interfaces/video';
 
 // Content lives in Supabase and changes without a redeploy, so render on each request.
 export const dynamic = 'force-dynamic';

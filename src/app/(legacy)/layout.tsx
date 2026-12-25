@@ -1,18 +1,5 @@
-import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
-import { ThemeProvider, CssBaseline } from "@mui/material";
-import { Geist, Geist_Mono } from "next/font/google";
-import theme from "@/theme";
-import "./globals.css";
-import Footer from "./_components/footer/Footer";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import "@/app/globals.css";
+import { LegacyBody, legacyFontClassName } from "@/app/_components/legacyShell/LegacyShell";
 
 export const metadata = {
   title: "CodeMap",
@@ -76,7 +63,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" className={legacyFontClassName}>
       <head>
         <link rel="canonical" href="https://code-map-psi.vercel.app/" />
         <script
@@ -99,13 +86,7 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <AppRouterCacheProvider>
-          <ThemeProvider theme={theme}>
-            <CssBaseline />
-            {children}
-            <Footer />
-          </ThemeProvider>
-        </AppRouterCacheProvider>
+        <LegacyBody>{children}</LegacyBody>
       </body>
     </html>
   );

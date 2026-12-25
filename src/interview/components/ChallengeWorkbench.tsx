@@ -1,0 +1,253 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useRef, useState, useSyncExternalStore } from "react";
+import type { Challenge } from "../content";
+import { getDictionary } from "../i18n";
+import { progressStore, useProgress } from "../progress/store";
+import type { RunResult } from "../runner/harness";
+import { runInSandbox } from "../runner/sandbox";
+import { CodeBlock } from "./CodeBlock";
+import { InlineText } from "./RichText";
+
+// CodeMirror only loads in the browser. Until then the starter code is shown read-only,
+// at about the same height, so nothing jumps.
+const CodeEditor = dynamic(() => import("./CodeEditor").then((m) => m.CodeEditor), {
+  ssr: false,
+  loading: () => null,
+});
+
+interface Props {
+  challenge: Challenge;
+  /** Server-rendered, highlighted solution. */
+  solution: React.ReactNode;
+}
+
+export function ChallengeWorkbench({ challenge, solution }: Props) {
+  const t = getDictionary();
+  const progress = useProgress();
+  // True only in the browser after hydration: saved code lives in localStorage.
+  const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const [draft, setDraft] = useState<string | null>(null);
+  const code = draft ?? (isClient ? (progress.challenges[challenge.id]?.code ?? challenge.starter) : null);
+  const [resetKey, setResetKey] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [result, setResult] = useState<RunResult | null>(null);
+  const [showSolution, setShowSolution] = useState(false);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const resultsRef = useRef<HTMLHeadingElement>(null);
+
+  function onChange(value: string) {
+    setDraft(value);
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => progressStore.saveChallengeCode(challenge.id, value), 400);
+  }
+
+  async function run() {
+    if (running || code === null) return;
+    setRunning(true);
+    progressStore.saveChallengeCode(challenge.id, code);
+    const outcome = await runInSandbox({
+      code,
+      functionName: challenge.functionName,
+      tests: challenge.tests.map((test) => ({ code: test.code, expected: test.expected })),
+    });
+    setResult(outcome);
+    setRunning(false);
+    if (outcome.kind === "done") {
+      progressStore.markChallenge(challenge.id, outcome.tests.every((r) => r.pass));
+    }
+    resultsRef.current?.focus();
+  }
+
+  function reset() {
+    if (!window.confirm(t.challenge.resetConfirm)) return;
+    progressStore.saveChallengeCode(challenge.id, challenge.starter);
+    setDraft(challenge.starter);
+    setResult(null);
+    setResetKey((k) => k + 1);
+  }
+
+  const passedCount = result?.kind === "done" ? result.tests.filter((r) => r.pass).length : 0;
+
+  return (
+    <div className="min-w-0 space-y-6">
+      <div>
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+          <span className="text-sm font-semibold text-muted">{t.challenge.editorHeading}</span>
+          <span className="text-xs text-muted">{t.challenge.editorHint}</span>
+        </div>
+        {code === null ? (
+          <CodeBlock source={challenge.starter} language="js" className="min-h-[16rem]" />
+        ) : (
+          <CodeEditor
+            initialValue={code}
+            resetKey={resetKey}
+            label={t.challenge.editorLabel(challenge.functionName)}
+            onChange={onChange}
+            onRun={run}
+          />
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <button
+          type="button"
+          onClick={run}
+          disabled={running || code === null}
+          className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-accent px-7 font-semibold text-accent-ink transition-opacity disabled:opacity-60"
+        >
+          <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true" fill="currentColor">
+            <path d="M6 4.5v11l9-5.5-9-5.5Z" />
+          </svg>
+          {running ? t.challenge.running : t.challenge.run}
+        </button>
+        <kbd dir="ltr" className="rounded-md border border-line px-2 py-0.5 font-mono text-xs text-muted">
+          {t.challenge.runShortcut}
+        </kbd>
+        <button type="button" onClick={reset} className="ms-auto text-sm font-medium text-muted underline underline-offset-4 hover:text-ink">
+          {t.challenge.reset}
+        </button>
+      </div>
+      <p className="text-sm text-muted">{t.challenge.isolation}</p>
+
+      <section aria-labelledby="results-title" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="results-title" ref={resultsRef} tabIndex={-1} className="text-lg font-bold">
+            {t.challenge.results}
+          </h2>
+          {result?.kind === "done" ? (
+            <span
+              className={`rounded-full px-3 py-0.5 text-sm font-semibold ${
+                passedCount === result.tests.length ? "bg-known-soft text-known" : "bg-unknown-soft text-unknown"
+              }`}
+            >
+              {t.challenge.summary(passedCount, result.tests.length)}
+            </span>
+          ) : null}
+        </div>
+
+        <div role="status" aria-live="polite" className="mt-3">
+          {result === null ? <p className="text-muted">{t.challenge.notRunYet}</p> : null}
+          {result?.kind === "timeout" ? <Problem>{t.challenge.timeout}</Problem> : null}
+          {result?.kind === "compile-error" ? (
+            <Problem>
+              {t.challenge.compileError}
+              <code dir="ltr" className="mt-2 block font-mono text-sm">
+                {result.error}
+              </code>
+            </Problem>
+          ) : null}
+          {result?.kind === "missing-function" ? (
+            <Problem>
+              <InlineText text={t.challenge.missingFunction(challenge.functionName)} />
+            </Problem>
+          ) : null}
+          {result?.kind === "sandbox-error" ? (
+            <Problem>
+              {t.challenge.sandboxError}
+              <code dir="ltr" className="mt-2 block font-mono text-sm">
+                {result.error}
+              </code>
+            </Problem>
+          ) : null}
+          {result?.kind === "done" && passedCount === result.tests.length ? (
+            <p className="font-semibold text-known">{t.challenge.allPassed}</p>
+          ) : null}
+        </div>
+
+        <ol className="mt-4 divide-y divide-line">
+          {challenge.tests.map((test, i) => {
+            const r = result?.kind === "done" ? result.tests[i] : undefined;
+            return (
+              <li key={i} className="py-3">
+                <div className="flex items-start gap-3">
+                  <TestIcon state={r ? (r.pass ? "pass" : "fail") : "idle"} />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">
+                      <span className="sr-only">{r ? (r.pass ? t.challenge.passed : t.challenge.failed) + ": " : ""}</span>
+                      <InlineText text={test.name.ar} />
+                    </p>
+                    <details className="group mt-1">
+                      <summary className="cursor-pointer text-sm text-muted hover:text-ink">
+                        {t.challenge.expected}: <code dir="ltr" className="code-inline">{formatJson(test.expected)}</code>
+                      </summary>
+                      <pre dir="ltr" className="code-block mt-2 overflow-x-auto rounded-lg px-3 py-2 text-[0.82rem]">
+                        <code>{test.code}</code>
+                      </pre>
+                    </details>
+                    {r && !r.pass ? (
+                      <p className="mt-1 text-sm text-unknown">
+                        {r.error ? `${t.challenge.threw}: ` : `${t.challenge.actual}: `}
+                        <code dir="ltr" className="code-inline">
+                          {r.error ?? r.actual}
+                        </code>
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+
+        {result && result.logs.length > 0 ? (
+          <div className="mt-4">
+            <h3 className="text-sm font-semibold text-muted">{t.challenge.consoleOutput}</h3>
+            <pre dir="ltr" className="code-block mt-2 max-h-56 overflow-auto rounded-lg px-3 py-2 text-[0.82rem]">
+              <code>{result.logs.join("\n")}</code>
+            </pre>
+          </div>
+        ) : null}
+      </section>
+
+      <div>
+        <button
+          type="button"
+          onClick={() => setShowSolution((s) => !s)}
+          aria-expanded={showSolution}
+          className="font-medium underline decoration-line decoration-2 underline-offset-[6px] hover:decoration-ink"
+        >
+          {showSolution ? t.challenge.hideSolution : t.challenge.showSolution}
+        </button>
+        <div hidden={!showSolution} className="mt-4">
+          <h2 className="mb-2 text-sm font-semibold text-muted">{t.challenge.solutionTitle}</h2>
+          {solution}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const noopSubscribe = () => () => {};
+
+/** JSON in the same style as the harness prints results: [1, 2], { a: 1 }. */
+function formatJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(formatJson).join(", ")}]`;
+  if (value && typeof value === "object") {
+    const entries = Object.entries(value).map(([k, v]) => `${/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k)}: ${formatJson(v)}`);
+    return entries.length ? `{ ${entries.join(", ")} }` : "{}";
+  }
+  return JSON.stringify(value);
+}
+
+function Problem({ children }: { children: React.ReactNode }) {
+  return <div className="rounded-xl bg-unknown-soft px-4 py-3 text-unknown">{children}</div>;
+}
+
+function TestIcon({ state }: { state: "idle" | "pass" | "fail" }) {
+  if (state === "idle") {
+    return <span aria-hidden="true" className="mt-1.5 size-5 shrink-0 rounded-full border-2 border-line" />;
+  }
+  const pass = state === "pass";
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className={`mt-1.5 size-5 shrink-0 ${pass ? "text-known" : "text-unknown"}`}>
+      <circle cx="10" cy="10" r="10" fill="currentColor" />
+      {pass ? (
+        <path d="M6 10.3l2.6 2.6L14 7.4" fill="none" stroke="var(--surface)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      ) : (
+        <path d="M7 7l6 6M13 7l-6 6" fill="none" stroke="var(--surface)" strokeWidth="2" strokeLinecap="round" />
+      )}
+    </svg>
+  );
+}

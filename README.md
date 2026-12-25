@@ -24,6 +24,14 @@
 - **Backend as a Service:** [Supabase](https://supabase.com/) (PostgreSQL)
 - **Deployment:** [Vercel](https://vercel.com/)
 
+## 🧭 Interview practice prototype (Arabic)
+
+A clickable prototype of the new CodeMap lives under [`/ar`](http://localhost:3000/ar): a topic map, interview questions with answers, code challenges and a mock interview, in Arabic (right to left). The old site and every `/track/*` page are unchanged.
+
+- Content: typed files in `src/interview/content/`, checked when the app builds and by `npm test`, which also runs every code sample.
+- Progress: saved in the browser (`localStorage`), no accounts.
+- Learner code runs in a sandboxed iframe and Web Worker with no network and no access to site data, and is stopped after 2 seconds.
+
 ## 📦 Getting Started
 
 To run the project locally, follow these steps:
@@ -91,6 +99,8 @@ To run the project locally, follow these steps:
 | `npm run start` | Run the production build |
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Generate route types and run the TypeScript compiler |
+| `npm test` | Unit tests: content check, code runner, saved progress |
+| `npm run test:e2e` | Browser tests in Chrome (run `npm run build` first) |
 
 ## 🗂️ Folder Structure
 
