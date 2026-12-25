@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { getQuestion, itemAfter, itemHref, plain, questions } from "@/interview/content";
 import { pageMetadata } from "@/interview/i18n/metadata";
-import type { AppLocale } from "@/interview/i18n/routing";
+import { pageLocale } from "@/interview/i18n/page";
 import { AnswerPanel } from "@/interview/components/question/AnswerPanel";
 import { CodeBlock } from "@/interview/components/ui/CodeBlock";
 import { NotePanel } from "@/interview/components/notes/NotePanel";
 import { QuestionPractice } from "@/interview/components/question/QuestionPractice";
-import { InlineText } from "@/interview/components/ui/RichText";
-import { StationTrail } from "@/interview/components/ui/StationTrail";
+import { ItemHeading } from "@/interview/components/ui/ItemHeading";
 
 type Params = Promise<{ locale: string; id: string }>;
 
@@ -20,16 +19,14 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { locale, id } = await params;
-  const q = getQuestion(id);
-  return q ? pageMetadata(locale as AppLocale, `/questions/${q.id}`, plain(q.prompt, locale as AppLocale)) : {};
+  const locale = await pageLocale(params);
+  const question = getQuestion((await params).id);
+  return question ? pageMetadata(locale, `/questions/${question.id}`, plain(question.prompt, locale)) : {};
 }
 
 export default async function QuestionPage({ params }: { params: Params }) {
-  const { locale: l, id } = await params;
-  const locale = l as AppLocale;
-  setRequestLocale(locale);
-  const question = getQuestion(id);
+  await pageLocale(params);
+  const question = getQuestion((await params).id);
   if (!question) notFound();
   const t = await getTranslations("question");
   const tc = await getTranslations("common");
@@ -41,13 +38,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14 lg:pb-0">
       <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <article className="min-w-0 max-w-3xl">
-          <StationTrail topicId={question.topic} />
-          <p className="mt-6 text-sm font-medium text-muted">
-            {t("eyebrow")} · <span dir="ltr">{tc(`level.${question.level}`)}</span>
-          </p>
-          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
-            <InlineText text={question.prompt[locale]} />
-          </h1>
+          <ItemHeading kind="question" topic={question.topic} level={question.level} title={question.prompt} />
           <CodeBlock source={question.code.source} language={question.code.language} label={tc("codeLabel")} className="mt-6" />
           <div className="mt-8">
             <QuestionPractice questionId={question.id} answer={<AnswerPanel question={question} />} next={next} backHref={`/topics/${question.topic}`} />

@@ -1,20 +1,11 @@
-import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
-import { pageMetadata } from "@/interview/i18n/metadata";
-import type { AppLocale } from "@/interview/i18n/routing";
 import { SearchView } from "@/interview/components/search/SearchView";
+import { pageLocale, titledPageMetadata, type LocalePageProps } from "@/interview/i18n/page";
 
-type Params = Promise<{ locale: string }>;
+export const generateMetadata = titledPageMetadata("/search", "search");
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const locale = (await params).locale as AppLocale;
-  const t = await getTranslations({ locale, namespace: "search" });
-  return pageMetadata(locale, "/search", t("title"));
-}
-
-export default async function Page({ params }: { params: Params }) {
-  setRequestLocale((await params).locale as AppLocale);
+export default async function SearchPage({ params }: LocalePageProps) {
+  await pageLocale(params);
   return (
     // The search reads its filters from the address, which is only known in the browser.
     <Suspense>

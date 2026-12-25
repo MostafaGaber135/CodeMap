@@ -1,18 +1,9 @@
-import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { pageMetadata } from "@/interview/i18n/metadata";
-import type { AppLocale } from "@/interview/i18n/routing";
 import { ProgressView } from "@/interview/components/progress/ProgressView";
+import { pageLocale, titledPageMetadata, type LocalePageProps } from "@/interview/i18n/page";
 
-type Params = Promise<{ locale: string }>;
+export const generateMetadata = titledPageMetadata("/progress", "progress");
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const locale = (await params).locale as AppLocale;
-  const t = await getTranslations({ locale, namespace: "progress" });
-  return pageMetadata(locale, "/progress", t("title"));
-}
-
-export default async function Page({ params }: { params: Params }) {
-  setRequestLocale((await params).locale as AppLocale);
+export default async function ProgressPage({ params }: LocalePageProps) {
+  await pageLocale(params);
   return <ProgressView />;
 }
