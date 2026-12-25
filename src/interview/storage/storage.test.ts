@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearNote, importData, markChallenge, markQuestion, noteKey, setNote, setTheme } from "./actions";
-import { DATA_KEY, DATA_VERSION, emptyData, LEGACY_PROGRESS_KEY, LEGACY_THEME_KEY, LIMITS, parseData } from "./schema";
+import { clearNote, importData, markChallenge, markQuestion, setNote, setTheme } from "./actions";
+import { parseData } from "./parse";
+import { DATA_KEY, DATA_VERSION, emptyData, LEGACY_PROGRESS_KEY, LEGACY_THEME_KEY, LIMITS, noteKey } from "./schema";
 import { dataStore } from "./store";
 import { FakeStorageEvent, installFakeWindow, type FakeWindow } from "../testing/fake-window";
 import { exportText, mergeData, parseImport } from "./transfer";
@@ -95,14 +96,14 @@ describe("storage: full or blocked storage", () => {
     vi.spyOn(win.localStorage, "setItem").mockImplementation(() => {
       throw new DOMException("full", "QuotaExceededError");
     });
-    expect(setNote(noteKey("question", "js-equality"), "remember NaN", NOW)).toBe(false);
+    expect(setNote(noteKey({ kind: "question", id: "js-equality" }), "remember NaN", NOW)).toBe(false);
     expect(dataStore.getStatus()).toBe("unavailable");
     expect(dataStore.getSnapshot().notes["question:js-equality"].text).toBe("remember NaN");
     expect(() => markQuestion("js-equality", "unknown", NOW)).not.toThrow();
     expect(dataStore.getSnapshot().questions["js-equality"].status).toBe("unknown");
 
     vi.restoreAllMocks();
-    expect(setNote(noteKey("question", "js-equality"), "remember NaN", NOW)).toBe(true);
+    expect(setNote(noteKey({ kind: "question", id: "js-equality" }), "remember NaN", NOW)).toBe(true);
     expect(dataStore.getStatus()).toBe("ok");
   });
 
@@ -133,7 +134,7 @@ describe("storage: other tabs", () => {
 });
 
 describe("notes", () => {
-  const key = noteKey("challenge", "js-once");
+  const key = noteKey({ kind: "challenge", id: "js-once" });
 
   it("saves plain text, trims it to the limit, and clears with undo", () => {
     setNote(key, "<b>not html</b>\nline two", NOW);
@@ -150,16 +151,16 @@ describe("notes", () => {
   });
 
   it("keeps a separate note for each question and challenge", () => {
-    setNote(noteKey("question", "js-equality"), "one", NOW);
-    setNote(noteKey("question", "js-closures-loop"), "two", NOW);
-    setNote(noteKey("challenge", "js-equality"), "three", NOW);
+    setNote(noteKey({ kind: "question", id: "js-equality" }), "one", NOW);
+    setNote(noteKey({ kind: "question", id: "js-closures-loop" }), "two", NOW);
+    setNote(noteKey({ kind: "challenge", id: "js-equality" }), "three", NOW);
     expect(Object.values(saved().notes).map((n) => (n as { text: string }).text)).toEqual(["one", "two", "three"]);
   });
 });
 
 describe("export and import", () => {
   it("round-trips everything except an unfinished interview", () => {
-    setNote(noteKey("question", "js-equality"), "note", NOW);
+    setNote(noteKey({ kind: "question", id: "js-equality" }), "note", NOW);
     markQuestion("js-equality", "unknown", NOW);
     setTheme("dark", NOW);
     const data = { ...dataStore.getSnapshot(), mockSession: null };

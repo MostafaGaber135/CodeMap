@@ -4,28 +4,12 @@
 //   "I knew it" when it is due  -> step 0 -> in 3 days, step 1 -> in 7 days, step 2 -> learned.
 //   "I knew it" before it is due -> nothing moves: it still comes back on its day.
 //   "I knew it" with no review   -> known, nothing scheduled.
-//
-// Days are local calendar dates ("2026-12-26"), so a miss at 23:00 is due the next morning.
 
-import { toDay, type AppData, type QuestionRecord, type QuestionStatus, type ReviewStep } from "../storage/schema";
+import { questions } from "../content";
+import type { AppData, QuestionRecord, QuestionStatus, ReviewStep } from "../storage/schema";
+import { addDays } from "./days";
 
 const REVIEW_INTERVALS = [1, 3, 7] as const;
-
-export function today(now: Date = new Date()): string {
-  return toDay(now);
-}
-
-export function addDays(day: string, days: number): string {
-  const [y, m, d] = day.split("-").map(Number);
-  // Noon avoids daylight-saving edges.
-  const date = new Date(y, m - 1, d, 12);
-  date.setDate(date.getDate() + days);
-  return toDay(date);
-}
-
-export function isDue(record: QuestionRecord | undefined, on: string): boolean {
-  return !!record?.review && record.review.dueOn <= on;
-}
 
 export type ReviewOutcome =
   | { kind: "known" }
@@ -33,6 +17,15 @@ export type ReviewOutcome =
   | { kind: "learned" }
   | { kind: "missed" }
   | { kind: "unchanged" };
+
+/** Missed, or known but still in the review steps. */
+export function isStillLearning(record: QuestionRecord | undefined): boolean {
+  return !!record && (record.status === "unknown" || !!record.review);
+}
+
+export function isDue(record: QuestionRecord | undefined, on: string): boolean {
+  return !!record?.review && record.review.dueOn <= on;
+}
 
 /** The new record after an answer, and what to tell the learner. Pure. */
 export function answerQuestion(
@@ -59,18 +52,29 @@ export function answerQuestion(
   };
 }
 
-/** Question ids due on `on`, oldest due date first, then in the given order. */
-export function dueQuestionIds(data: AppData, on: string, order: string[]): string[] {
-  return order
-    .filter((id) => isDue(data.questions[id], on))
-    .sort((a, b) => data.questions[a].review!.dueOn.localeCompare(data.questions[b].review!.dueOn));
+interface ScheduledReview {
+  id: string;
+  dueOn: string;
 }
 
-/** Scheduled reviews after today, soonest first. */
-export function upcomingReviews(data: AppData, on: string, order: string[]): { id: string; dueOn: string; step: ReviewStep }[] {
-  return order
-    .map((id) => ({ id, review: data.questions[id]?.review }))
-    .filter((x): x is { id: string; review: NonNullable<QuestionRecord["review"]> } => !!x.review && x.review.dueOn > on)
-    .map((x) => ({ id: x.id, dueOn: x.review.dueOn, step: x.review.step }))
+/** Every scheduled review, soonest first; on the same day, in route order. */
+function scheduledReviews(data: AppData): ScheduledReview[] {
+  return questions
+    .flatMap(({ id }) => {
+      const review = data.questions[id]?.review;
+      return review ? [{ id, dueOn: review.dueOn }] : [];
+    })
     .sort((a, b) => a.dueOn.localeCompare(b.dueOn));
+}
+
+/** Question ids due on `on`, oldest due date first. */
+export function dueQuestionIds(data: AppData, on: string): string[] {
+  return scheduledReviews(data)
+    .filter((review) => review.dueOn <= on)
+    .map((review) => review.id);
+}
+
+/** Scheduled reviews after `on`, soonest first. */
+export function upcomingReviews(data: AppData, on: string): ScheduledReview[] {
+  return scheduledReviews(data).filter((review) => review.dueOn > on);
 }

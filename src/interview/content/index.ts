@@ -2,7 +2,7 @@ import { challenges } from "./challenges";
 import { courses } from "./courses";
 import { questions } from "./questions";
 import { topics, tracks } from "./topics";
-import type { Challenge, Course, Locale, LocalizedText, Question, Topic, TopicId, TrackId } from "./types";
+import type { Challenge, Course, Level, Locale, LocalizedText, Question, Topic, TopicId, TrackId } from "./types";
 import { assertValidContent } from "./validate";
 
 // Runs whenever this module loads, including while `next build` renders the pages,
@@ -12,11 +12,25 @@ assertValidContent({ tracks, topics, questions, challenges, courses });
 export { challenges, courses, questions, topics, tracks };
 export type * from "./types";
 
-/** A step on a station: a question or a challenge, in study order. */
-export type StudyItem =
-  | { kind: "question"; id: string; topic: TopicId }
-  | { kind: "challenge"; id: string; topic: TopicId };
+/** Names one question or challenge. */
+export interface ItemRef {
+  kind: "question" | "challenge";
+  id: string;
+}
 
+/** A step on a station: a question or a challenge, with what lists of steps show. */
+export interface StudyItem extends ItemRef {
+  topic: TopicId;
+  level: Level;
+  title: LocalizedText;
+}
+
+export const questionItems: StudyItem[] = questions.map((q) => ({ kind: "question", id: q.id, topic: q.topic, level: q.level, title: q.prompt }));
+export const challengeItems: StudyItem[] = challenges.map((c) => ({ kind: "challenge", id: c.id, topic: c.topic, level: c.level, title: c.title }));
+
+/** A TopicId always names a topic (types and validate.ts guarantee it); any other text may not. */
+export function getTopic(id: TopicId): Topic;
+export function getTopic(id: string): Topic | undefined;
 export function getTopic(id: string): Topic | undefined {
   return topics.find((t) => t.id === id);
 }
@@ -29,20 +43,27 @@ export function getChallenge(id: string): Challenge | undefined {
   return challenges.find((c) => c.id === id);
 }
 
+export function getItem({ kind, id }: ItemRef): StudyItem | undefined {
+  return (kind === "question" ? questionItems : challengeItems).find((item) => item.id === id);
+}
+
 /** Questions first, then challenges. */
 export function itemsForTopic(topic: TopicId): StudyItem[] {
-  return [
-    ...questions.filter((q) => q.topic === topic).map((q) => ({ kind: "question" as const, id: q.id, topic })),
-    ...challenges.filter((c) => c.topic === topic).map((c) => ({ kind: "challenge" as const, id: c.id, topic })),
-  ];
+  return [...questionItems, ...challengeItems].filter((item) => item.topic === topic);
 }
 
 /** Every item in route order: station by station. */
 export const studyRoute: StudyItem[] = topics.flatMap((t) => itemsForTopic(t.id));
 
 /** Path without the language: pass it to the Link from i18n/navigation, which adds /ar or /en. */
-export function itemHref(item: Pick<StudyItem, "kind" | "id">): string {
-  return `/${item.kind === "question" ? "questions" : "challenges"}/${item.id}`;
+export function itemHref({ kind, id }: ItemRef): string {
+  return `/${kind === "question" ? "questions" : "challenges"}/${id}`;
+}
+
+/** The step after this one on the route, or null after the last station. */
+export function itemAfter({ kind, id }: ItemRef): StudyItem | null {
+  const i = studyRoute.findIndex((s) => s.kind === kind && s.id === id);
+  return i >= 0 && i + 1 < studyRoute.length ? studyRoute[i + 1] : null;
 }
 
 export function coursesFor(track: TrackId): Course[] {
@@ -56,14 +77,4 @@ export function trackName(id: TrackId): string {
 /** The text in a language, without the backticks that mark code. For titles and metadata. */
 export function plain(text: LocalizedText, locale: Locale): string {
   return text[locale].replace(/`/g, "");
-}
-
-export function itemTitle(item: Pick<StudyItem, "kind" | "id">): LocalizedText | undefined {
-  return item.kind === "question" ? getQuestion(item.id)?.prompt : getChallenge(item.id)?.title;
-}
-
-/** The step after this one on the route, or null after the last station. */
-export function itemAfter(item: Pick<StudyItem, "kind" | "id">): StudyItem | null {
-  const i = studyRoute.findIndex((s) => s.kind === item.kind && s.id === item.id);
-  return i >= 0 && i + 1 < studyRoute.length ? studyRoute[i + 1] : null;
 }

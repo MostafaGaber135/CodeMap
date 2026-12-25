@@ -1,15 +1,13 @@
 "use client";
 
 import { answer, createSession, reveal, toResult } from "../logic/mock";
-import { answerQuestion, today, type ReviewOutcome } from "../logic/review";
+import { answerQuestion, type ReviewOutcome } from "../logic/review";
+import { today } from "../logic/days";
 import { LIMITS, type MockAnswer, type MockConfig, type MockRecord, type QuestionStatus } from "./schema";
 import { dataStore, update } from "./store";
 import { mergeData, parseImport, type ImportResult } from "./transfer";
 
 // Every change to saved data goes through these functions, which go through update().
-
-export type NoteKind = "question" | "challenge";
-export const noteKey = (kind: NoteKind, id: string) => `${kind}:${id}`;
 
 const stamp = (now: Date) => now.toISOString();
 

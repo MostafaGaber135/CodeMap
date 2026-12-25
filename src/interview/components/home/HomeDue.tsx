@@ -1,16 +1,14 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { questions } from "../../content";
 import { clock, formatDay } from "../../i18n/format";
 import { Link } from "../../i18n/navigation";
 import { discardMock } from "../../storage/actions";
+import { today } from "../../logic/days";
 import { remainingSeconds } from "../../logic/mock";
-import { dueQuestionIds, today, upcomingReviews } from "../../logic/review";
+import { dueQuestionIds, upcomingReviews } from "../../logic/review";
 import { useData, useIsClient } from "../../storage/store";
 import { buttonPrimary, linkSecondary } from "../ui/styles";
-
-const ORDER = questions.map((q) => q.id);
 
 /** Home: how many questions are due today, and an unfinished interview if there is one. */
 export function HomeDue() {
@@ -21,8 +19,8 @@ export function HomeDue() {
   const isClient = useIsClient();
   if (!isClient) return <div className="min-h-[5.5rem]" aria-hidden="true" />;
 
-  const due = dueQuestionIds(data, today(), ORDER).length;
-  const next = upcomingReviews(data, today(), ORDER)[0];
+  const due = dueQuestionIds(data, today()).length;
+  const next = upcomingReviews(data, today())[0];
   const session = data.mockSession;
   const left = session ? remainingSeconds(session, new Date()) : 0;
 

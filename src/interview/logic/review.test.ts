@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { addDays, answerQuestion, dueQuestionIds, isDue, upcomingReviews } from "./review";
+import { questions } from "../content";
+import { addDays } from "./days";
+import { answerQuestion, dueQuestionIds, upcomingReviews } from "./review";
 import { emptyData, type QuestionRecord } from "../storage/schema";
 
 const T = "2026-12-25T10:00:00.000Z";
@@ -74,25 +76,26 @@ describe("review dates", () => {
   });
 
   it("is due on its day and after, never before", () => {
-    const record: QuestionRecord = { status: "unknown", updatedAt: T, review: { step: 0, dueOn: "2026-12-26" } };
-    expect(isDue(record, "2026-12-25")).toBe(false);
-    expect(isDue(record, "2026-12-26")).toBe(true);
-    expect(isDue(record, "2027-02-01")).toBe(true);
-    expect(isDue({ status: "known", updatedAt: T }, "2027-01-01")).toBe(false);
-    expect(isDue(undefined, "2027-01-01")).toBe(false);
+    const [missed, known] = questions.map((q) => q.id);
+    const data = emptyData();
+    data.questions[missed] = { status: "unknown", updatedAt: T, review: { step: 0, dueOn: "2026-12-26" } };
+    data.questions[known] = { status: "known", updatedAt: T };
+    expect(dueQuestionIds(data, "2026-12-25")).toEqual([]);
+    expect(dueQuestionIds(data, "2026-12-26")).toEqual([missed]);
+    expect(dueQuestionIds(data, "2027-02-01")).toEqual([missed]);
   });
 
   it("lists due questions oldest first, and upcoming ones soonest first", () => {
+    const [a, b, c, d, e] = questions.map((q) => q.id);
     const data = emptyData();
     data.questions = {
-      a: { status: "unknown", updatedAt: T, review: { step: 0, dueOn: "2026-12-25" } },
-      b: { status: "known", updatedAt: T, review: { step: 1, dueOn: "2026-12-20" } },
-      c: { status: "known", updatedAt: T, review: { step: 2, dueOn: "2027-01-02" } },
-      d: { status: "unknown", updatedAt: T, review: { step: 0, dueOn: "2026-12-26" } },
-      e: { status: "known", updatedAt: T },
+      [a]: { status: "unknown", updatedAt: T, review: { step: 0, dueOn: "2026-12-25" } },
+      [b]: { status: "known", updatedAt: T, review: { step: 1, dueOn: "2026-12-20" } },
+      [c]: { status: "known", updatedAt: T, review: { step: 2, dueOn: "2027-01-02" } },
+      [d]: { status: "unknown", updatedAt: T, review: { step: 0, dueOn: "2026-12-26" } },
+      [e]: { status: "known", updatedAt: T },
     };
-    const order = ["a", "b", "c", "d", "e"];
-    expect(dueQuestionIds(data, "2026-12-25", order)).toEqual(["b", "a"]);
-    expect(upcomingReviews(data, "2026-12-25", order).map((u) => u.id)).toEqual(["d", "c"]);
+    expect(dueQuestionIds(data, "2026-12-25")).toEqual([b, a]);
+    expect(upcomingReviews(data, "2026-12-25").map((u) => u.id)).toEqual([d, c]);
   });
 });

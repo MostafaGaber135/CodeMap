@@ -1,15 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import {
-  DATA_KEY,
-  LEGACY_PROGRESS_KEY,
-  LEGACY_THEME_KEY,
-  emptyData,
-  migrateV1,
-  parseData,
-  type AppData,
-} from "./schema";
+import { migrateV1, parseData } from "./parse";
+import { DATA_KEY, emptyData, LEGACY_PROGRESS_KEY, LEGACY_THEME_KEY, type AppData } from "./schema";
 
 // The one storage layer. Pages read with useData() and change data with update(); nothing else
 // touches localStorage. If the browser refuses to save (storage full, disabled, private mode),

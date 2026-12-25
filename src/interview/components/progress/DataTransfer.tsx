@@ -8,6 +8,18 @@ import { dataStore } from "../../storage/store";
 import { exportFileName, exportText } from "../../storage/transfer";
 import { buttonPrimary } from "../ui/styles";
 
+function downloadJson(fileName: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  // Some browsers start the download after click() returns, so the address must live a little longer.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /** Export everything as one file, and import (merge) such a file. */
 export function DataTransfer() {
   const t = useTranslations("progress");
@@ -16,15 +28,7 @@ export function DataTransfer() {
 
   function exportFile() {
     const now = new Date();
-    const blob = new Blob([exportText(dataStore.getSnapshot(), now)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = exportFileName(now);
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadJson(exportFileName(now), exportText(dataStore.getSnapshot(), now));
   }
 
   async function onFile(file: File | undefined) {
@@ -39,13 +43,13 @@ export function DataTransfer() {
       setMessage({ tone: "error", text: result.reason === "too-big" ? t("importTooBig") : t("importFailed") });
       return;
     }
-    const d = result.data;
+    const { questions, notes, mocks } = result.data;
     setMessage({
       tone: "ok",
       text: t("importDone", {
-        questions: Object.keys(d.questions).length,
-        notes: Object.values(d.notes).filter((n) => n.text.trim()).length,
-        mocks: d.mocks.length,
+        questions: Object.keys(questions).length,
+        notes: Object.values(notes).filter((n) => n.text.trim()).length,
+        mocks: mocks.length,
       }),
     });
   }
