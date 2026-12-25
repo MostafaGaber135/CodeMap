@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_LOG_LINES } from "./harness";
-import { loadHarness } from "./harness.node";
+import { loadHarness } from "../testing/load-harness";
 
 const runSuite = loadHarness();
 const add = (code: string, tests: { code: string; expected: unknown }[]) =>

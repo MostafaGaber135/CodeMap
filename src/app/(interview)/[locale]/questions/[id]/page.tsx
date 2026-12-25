@@ -4,12 +4,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getQuestion, itemAfter, itemHref, plain, questions } from "@/interview/content";
 import { pageMetadata } from "@/interview/i18n/metadata";
 import type { AppLocale } from "@/interview/i18n/routing";
-import { AnswerPanel } from "@/interview/components/AnswerPanel";
-import { CodeBlock } from "@/interview/components/CodeBlock";
-import { NotePanel } from "@/interview/components/NotePanel";
-import { QuestionPractice } from "@/interview/components/QuestionPractice";
-import { InlineText } from "@/interview/components/RichText";
-import { StationTrail } from "@/interview/components/bits";
+import { AnswerPanel } from "@/interview/components/question/AnswerPanel";
+import { CodeBlock } from "@/interview/components/ui/CodeBlock";
+import { NotePanel } from "@/interview/components/notes/NotePanel";
+import { QuestionPractice } from "@/interview/components/question/QuestionPractice";
+import { InlineText } from "@/interview/components/ui/RichText";
+import { StationTrail } from "@/interview/components/ui/StationTrail";
 
 type Params = Promise<{ locale: string; id: string }>;
 

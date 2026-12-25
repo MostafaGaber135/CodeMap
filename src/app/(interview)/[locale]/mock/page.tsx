@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pageMetadata } from "@/interview/i18n/metadata";
 import type { AppLocale } from "@/interview/i18n/routing";
-import { MockInterview } from "@/interview/components/MockInterview";
+import { MockInterview } from "@/interview/components/mock/MockInterview";
 
 type Params = Promise<{ locale: string }>;
 

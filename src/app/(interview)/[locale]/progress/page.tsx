@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pageMetadata } from "@/interview/i18n/metadata";
 import type { AppLocale } from "@/interview/i18n/routing";
-import { ProgressView } from "@/interview/components/ProgressView";
+import { ProgressView } from "@/interview/components/progress/ProgressView";
 
 type Params = Promise<{ locale: string }>;
 

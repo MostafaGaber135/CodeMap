@@ -1,20 +1,24 @@
 import type { Challenge } from "./types";
-import { deepEqualChallenge, onceChallenge } from "./challenges/first";
-import { closuresChallenges, typesChallenges } from "./challenges/types-closures";
-import { copyingChallenges, thisChallenges } from "./challenges/objects-arrays";
-import { domChallenges, eventLoopChallenges, promisesChallenges } from "./challenges/async-dom";
+import { typesEqualityChallenges } from "./challenges/types-equality";
+import { closuresChallenges } from "./challenges/closures";
+import { thisBindingChallenges } from "./challenges/this-binding";
+import { copyingArraysChallenges } from "./challenges/copying-arrays";
+import { eventLoopChallenges } from "./challenges/event-loop";
+import { promisesAsyncChallenges } from "./challenges/promises-async";
+import { domEventsChallenges } from "./challenges/dom-events";
 
-// All challenges, in the order of the stations on the map. Each station's file says how its
-// challenges are checked; content.test.ts runs every solution, starter and wrong answer.
+// Every challenge, station by station, in route order. Each station has its own file in
+// ./challenges. content.test.ts runs each solution against its tests, checks that the starter
+// fails them, and runs common wrong answers (testing/wrong-solutions.ts) that must fail too, so a
+// half-right answer never looks finished. Timer tests use the harness's fake `clock`: they run at
+// once and the same way every time.
 
 export const challenges: Challenge[] = [
-  deepEqualChallenge,
-  ...typesChallenges,
-  onceChallenge,
+  ...typesEqualityChallenges,
   ...closuresChallenges,
-  ...thisChallenges,
-  ...copyingChallenges,
+  ...thisBindingChallenges,
+  ...copyingArraysChallenges,
   ...eventLoopChallenges,
-  ...promisesChallenges,
-  ...domChallenges,
+  ...promisesAsyncChallenges,
+  ...domEventsChallenges,
 ];

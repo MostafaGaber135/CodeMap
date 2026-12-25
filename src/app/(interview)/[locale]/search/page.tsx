@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { pageMetadata } from "@/interview/i18n/metadata";
 import type { AppLocale } from "@/interview/i18n/routing";
-import { SearchView } from "@/interview/components/SearchView";
+import { SearchView } from "@/interview/components/search/SearchView";
 
 type Params = Promise<{ locale: string }>;
 

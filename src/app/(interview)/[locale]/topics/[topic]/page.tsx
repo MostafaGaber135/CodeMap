@@ -5,10 +5,10 @@ import { getTopic, plain, topics } from "@/interview/content";
 import { pageMetadata } from "@/interview/i18n/metadata";
 import { Link } from "@/interview/i18n/navigation";
 import type { AppLocale } from "@/interview/i18n/routing";
-import { LineBadge } from "@/interview/components/bits";
-import { CourseList } from "@/interview/components/CourseList";
-import { InlineText } from "@/interview/components/RichText";
-import { TopicSteps } from "@/interview/components/TopicSteps";
+import { LineBadge } from "@/interview/components/ui/LineBadge";
+import { CourseList } from "@/interview/components/topic/CourseList";
+import { InlineText } from "@/interview/components/ui/RichText";
+import { TopicSteps } from "@/interview/components/topic/TopicSteps";
 
 type Params = Promise<{ locale: string; topic: string }>;
 

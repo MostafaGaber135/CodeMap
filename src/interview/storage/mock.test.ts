@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { questions } from "../content";
 import { answerMock, discardMock, finishMock, revealMockAnswer, startMock } from "./actions";
-import { answer, createSession, isExpired, pickQuestions, questionsFor, remainingSeconds, toResult, weakTopics } from "./mock";
+import { answer, createSession, isExpired, pickQuestions, questionsFor, remainingSeconds, toResult, weakTopics } from "../logic/mock";
 import { DATA_KEY, emptyData } from "./schema";
 import { dataStore } from "./store";
-import { installFakeWindow } from "./test-env";
+import { installFakeWindow } from "../testing/fake-window";
 
 const START = new Date("2026-12-25T10:00:00.000Z");
 const at = (seconds: number) => new Date(START.getTime() + seconds * 1000);
