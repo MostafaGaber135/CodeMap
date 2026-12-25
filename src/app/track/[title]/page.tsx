@@ -1,7 +1,4 @@
-'use client';
-
-import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { notFound } from 'next/navigation';
 import { supabase } from '@/app/utils/supabaseClient';
 import {
   Box,
@@ -15,48 +12,50 @@ import {
   Divider,
 } from '@mui/material';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
-import TrackHeader from '@/app/_components/TrackHeader/page';
+import TrackHeader from '@/app/_components/TrackHeader/TrackHeader';
 import { VideoResource, SectionGroup } from '../../interfaces/video';
 
-export default function TrackPage() {
-  const params = useParams();
-  const slug = decodeURIComponent(params?.title as string).toLowerCase();
+// Content lives in Supabase and changes without a redeploy, so render on each request.
+export const dynamic = 'force-dynamic';
 
-  const [videos, setVideos] = useState<VideoResource[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+function toSlug(param: string): string {
+  try {
+    return decodeURIComponent(param).toLowerCase();
+  } catch {
+    return param.toLowerCase();
+  }
+}
 
-  useEffect(() => {
-    async function fetchVideos() {
-      const { data: pathData, error: pathError } = await supabase
-        .from('learning_paths')
-        .select('id, title')
-        .eq('slug', slug)
-        .maybeSingle();
+export default async function TrackPage({
+  params,
+}: {
+  params: Promise<{ title: string }>;
+}) {
+  const { title } = await params;
+  const slug = toSlug(title);
 
-      if (!pathData || pathError) {
-        console.error('TrackPage: No learning path found for slug:', slug);
-        setVideos([]);
-        setLoading(false);
-        return;
-      }
+  const { data: pathData, error: pathError } = await supabase
+    .from('learning_paths')
+    .select('id, title, description, duration')
+    .eq('slug', slug)
+    .maybeSingle();
 
+  if (pathError) {
+    throw new Error(`Could not load roadmap "${slug}": ${pathError.message}`);
+  }
+  if (!pathData) {
+    notFound();
+  }
 
-      const { data: videosData, error: videosError } = await supabase
-        .from('learning_videos')
-        .select('*')
-        .eq('path_id', pathData.id);
+  const { data: videosData, error: videosError } = await supabase
+    .from('learning_videos')
+    .select('*')
+    .eq('path_id', pathData.id);
 
-      if (!videosError && videosData) {
-        setVideos(videosData as VideoResource[]);
-      } else {
-        console.error('Error fetching videos:', videosError?.message);
-      }
-
-      setLoading(false);
-    }
-
-    if (slug) fetchVideos();
-  }, [slug]);
+  if (videosError) {
+    console.error('Error fetching videos:', videosError.message);
+  }
+  const videos = (videosData ?? []) as VideoResource[];
 
   const groupedSections = videos.reduce((acc: SectionGroup[], video) => {
     const sectionTitle = video.section || 'General';
@@ -71,7 +70,7 @@ export default function TrackPage() {
 
   return (
     <>
-      <TrackHeader title={slug} />
+      <TrackHeader track={pathData} />
       <Container sx={{ py: 4 }}>
         <Typography
           variant="h5"
@@ -83,11 +82,7 @@ export default function TrackPage() {
           Track Steps
         </Typography>
 
-        {loading ? (
-          <Box display="flex" justifyContent="center" mt={6}>
-            <span className="loader"></span>
-          </Box>
-        ) : groupedSections.length === 0 ? (
+        {groupedSections.length === 0 ? (
           <Typography variant="body1" align="center">
             No videos available for this track.
           </Typography>
