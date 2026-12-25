@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { challenges, courses, getChallenge, questions, topics, tracks, type Challenge } from ".";
+import { challenges, courses, getChallenge, questions, topics, tracks, type Challenge } from "./index";
 import { findContentProblems, type ContentSet } from "./validate";
 import { loadHarness } from "../testing/load-harness";
 import { wrongSolutions } from "../testing/wrong-solutions";
