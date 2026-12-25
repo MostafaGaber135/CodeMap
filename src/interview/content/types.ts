@@ -17,9 +17,15 @@ export type TopicId =
   | "types-equality"
   | "closures"
   | "this-binding"
+  | "copying-arrays"
   | "event-loop"
+  | "promises-async"
+  | "dom-events"
+  | "react-components"
   | "react-state"
-  | "react-effects";
+  | "react-effects"
+  | "react-refs-hooks"
+  | "react-context-forms";
 
 export type Level = "junior" | "mid";
 
@@ -75,6 +81,11 @@ export interface Question {
     /** A mistake candidates often make with this topic. */
     mistake: LocalizedText;
   };
+  /**
+   * Where the claims in the answer can be checked: pages on MDN, react.dev or the ECMAScript
+   * specification. Not shown on the page yet; kept with the question for reviewers.
+   */
+  sources: string[];
 }
 
 /** JSON values: what a challenge test may expect. */

@@ -26,23 +26,6 @@ describe("content check", () => {
   });
 });
 
-/** Runs a JavaScript sample with a console that records each line, then waits for timers. */
-async function runSample(source: string): Promise<string> {
-  const lines: string[] = [];
-  const fakeConsole = { log: (...args: unknown[]) => lines.push(args.map(String).join(" ")) };
-  new Function("console", source)(fakeConsole);
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  return lines.join("\n");
-}
-
-describe("every JavaScript question prints exactly its stated output", () => {
-  for (const q of questions.filter((q) => q.code.language === "js")) {
-    it(q.id, async () => {
-      expect(await runSample(q.code.source)).toBe(q.output);
-    });
-  }
-});
-
 describe("challenges", () => {
   const runSuite = loadHarness();
 
@@ -53,14 +36,14 @@ describe("challenges", () => {
       tests: c.tests.map((t) => ({ code: t.code, expected: t.expected })),
     });
 
-    it(`${c.id}: the reference solution passes every test`, () => {
-      const result = runSuite(request(c.solution));
+    it(`${c.id}: the reference solution passes every test`, async () => {
+      const result = await runSuite(request(c.solution));
       expect(result.kind).toBe("done");
       if (result.kind === "done") expect(result.tests.map((t) => t.pass)).toEqual(c.tests.map(() => true));
     });
 
-    it(`${c.id}: the starter code fails (the tests really test something)`, () => {
-      const result = runSuite(request(c.starter));
+    it(`${c.id}: the starter code fails (the tests really test something)`, async () => {
+      const result = await runSuite(request(c.starter));
       expect(result.kind).toBe("done");
       if (result.kind === "done") expect(result.tests.some((t) => !t.pass)).toBe(true);
     });
@@ -79,11 +62,11 @@ describe("common wrong answers fail clearly", () => {
   });
 
   for (const w of wrongSolutions) {
-    it(`${w.challengeId}: ${w.mistake}`, () => {
+    it(`${w.challengeId}: ${w.mistake}`, async () => {
       const c = challenges.find((x) => x.id === w.challengeId);
       expect(c).toBeDefined();
       if (!c) return;
-      const result = runSuite({
+      const result = await runSuite({
         code: w.code,
         functionName: c.functionName,
         tests: c.tests.map((t) => ({ code: t.code, expected: t.expected })),

@@ -18,9 +18,15 @@ beforeEach(() => {
 describe("mock interview: choosing questions", () => {
   it("filters by topic and level", () => {
     expect(questionsFor({ topic: null, level: null }, questions)).toHaveLength(questions.length);
-    expect(questionsFor({ topic: "react-state", level: null }, questions).map((q) => q.id)).toEqual(["react-batched-updates"]);
-    expect(questionsFor({ topic: null, level: "mid" }, questions).every((q) => q.level === "mid")).toBe(true);
-    expect(questionsFor({ topic: "react-state", level: "mid" }, questions)).toEqual([]);
+    const state = questions.filter((q) => q.topic === "react-state");
+    expect(state.length).toBeGreaterThan(1);
+    expect(questionsFor({ topic: "react-state", level: null }, questions)).toEqual(state);
+    const mid = questionsFor({ topic: null, level: "mid" }, questions);
+    expect(mid.length).toBeGreaterThan(0);
+    expect(mid.every((q) => q.level === "mid")).toBe(true);
+    const stateMid = questionsFor({ topic: "react-state", level: "mid" }, questions);
+    expect(stateMid).toEqual(state.filter((q) => q.level === "mid"));
+    expect(stateMid.length).toBeLessThan(state.length);
   });
 
   it("asks missed questions first, then new, then known", () => {
@@ -30,7 +36,8 @@ describe("mock interview: choosing questions", () => {
       "js-event-loop-order": { status: "unknown", updatedAt: START.toISOString() },
       "react-batched-updates": { status: "known", updatedAt: START.toISOString(), review: { step: 1, dueOn: "2026-12-28" } },
     };
-    const picked = pickQuestions(data, questions, 6, () => 0.5);
+    const picked = pickQuestions(data, questions, questions.length, () => 0.5);
+    expect(new Set(picked).size).toBe(questions.length);
     expect(picked.slice(0, 2).sort()).toEqual(["js-event-loop-order", "react-batched-updates"]);
     expect(picked[picked.length - 1]).toBe("js-equality");
     expect(pickQuestions(data, questions, 3)).toHaveLength(3);

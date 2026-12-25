@@ -5,6 +5,12 @@
 //   { kind: "done", logs, tests: [{ pass, actual, error }] }
 //   { kind: "compile-error", logs, error }
 //   { kind: "missing-function", logs }
+//
+// The returned value is a Promise: a test may be async (for promises and timers). A test gets two
+// arguments: the learner's function, under its own name, and `clock`, a fake clock it can install
+// to control setTimeout, setInterval and Date.now (clock.tick(ms), await clock.tickAsync(ms)).
+// The harness always uninstalls the clock after each test. An async test that has not finished
+// after ASYNC_TEST_LIMIT_MS fails, so a promise that never settles does not hang the run.
 
 export interface RunRequest {
   code: string;
@@ -30,6 +36,7 @@ export type RunResult =
 
 export const MAX_LOG_LINES = 100;
 export const MAX_LINE_LENGTH = 500;
+export const ASYNC_TEST_LIMIT_MS = 500;
 
 export const HARNESS_SOURCE = String.raw`
 (function (scope) {
@@ -37,6 +44,99 @@ export const HARNESS_SOURCE = String.raw`
 
   var MAX_LOG_LINES = ${MAX_LOG_LINES};
   var MAX_LINE_LENGTH = ${MAX_LINE_LENGTH};
+  var ASYNC_TEST_LIMIT_MS = ${ASYNC_TEST_LIMIT_MS};
+  var realSetTimeout = scope.setTimeout;
+  var realClearTimeout = scope.clearTimeout;
+  var AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+
+  // A fake clock for tests of debounce, throttle, retry... Time starts at a fixed date.
+  function makeClock() {
+    var START = 1767225600000; // 2026-01-01T00:00:00Z
+    var now = 0;
+    var nextId = 1;
+    var timers = [];
+    var saved = null;
+    function add(fn, ms, args, repeat) {
+      var delay = Math.max(0, Number(ms) || 0);
+      var id = nextId++;
+      timers.push({ id: id, at: now + delay, fn: fn, args: args, every: repeat ? Math.max(1, delay) : 0 });
+      return id;
+    }
+    function remove(id) {
+      timers = timers.filter(function (t) { return t.id !== id; });
+    }
+    function nextDue(end) {
+      var due = null;
+      timers.forEach(function (t) {
+        if (t.at <= end && (!due || t.at < due.at || (t.at === due.at && t.id < due.id))) due = t;
+      });
+      return due;
+    }
+    function fire(t) {
+      now = t.at;
+      if (t.every) t.at += t.every;
+      else remove(t.id);
+      if (typeof t.fn === "function") t.fn.apply(null, t.args);
+    }
+    function flushMicrotasks() {
+      return new Promise(function (resolve) { realSetTimeout(resolve, 0); });
+    }
+    return {
+      install: function () {
+        if (saved) return;
+        saved = {
+          setTimeout: scope.setTimeout, clearTimeout: scope.clearTimeout,
+          setInterval: scope.setInterval, clearInterval: scope.clearInterval, now: Date.now,
+        };
+        scope.setTimeout = function (fn, ms) { return add(fn, ms, Array.prototype.slice.call(arguments, 2), false); };
+        scope.setInterval = function (fn, ms) { return add(fn, ms, Array.prototype.slice.call(arguments, 2), true); };
+        scope.clearTimeout = remove;
+        scope.clearInterval = remove;
+        Date.now = function () { return START + now; };
+      },
+      uninstall: function () {
+        if (!saved) return;
+        scope.setTimeout = saved.setTimeout; scope.clearTimeout = saved.clearTimeout;
+        scope.setInterval = saved.setInterval; scope.clearInterval = saved.clearInterval;
+        Date.now = saved.now;
+        saved = null;
+        timers = [];
+      },
+      /** Moves time forward, running every timer that falls due, in order. */
+      tick: function (ms) {
+        var end = now + Math.max(0, Number(ms) || 0);
+        for (var t = nextDue(end); t; t = nextDue(end)) fire(t);
+        now = end;
+      },
+      /** Like tick, but lets promises settle before and after each timer. */
+      tickAsync: async function (ms) {
+        var end = now + Math.max(0, Number(ms) || 0);
+        await flushMicrotasks();
+        for (var t = nextDue(end); t; t = nextDue(end)) {
+          fire(t);
+          await flushMicrotasks();
+        }
+        now = end;
+      },
+      /** Lets pending promises settle without moving time. */
+      flush: flushMicrotasks,
+      pending: function () { return timers.length; },
+    };
+  }
+
+  function withLimit(promise) {
+    // No Promise.race or .finally here: a test may replace those to check that the learner's
+    // code does not use them, and the harness must keep working while they are replaced.
+    return new Promise(function (resolve, reject) {
+      var timer = realSetTimeout(function () {
+        reject(new Error("the test did not finish within " + ASYNC_TEST_LIMIT_MS / 1000 + " seconds (a promise that never settles?)"));
+      }, ASYNC_TEST_LIMIT_MS);
+      promise.then(
+        function (value) { realClearTimeout(timer); resolve(value); },
+        function (error) { realClearTimeout(timer); reject(error); },
+      );
+    });
+  }
 
   function format(value, depth, seen) {
     depth = depth || 0;
@@ -89,7 +189,7 @@ export const HARNESS_SOURCE = String.raw`
     return "Thrown: " + format(error, 1);
   }
 
-  function runSuite(request) {
+  async function runSuite(request) {
     var logs = [];
     var con = scope.console;
     var originals = {};
@@ -115,14 +215,19 @@ export const HARNESS_SOURCE = String.raw`
       }
       if (typeof fn !== "function") return { kind: "missing-function", logs: logs };
 
-      var tests = request.tests.map(function (test) {
+      var tests = [];
+      for (var i = 0; i < request.tests.length; i++) {
+        var test = request.tests[i];
+        var clock = makeClock();
         try {
-          var actual = new Function(request.functionName, test.code)(fn);
-          return { pass: sameJson(actual, test.expected), actual: format(actual, 1) };
+          var actual = await withLimit(new AsyncFunction(request.functionName, "clock", test.code)(fn, clock));
+          tests.push({ pass: sameJson(actual, test.expected), actual: format(actual, 1) });
         } catch (error) {
-          return { pass: false, error: describeError(error) };
+          tests.push({ pass: false, error: describeError(error) });
+        } finally {
+          clock.uninstall();
         }
-      });
+      }
       return { kind: "done", logs: logs, tests: tests };
     } finally {
       methods.forEach(function (m) { con[m] = originals[m]; });

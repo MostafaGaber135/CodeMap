@@ -12,6 +12,14 @@ export function keepArticle(text: string): string {
   return text.replace(ARTICLE_SPACE, ARTICLE_NBSP);
 }
 
+/**
+ * Short code such as `useEffect` stays on one line. Longer code, such as a whole expression,
+ * may wrap: on a phone it would otherwise push the page sideways.
+ */
+export function inlineCodeClass(code: string): string {
+  return code.includes(" ") || code.length > 24 ? "code-inline code-wrap" : "code-inline";
+}
+
 /** Renders `inline code` between backticks as left-to-right code. */
 export function InlineText({ text }: { text: string }) {
   const parts = keepArticle(text).split("`");
@@ -19,7 +27,7 @@ export function InlineText({ text }: { text: string }) {
     <>
       {parts.map((part, i) =>
         i % 2 === 1 ? (
-          <code key={i} className="code-inline" dir="ltr">
+          <code key={i} className={inlineCodeClass(part)} dir="ltr">
             {part}
           </code>
         ) : (
