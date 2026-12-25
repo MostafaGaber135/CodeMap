@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { createClient } from "@supabase/supabase-js";
 import { Box, Typography, Card, CardContent, Chip, Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useRouter } from "next/navigation";
@@ -14,12 +13,7 @@ import PublicIcon from "@mui/icons-material/Public";
 import CloudIcon from "@mui/icons-material/Cloud";
 import ChildCareIcon from "@mui/icons-material/ChildCare";
 import { LearningPath } from "@/app/interfaces/learningPath";
-
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { supabase } from "@/app/utils/supabaseClient";
 
 const iconMap: Record<string, React.ReactElement> = {
   palette: <PaletteIcon fontSize="large" color="primary" />,

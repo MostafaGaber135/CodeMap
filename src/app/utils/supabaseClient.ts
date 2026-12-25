@@ -1,7 +1,19 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = "https://yknremebxmbcoujvbmnd.supabase.co";
-const supabaseAnonKey =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlrbnJlbWVieG1iY291anZibW5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE1NTY1NjYsImV4cCI6MjA2NzEzMjU2Nn0.2eEjbO9bsfwE_AxoU7SAskIkjMO3kePvjdTGi980AM8";
+// The one Supabase client for the whole app, used on the server and in the browser.
+// The URL and the public anon key come only from the environment
+// (.env.local locally, Project Settings > Environment Variables on Vercel).
+// NEXT_PUBLIC_ values are inlined at build time, so they must be set before `next build`.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+if (!supabaseUrl || !supabaseAnonKey) {
+  throw new Error(
+    "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY. Set them in .env.local or in the Vercel project settings."
+  );
+}
+
+// The app only reads public data and has no sign-in, so no auth session is kept.
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
