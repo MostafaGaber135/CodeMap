@@ -6,10 +6,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import "../interview.css";
 import { localeDirection, routing } from "@/interview/i18n/routing";
 import { pageMetadata, SITE_URL } from "@/interview/i18n/metadata";
-import { SiteHeader } from "@/interview/components/SiteHeader";
-import { SiteFooter } from "@/interview/components/SiteFooter";
-import { StorageNotice } from "@/interview/components/StorageNotice";
-import { THEME_SCRIPT } from "@/interview/components/theme";
+import { SiteHeader } from "@/interview/components/layout/SiteHeader";
+import { SiteFooter } from "@/interview/components/layout/SiteFooter";
+import { StorageNotice } from "@/interview/components/layout/StorageNotice";
+import { THEME_SCRIPT } from "@/interview/storage/theme-script";
 
 // IBM Plex Sans Arabic has matching Latin letters, so one family serves both languages.
 const sans = IBM_Plex_Sans_Arabic({

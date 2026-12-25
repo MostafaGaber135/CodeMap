@@ -1,8 +1,8 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { challenges, courses, questions, topics, tracks } from "./index";
+import { challenges, courses, questions, topics, tracks } from ".";
 import { findContentProblems, type ContentSet } from "./validate";
-import { loadHarness } from "../runner/harness.node";
-import { wrongSolutions } from "./wrong-solutions";
+import { loadHarness } from "../testing/load-harness";
+import { wrongSolutions } from "../testing/wrong-solutions";
 
 const content: ContentSet = { tracks, topics, questions, challenges, courses };
 

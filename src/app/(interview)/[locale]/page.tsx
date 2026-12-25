@@ -4,11 +4,11 @@ import { hasLocale } from "next-intl";
 import { pageMetadata } from "@/interview/i18n/metadata";
 import { Link } from "@/interview/i18n/navigation";
 import { routing, type AppLocale } from "@/interview/i18n/routing";
-import { linkSecondary } from "@/interview/components/bits";
-import { HomeDue } from "@/interview/components/HomeDue";
-import { InlineText } from "@/interview/components/RichText";
-import { StartButton } from "@/interview/components/StartButton";
-import { TopicMap } from "@/interview/components/TopicMap";
+import { linkSecondary } from "@/interview/components/ui/styles";
+import { HomeDue } from "@/interview/components/home/HomeDue";
+import { InlineText } from "@/interview/components/ui/RichText";
+import { StartButton } from "@/interview/components/home/StartButton";
+import { TopicMap } from "@/interview/components/home/TopicMap";
 
 type Params = Promise<{ locale: string }>;
 

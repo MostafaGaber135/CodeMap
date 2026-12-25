@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/interview/i18n/navigation";
-import { buttonPrimary } from "@/interview/components/bits";
+import { buttonPrimary } from "@/interview/components/ui/styles";
 
 export default function InterviewNotFound() {
   const t = useTranslations("notFound");

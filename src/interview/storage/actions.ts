@@ -1,7 +1,7 @@
 "use client";
 
-import { answer, createSession, reveal, toResult } from "./mock";
-import { answerQuestion, today, type ReviewOutcome } from "./review";
+import { answer, createSession, reveal, toResult } from "../logic/mock";
+import { answerQuestion, today, type ReviewOutcome } from "../logic/review";
 import { LIMITS, type MockAnswer, type MockConfig, type MockRecord, type QuestionStatus } from "./schema";
 import { dataStore, update } from "./store";
 import { mergeData, parseImport, type ImportResult } from "./transfer";

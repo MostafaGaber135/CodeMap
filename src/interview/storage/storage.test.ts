@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearNote, importData, markChallenge, markQuestion, noteKey, setNote, setTheme } from "./actions";
 import { DATA_KEY, DATA_VERSION, emptyData, LEGACY_PROGRESS_KEY, LEGACY_THEME_KEY, LIMITS, parseData } from "./schema";
 import { dataStore } from "./store";
-import { FakeStorageEvent, installFakeWindow, type FakeWindow } from "./test-env";
+import { FakeStorageEvent, installFakeWindow, type FakeWindow } from "../testing/fake-window";
 import { exportText, mergeData, parseImport } from "./transfer";
 
 let win: FakeWindow;
