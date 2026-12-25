@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { findOverlaps, narrowLayout, wideLayout, type MapStationInput, type MapTrackInput } from "./layout";
+import { findOverlaps } from "../testing/find-overlaps";
+import { narrowLayout } from "./narrow";
+import type { MapStationInput, MapTrackInput } from "./types";
+import { wideLayout } from "./wide";
 
 const tracks: MapTrackInput[] = [
   { id: "javascript", name: "JavaScript" },
