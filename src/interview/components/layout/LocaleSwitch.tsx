@@ -26,7 +26,7 @@ function SwitchLink({ query }: { query: string }) {
       hrefLang={other}
       lang={other}
       title={t("switchLabel")}
-      className="inline-flex h-10 items-center rounded-full border border-line px-3 text-sm font-semibold hover:bg-surface-2"
+      className="inline-flex min-h-target items-center rounded-full border border-line px-3 text-sm font-semibold hover:bg-surface-2"
     >
       <span className="sr-only">{t("switchLabel")}</span>
       <span aria-hidden="true">{t("switchTo")}</span>

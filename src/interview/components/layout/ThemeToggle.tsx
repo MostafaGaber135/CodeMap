@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { setTheme } from "../../storage/actions";
 import { dataStore } from "../../storage/store";
+import { iconButton } from "../ui/styles";
 
 function apply(dark: boolean) {
   const root = document.documentElement;
@@ -47,7 +48,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-surface-2"
+      className={`${iconButton} text-ink transition-colors`}
     >
       {/* Sun in dark mode (switch to light), moon in light mode. Hidden until known. */}
       <svg viewBox="0 0 24 24" className={`size-5 ${dark === null ? "opacity-0" : ""}`} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">

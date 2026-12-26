@@ -10,7 +10,9 @@ export function StorageNotice() {
   if (status === "ok") return null;
   return (
     <div role="status" className="border-b border-line bg-unknown-soft">
-      <p className="mx-auto max-w-6xl px-4 py-2.5 text-sm text-unknown sm:px-6">{t("unavailable")}</p>
+      <div className="mx-auto max-w-page px-gutter py-2.5 text-sm text-unknown">
+        <p>{t("unavailable")}</p>
+      </div>
     </div>
   );
 }
