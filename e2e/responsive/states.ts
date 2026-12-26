@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { getChallenge } from "../../src/interview/content";
+import { getChallenge, infoPageIds } from "../../src/interview/content";
 import type { AppLocale } from "../../src/interview/i18n/routing";
 import { messages } from "../../src/interview/i18n/messages";
 import type { AppData } from "../../src/interview/storage/schema";
@@ -249,6 +249,9 @@ export const STATES: State[] = [
   { name: "notes, empty", path: () => "/notes", shows: (m) => m.notesPage.empty },
   { name: "notes, long notes", path: () => "/notes", saved: () => busyLearner() },
   { name: "notes, no match", path: () => "/notes", saved: () => busyLearner(), steps: async ({ page }) => page.locator("input[type=search]").fill("a word that is in no note at all, with a long tail") },
+
+  // ---- about the site
+  ...infoPageIds.map((id): State => ({ name: `${id} page`, path: () => `/${id}` })),
 
   // ---- errors
   { name: "404", path: () => "/no/such/page", shows: (m) => m.notFound.title },
