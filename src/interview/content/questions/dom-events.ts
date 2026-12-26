@@ -181,8 +181,8 @@ console.log(localStorage.getItem("missing"));`,
     topic: "dom-events",
     level: "mid",
     prompt: {
-      ar: "في هذا الكود خطأ في إزالة الـ listener. ماذا يطبع؟ ولماذا لا يزيل السطر الثاني أي شيء؟",
-      en: "This code removes a listener incorrectly. What does it print? And why does the second line remove nothing?",
+      ar: "في هذا الكود خطأ في إزالة الـ listener. ماذا يطبع؟ ولماذا لا يزيل أول `removeEventListener` أي شيء؟",
+      en: "This code removes a listener incorrectly. What does it print? And why does the first `removeEventListener` remove nothing?",
     },
     code: {
       language: "js",
@@ -216,8 +216,8 @@ console.log("after abort:", clicks);`,
     output: "after wrong remove: 1\nsame function added twice: 3\nafter real remove: 4\nafter abort: 5",
     answer: {
       short: {
-        ar: "`removeEventListener` يحتاج نفس الدالة، أي نفس المرجع، التي سجلناها. الـ arrow function في السطر الثاني دالة جديدة لها نفس الكود فقط، فلا تُزال الأولى. لذلك نحفظ الدالة في متغير مثل `onClick` ونستخدمه في الإضافة والإزالة. وتسجيل نفس الدالة مرتين لا يكررها. والطريقة الحديثة: `AbortController` يزيل كل الـ listeners المرتبطة بـ `signal` دفعة واحدة.",
-        en: "`removeEventListener` needs the same function, the same reference, that was registered. The arrow function on the second line is a new function that only has the same code, so the first one stays. That is why we keep the function in a variable like `onClick` and use it for both adding and removing. Registering the same function twice does not add it twice. The modern way: an `AbortController` removes every listener tied to its `signal` in one go.",
+        ar: "`removeEventListener` يحتاج نفس الدالة، أي نفس المرجع، التي سجلناها. الـ arrow function في أول `removeEventListener` دالة جديدة لها نفس الكود فقط، فتبقى الدالة المسجلة كما هي. لذلك نحفظ الدالة في متغير مثل `onClick` ونستخدمه في الإضافة والإزالة. وتسجيل نفس الدالة مرتين لا يكررها. والطريقة الحديثة: `AbortController` يزيل كل الـ listeners المرتبطة بـ `signal` دفعة واحدة.",
+        en: "`removeEventListener` needs the same function, the same reference, that was registered. The arrow function in the first `removeEventListener` is a new function that only has the same code, so the registered one stays. That is why we keep the function in a variable like `onClick` and use it for both adding and removing. Registering the same function twice does not add it twice. The modern way: an `AbortController` removes every listener tied to its `signal` in one go.",
       },
       deep: {
         ar: "المتصفح يميز الـ listener بثلاثة أشياء: نوع الحدث، والدالة، وخيار الـ `capture`. لذلك إضافة `onClick` مرة ثانية بنفس الخيارات لا تفعل شيئًا، وإزالتها تحتاج نفس قيمة `capture`.\n\n`{ signal }` مفيد جدًا عند تسجيل عدة listeners معًا، مثلًا داخل component يُزال لاحقًا. استدعاء `controller.abort()` واحد يزيلها كلها.\n\nوهناك خيار `{ once: true }` لـ listener يعمل مرة واحدة ثم يُزال تلقائيًا.",
