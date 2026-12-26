@@ -42,5 +42,5 @@ jobs:
         run: npm run build
 
       # Browser tests use the Google Chrome that GitHub's Ubuntu runner already has.
-      - name: Browser tests (runner isolation and timeout, saved progress, screen sizes)
+      - name: Browser tests (languages and links, runner isolation, saved progress, screen sizes)
         run: npm run test:e2e
