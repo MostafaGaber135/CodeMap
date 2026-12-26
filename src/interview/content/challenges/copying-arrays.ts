@@ -7,22 +7,22 @@ export const copyingArraysChallenges: Challenge[] = [
     level: "junior",
     title: { ar: "الدالة `groupBy`", en: "The `groupBy` function" },
     prompt: {
-      ar: "اكتب الدالة `groupBy(items, keyFn)`. ترجع كائنًا مفاتيحه نتائج `keyFn(item)`، وقيمة كل مفتاح مصفوفة بالعناصر التي أعطت هذا المفتاح، بنفس ترتيبها في المصفوفة الأصلية. لا تغيّر المصفوفة الأصلية.\n\nيجب أن تعمل حتى لو كان المفتاح اسمًا موجودًا في كل كائن، مثل `\"toString\"` أو `\"constructor\"`.\n\nمثال: تجميع الطلبات حسب حالتها، أو المستخدمين حسب المدينة.",
-      en: "Write `groupBy(items, keyFn)`. It returns an object whose keys are the results of `keyFn(item)`, and each key's value is an array of the items that gave that key, in their original order. Do not change the original array.\n\nIt must work even when a key is a name every object already has, like `\"toString\"` or `\"constructor\"`.\n\nExample: grouping orders by status, or users by city.",
+      ar: "اكتب الدالة `groupBy(items, keyFn)`. ترجع كائنًا مفاتيحه نتائج `keyFn(item)`، وقيمة كل مفتاح مصفوفة بالعناصر التي أعطت هذا المفتاح، بنفس ترتيبها في المصفوفة الأصلية. لا تغيّر المصفوفة الأصلية.\n\nيجب أن تعمل حتى لو كان المفتاح اسمًا موجودًا في كل كائن، مثل `\"toString\"` أو `\"constructor\"` أو `\"__proto__\"`.\n\nمثال: تجميع الطلبات حسب حالتها، أو المستخدمين حسب المدينة.",
+      en: "Write `groupBy(items, keyFn)`. It returns an object whose keys are the results of `keyFn(item)`, and each key's value is an array of the items that gave that key, in their original order. Do not change the original array.\n\nIt must work even when a key is a name every object already has, like `\"toString\"`, `\"constructor\"` or `\"__proto__\"`.\n\nExample: grouping orders by status, or users by city.",
     },
     hint: {
-      ar: "مر على العناصر بالترتيب، واحسب المفتاح، وأضف العنصر إلى مصفوفته. الفخ: `result[key] || []` و`key in result` يجدان `toString` موروثة من الـ prototype. اسأل هل المفتاح خاص بالكائن: `Object.hasOwn(result, key)`، أو ابدأ بـ `Object.create(null)`.",
-      en: "Loop over the items in order, compute the key, and add the item to its array. The trap: `result[key] || []` and `key in result` both find `toString` inherited from the prototype. Ask whether the key is the object's own: `Object.hasOwn(result, key)`, or start with `Object.create(null)`.",
+      ar: "مر على العناصر بالترتيب، واحسب المفتاح، وأضف العنصر إلى مصفوفته. الفخ: `result[key] || []` و`key in result` يجدان `toString` موروثة من الـ prototype، والكتابة في `result[\"__proto__\"]` في كائن عادي تغيّر الـ prototype بدل أن تضيف مفتاحًا. ابدأ بـ `Object.create(null)`: كائن بدون prototype، فلا يوجد فيه أي اسم من قبل. و`Object.groupBy` الموجودة في اللغة ترجع كائنًا مثله.",
+      en: "Loop over the items in order, compute the key, and add the item to its array. The trap: `result[key] || []` and `key in result` both find `toString` inherited from the prototype, and on a normal object, writing to `result[\"__proto__\"]` changes the prototype instead of adding a key. Start with `Object.create(null)`: an object with no prototype, so no name is taken. JavaScript's own `Object.groupBy` returns an object like that too.",
     },
     functionName: "groupBy",
     starter: `function groupBy(items, keyFn) {
   // Write your solution here
 }`,
     solution: `function groupBy(items, keyFn) {
-  const groups = {};
+  const groups = Object.create(null);
   for (const item of items) {
     const key = keyFn(item);
-    if (!Object.hasOwn(groups, key)) groups[key] = [];
+    if (!groups[key]) groups[key] = [];
     groups[key].push(item);
   }
   return groups;
@@ -71,6 +71,12 @@ return list;`,
         name: { ar: "مفاتيح بأسماء موجودة في كل كائن", en: "Keys named like built-in object methods" },
         code: `return groupBy(["toString", "constructor", "toString"], (word) => word);`,
         expected: { toString: ["toString", "toString"], constructor: ["constructor"] },
+      },
+      {
+        name: { ar: "المفتاح `\"__proto__\"` مثل أي مفتاح", en: "The key `\"__proto__\"` is a key like any other" },
+        code: `const groups = groupBy(["__proto__", "a", "__proto__"], (word) => word);
+return [Object.keys(groups), groups["__proto__"]];`,
+        expected: [["__proto__", "a"], ["__proto__", "__proto__"]],
       },
     ],
   },

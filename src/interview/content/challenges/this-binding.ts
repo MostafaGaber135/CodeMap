@@ -7,12 +7,12 @@ export const thisBindingChallenges: Challenge[] = [
     level: "mid",
     title: { ar: "الكلاس `EventEmitter`", en: "An `EventEmitter` class" },
     prompt: {
-      ar: "اكتب class اسمها `EventEmitter` فيها أربع methods:\n\n`on(event, listener)` تسجل listener وترجع دالة تزيله عند استدعائها. و`off(event, listener)` تزيل هذا الـ listener فقط. و`once(event, listener)` تسجل listener يعمل مرة واحدة ثم يُزال. و`emit(event, ...args)` تستدعي كل listeners الحدث بترتيب تسجيلها مع المعاملات، وترجع `true` إذا كان للحدث listeners و`false` إذا لم يكن.\n\nإزالة listener أثناء `emit` يجب ألا تجعل listener آخر يُتخطى. وكل نسخة من الـ class مستقلة عن الأخرى.",
-      en: "Write a class called `EventEmitter` with four methods:\n\n`on(event, listener)` registers a listener and returns a function that removes it when called. `off(event, listener)` removes that listener only. `once(event, listener)` registers a listener that runs once and is then removed. `emit(event, ...args)` calls every listener of the event in the order they were registered, with the arguments, and returns `true` if the event had listeners and `false` if not.\n\nRemoving a listener during `emit` must not make another listener get skipped. And every instance is independent of the others.",
+      ar: "اكتب class اسمها `EventEmitter` فيها أربع methods:\n\n`on(event, listener)` تسجل listener وترجع دالة تزيله عند استدعائها. و`off(event, listener)` تزيل هذا الـ listener فقط. و`once(event, listener)` تسجل listener يعمل مرة واحدة ثم يُزال، ويمكن لـ `off` أن تزيله قبل أن يعمل. و`emit(event, ...args)` تستدعي كل listeners الحدث بترتيب تسجيلها مع المعاملات، وترجع `true` إذا كان للحدث listeners و`false` إذا لم يكن.\n\nإزالة listener أثناء `emit` يجب ألا تجعل listener آخر يُتخطى. وكل نسخة من الـ class مستقلة عن الأخرى.",
+      en: "Write a class called `EventEmitter` with four methods:\n\n`on(event, listener)` registers a listener and returns a function that removes it when called. `off(event, listener)` removes that listener only. `once(event, listener)` registers a listener that runs once and is then removed, and `off` can remove it before it runs. `emit(event, ...args)` calls every listener of the event in the order they were registered, with the arguments, and returns `true` if the event had listeners and `false` if not.\n\nRemoving a listener during `emit` must not make another listener get skipped. And every instance is independent of the others.",
     },
     hint: {
-      ar: "احفظ الـ listeners داخل النسخة، مثلًا في `Map` من اسم الحدث إلى مصفوفة، كحقل في الـ class وليس خارجها. في `emit` مر على نسخة من المصفوفة `[...list]`، حتى لا تتغير المصفوفة التي تمر عليها إذا أُزيل listener أثناء التنفيذ. و`once` يمكن بناؤها من `on`: سجّل دالة تزيل نفسها ثم تستدعي الـ listener.",
-      en: "Keep the listeners inside the instance, for example in a `Map` from event name to an array, as a class field, not outside the class. In `emit`, loop over a copy, `[...list]`, so the array you are looping over does not change if a listener is removed meanwhile. `once` can be built on `on`: register a function that removes itself and then calls the listener.",
+      ar: "احفظ الـ listeners داخل النسخة، مثلًا في `Map` من اسم الحدث إلى مصفوفة، كحقل في الـ class وليس خارجها. في `emit` مر على نسخة من المصفوفة `[...list]`، حتى لا تتغير المصفوفة التي تمر عليها إذا أُزيل listener أثناء التنفيذ. و`once` يمكن بناؤها من `on`: سجّل دالة تزيل نفسها ثم تستدعي الـ listener. لكن `off` تستلم الـ `listener` الأصلي وليس هذه الدالة، فاحفظ الأصلي عليها، مثلًا `wrapper.original = listener`، واجعل `off` تبحث عنه أيضًا.",
+      en: "Keep the listeners inside the instance, for example in a `Map` from event name to an array, as a class field, not outside the class. In `emit`, loop over a copy, `[...list]`, so the array you are looping over does not change if a listener is removed meanwhile. `once` can be built on `on`: register a function that removes itself and then calls the listener. But `off` receives the original `listener`, not that function, so keep the original on it, for example `wrapper.original = listener`, and let `off` look for that too.",
     },
     functionName: "EventEmitter",
     starter: `class EventEmitter {
@@ -30,16 +30,18 @@ export const thisBindingChallenges: Challenge[] = [
   off(event, listener) {
     const list = this.#listeners.get(event);
     if (!list) return;
-    const index = list.indexOf(listener);
+    let index = list.indexOf(listener);
+    if (index === -1) index = list.findIndex((item) => item.original === listener);
     if (index !== -1) list.splice(index, 1);
   }
 
   once(event, listener) {
-    const remove = this.on(event, (...args) => {
-      remove();
+    const wrapper = (...args) => {
+      this.off(event, wrapper);
       listener(...args);
-    });
-    return remove;
+    };
+    wrapper.original = listener;
+    return this.on(event, wrapper);
   }
 
   emit(event, ...args) {
@@ -107,6 +109,18 @@ events.emit("x", 1);
 events.emit("x", 2);
 return log;`,
         expected: [1],
+      },
+      {
+        name: { ar: "`off` تزيل listener سُجّل بـ `once`", en: "`off` removes a listener registered with `once`" },
+        code: `const events = new EventEmitter();
+const log = [];
+const first = () => log.push(1);
+events.once("x", first);
+events.once("x", () => log.push(2));
+events.off("x", first);
+events.emit("x");
+return log;`,
+        expected: [2],
       },
       {
         name: { ar: "الإزالة أثناء `emit` لا تتخطى listener آخر", en: "Removing during `emit` does not skip another listener" },
