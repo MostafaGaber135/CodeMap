@@ -41,7 +41,6 @@ const en: Messages = {
   footer: {
     note: "Your progress and notes are saved in this browser only.",
     data: "Export or move them",
-    oldSite: "Old site",
   },
   storage: {
     unavailable:

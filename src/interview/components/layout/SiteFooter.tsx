@@ -1,4 +1,3 @@
-import NextLink from "next/link";
 import { useTranslations } from "next-intl";
 import { Link } from "../../i18n/navigation";
 import { linkText } from "../ui/styles";
@@ -14,11 +13,6 @@ export function SiteFooter() {
             {t("data")}
           </Link>
         </p>
-        {/* The old site has its own root layout, so this is a full page load. next/link on purpose:
-            the i18n Link would turn "/" into "/ar". */}
-        <NextLink href="/" className={`${linkText} hover:text-ink`}>
-          {t("oldSite")}
-        </NextLink>
       </div>
     </footer>
   );

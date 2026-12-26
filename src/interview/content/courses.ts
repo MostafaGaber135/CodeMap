@@ -1,8 +1,8 @@
 import type { Course } from "./types";
 
-// Copied from the old site's learning_videos table (backup of 2026-12-25), JavaScript and React
-// sections. Every link was checked on 2026-12-25 with YouTube's oEmbed endpoint (all answered),
-// and every language label matches the channel. The backup has no Arabic React course.
+// The JavaScript and React courses of the first CodeMap. Every link was checked on 2026-12-25 with
+// YouTube's oEmbed endpoint (all answered), and every language label matches the channel. That list
+// had no Arabic React course.
 
 export const courses: Course[] = [
   {

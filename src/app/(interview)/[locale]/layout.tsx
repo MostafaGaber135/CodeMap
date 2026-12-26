@@ -1,31 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import "../interview.css";
 import { localeDirection, routing } from "@/interview/i18n/routing";
 import { pageMetadata, SITE_URL } from "@/interview/i18n/metadata";
+import { fontVariables } from "@/interview/components/layout/fonts";
 import { KeyboardInset } from "@/interview/components/layout/KeyboardInset";
 import { SiteHeader } from "@/interview/components/layout/SiteHeader";
 import { SiteFooter } from "@/interview/components/layout/SiteFooter";
 import { StorageNotice } from "@/interview/components/layout/StorageNotice";
 import { THEME_SCRIPT } from "@/interview/storage/theme-script";
-
-// IBM Plex Sans Arabic has matching Latin letters, so one family serves both languages.
-const sans = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-arabic",
-  display: "swap",
-});
-
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-code",
-  display: "swap",
-});
 
 export const dynamicParams = false;
 
@@ -71,7 +56,7 @@ export default async function InterviewLayout({
   const t = await getTranslations("common");
 
   return (
-    <html lang={locale} dir={localeDirection[locale]} className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang={locale} dir={localeDirection[locale]} className={fontVariables} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
