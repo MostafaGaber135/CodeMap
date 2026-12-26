@@ -1,5 +1,3 @@
-/* Styles for the interview product only. Loaded by app/(interview)/layout.tsx, never by the
-   old MUI pages, so Tailwind's reset cannot change how they look. */
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));

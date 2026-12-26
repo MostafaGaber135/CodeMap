@@ -37,7 +37,7 @@ export interface Track {
   branchesFrom?: TopicId;
 }
 
-/** A free course on YouTube, copied from the old site's list. Shown on every station of its track. */
+/** A free course on YouTube. Shown on every station of its track. */
 export interface Course {
   track: TrackId;
   title: string;
@@ -45,7 +45,7 @@ export interface Course {
   /** The language the course is taught in. */
   language: Locale;
   url: string;
-  /** "65 videos" in the old list, as a number. */
+  /** How many videos the playlist has. */
   videos: number;
 }
 
