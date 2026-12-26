@@ -1,9 +1,11 @@
 import { defineConfig } from "@playwright/test";
 
-// Browser tests for the risky parts (code runner isolation and timeout, saved progress).
-// Uses the installed Google Chrome, so no browser download. Run `npm run build` first.
+// Browser tests for the risky parts (code runner isolation and timeout, saved progress, small
+// screens). Uses the installed Google Chrome, so no browser download. Run `npm run build` first.
 export default defineConfig({
   testDir: "e2e",
+  // The whole responsive matrix takes much longer and has its own command: npm run test:responsive.
+  testIgnore: "responsive/**",
   timeout: 30_000,
   fullyParallel: false,
   workers: 1,
