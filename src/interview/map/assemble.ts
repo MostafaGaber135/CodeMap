@@ -1,12 +1,10 @@
 import type { Direction, MapBadge, MapLayout, MapLine, MapStationInput, MapTrackInput, PlacedStation, Point, TextSizes } from "./types";
 
-// What the wide and narrow layouts share. Both compute everything for right-to-left reading;
+// What the wide and the column layouts share. All compute everything for right-to-left reading;
 // assembleLayout() mirrors the result for left-to-right.
 
 /** Radius of the progress ring around a station. */
 export const RING = 27;
-/** Distance from a station's centre to its label. */
-export const LABEL_GAP = 40;
 export const BADGE_HEIGHT = 28;
 const MARGIN = 12;
 
@@ -31,8 +29,8 @@ export function splitTracks(tracks: MapTrackInput[], stations: MapStationInput[]
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
-/** A path through points, with rounded corners. */
-function roundedPath(points: Point[], radius: number): string {
+/** A path through points, with rounded corners: a radius for each point between the two ends. */
+function roundedPath(points: Point[], radii: number[]): string {
   let d = `M ${points[0][0]} ${points[0][1]}`;
   for (let i = 1; i < points.length - 1; i++) {
     const [px, py] = points[i - 1];
@@ -40,7 +38,7 @@ function roundedPath(points: Point[], radius: number): string {
     const [nx, ny] = points[i + 1];
     const inLen = Math.hypot(cx - px, cy - py);
     const outLen = Math.hypot(nx - cx, ny - cy);
-    const r = Math.min(radius, inLen / 2, outLen / 2);
+    const r = Math.min(radii[i - 1], inLen / 2, outLen / 2);
     const ax = cx - ((cx - px) / inLen) * r;
     const ay = cy - ((cy - py) / inLen) * r;
     const bx = cx + ((nx - cx) / outLen) * r;
@@ -51,8 +49,8 @@ function roundedPath(points: Point[], radius: number): string {
   return `${d} L ${last[0]} ${last[1]}`;
 }
 
-export function trackLine(track: MapTrackInput, points: Point[], cornerRadius = 0): MapLine {
-  return { track: track.id, d: roundedPath(points, cornerRadius), points };
+export function trackLine(track: MapTrackInput, points: Point[], ...cornerRadii: number[]): MapLine {
+  return { track: track.id, d: roundedPath(points, cornerRadii), points };
 }
 
 interface Parts {

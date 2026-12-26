@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { plain, topics } from "../content";
 import { findOverlaps } from "../testing/find-overlaps";
-import { narrowLayout } from "./narrow";
+import { mapLayouts } from "./layouts";
 import type { MapStationInput, MapTrackInput } from "./types";
-import { wideLayout } from "./wide";
 
 const tracks: MapTrackInput[] = [
   { id: "javascript", name: "JavaScript" },
@@ -76,30 +76,50 @@ const twelve = {
   ),
 };
 
+const real = (locale: "ar" | "en"): MapStationInput[] =>
+  topics.map((topic) => ({
+    id: topic.id,
+    track: topic.track,
+    title: plain(topic.title, locale),
+    subSample: locale === "ar" ? "12 من 12  ·  التالي" : "12 of 12  ·  Next",
+  }));
+
 describe("topic map layout", () => {
   for (const [name, set] of [
     ["6 stations", six],
     ["12 stations", twelve],
+    ["the real stations", { ar: real("ar"), en: real("en") }],
   ] as const) {
     for (const locale of ["ar", "en"] as const) {
-      const dir = locale === "ar" ? "rtl" : "ltr";
-      it(`${name}, ${locale}: nothing overlaps on desktop`, () => {
-        expect(findOverlaps(wideLayout(tracks, set[locale], dir))).toEqual([]);
-      });
-      it(`${name}, ${locale}: nothing overlaps on phones`, () => {
-        expect(findOverlaps(narrowLayout(tracks, set[locale], dir))).toEqual([]);
+      it.each(Object.entries(mapLayouts))(`${name}, ${locale}: nothing overlaps in the %s layout`, (_, layout) => {
+        expect(findOverlaps(layout(tracks, set[locale], locale === "ar" ? "rtl" : "ltr"))).toEqual([]);
       });
     }
   }
 
   it("has no large empty band: the desktop map is only as tall as its content", () => {
-    const [, , w, h] = wideLayout(tracks, six.ar, "rtl").viewBox;
+    const [, , w, h] = mapLayouts.wide(tracks, six.ar, "rtl").viewBox;
     expect(h / w).toBeLessThan(0.36);
+  });
+
+  it("keeps the Arabic article on the line of its English term", () => {
+    for (const [name, layout] of Object.entries(mapLayouts)) {
+      const lines = layout(tracks, real("ar"), "rtl").stations.flatMap((s) => s.label.titleLines);
+      expect(lines.filter((line) => line.endsWith("ـ")), name).toEqual([]);
+    }
+  });
+
+  it("puts all labels of a line on one side where there is room", () => {
+    for (const locale of ["ar", "en"] as const) {
+      const { stations: placed } = mapLayouts.widest(tracks, real(locale), locale === "ar" ? "rtl" : "ltr");
+      const sides = (track: string) => new Set(placed.filter((s) => s.track === track).map((s) => Math.sign(s.label.subY - s.y)));
+      expect([...sides("javascript"), ...sides("react")]).toEqual([-1, 1]);
+    }
   });
 
   it("keeps the line badge clear of the first station", () => {
     for (const dir of ["rtl", "ltr"] as const) {
-      const layout = wideLayout(tracks, six.ar, dir);
+      const layout = mapLayouts.wide(tracks, six.ar, dir);
       const badge = layout.badges[0];
       const first = layout.stations[0];
       const gap = Math.abs(badge.x - first.x) - badge.width / 2 - 27;
@@ -108,8 +128,8 @@ describe("topic map layout", () => {
   });
 
   it("runs left to right in English and right to left in Arabic", () => {
-    const ar = wideLayout(tracks, six.ar, "rtl").stations;
-    const en = wideLayout(tracks, six.en, "ltr").stations;
+    const ar = mapLayouts.wide(tracks, six.ar, "rtl").stations;
+    const en = mapLayouts.wide(tracks, six.en, "ltr").stations;
     expect(ar[0].x).toBeGreaterThan(ar[1].x);
     expect(en[0].x).toBeLessThan(en[1].x);
   });

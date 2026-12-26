@@ -4,13 +4,25 @@ import { useLocale, useTranslations } from "next-intl";
 import { plain, topics, tracks } from "../../content";
 import { localeDirection } from "../../i18n/routing";
 import { nextItem, topicProgress } from "../../logic/progress";
-import { narrowLayout } from "../../map/narrow";
+import { mapLayouts } from "../../map/layouts";
 import type { MapStationInput } from "../../map/types";
-import { wideLayout } from "../../map/wide";
 import { useData } from "../../storage/store";
 import { MapDrawing } from "./MapDrawing";
 
-/** The topic map, drawn like a transit map: a wide version for desktop, a tall one for phones. */
+/** The room each layout needs, so that its text has a readable size. */
+const SHOWN: Record<keyof typeof mapLayouts, string> = {
+  oneColumn: "mx-auto block max-w-[26rem] @min-[32rem]:hidden",
+  twoColumns: "hidden @min-[32rem]:block @min-[44rem]:hidden",
+  compact: "hidden @min-[44rem]:block @min-[62rem]:hidden",
+  wide: "hidden @min-[62rem]:block @min-[78rem]:hidden",
+  widest: "hidden @min-[78rem]:block",
+};
+const LAYOUT_NAMES = Object.keys(SHOWN) as (keyof typeof mapLayouts)[];
+
+/**
+ * The topic map, drawn like a transit map. Every layout is on the page, and CSS shows the one
+ * that fits the room the map has.
+ */
 export function TopicMap() {
   const t = useTranslations("map");
   const locale = useLocale();
@@ -30,9 +42,10 @@ export function TopicMap() {
   });
 
   return (
-    <div>
-      <MapDrawing layout={wideLayout(tracks, stations, direction)} nextTopic={nextTopic} className="hidden w-full lg:block" />
-      <MapDrawing layout={narrowLayout(tracks, stations, direction)} nextTopic={nextTopic} className="mx-auto block w-full max-w-[26rem] lg:hidden" />
+    <div className="@container">
+      {LAYOUT_NAMES.map((name) => (
+        <MapDrawing key={name} layout={mapLayouts[name](tracks, stations, direction)} nextTopic={nextTopic} className={`w-full ${SHOWN[name]}`} />
+      ))}
       <MapLegend />
     </div>
   );

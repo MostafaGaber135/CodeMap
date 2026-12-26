@@ -5,6 +5,7 @@ import { getTopic, plain, type TopicId } from "../../content";
 import { Link } from "../../i18n/navigation";
 import { topicProgress, type TopicProgress } from "../../logic/progress";
 import { RING } from "../../map/assemble";
+import { BADGE_TEXT } from "../../map/measure";
 import type { MapLayout, PlacedStation } from "../../map/types";
 import { useData } from "../../storage/store";
 import { trackColors } from "../ui/track-colors";
@@ -25,7 +26,7 @@ export function MapDrawing({ layout, nextTopic, className }: { layout: MapLayout
       {layout.badges.map((badge) => (
         <g key={badge.track} aria-hidden="true">
           <rect x={badge.x - badge.width / 2} y={badge.y - 14} width={badge.width} height={28} rx={14} fill={trackColors[badge.track].svg} />
-          <text x={badge.x} y={badge.y + 5} textAnchor="middle" direction="ltr" fontSize={14} fontWeight={600} fill="var(--surface)" fontFamily="var(--font-code)">
+          <text x={badge.x} y={badge.y + 5} textAnchor="middle" direction="ltr" fontSize={BADGE_TEXT} fontWeight={600} fill="var(--surface)" fontFamily="var(--font-code)">
             {badge.name}
           </text>
         </g>

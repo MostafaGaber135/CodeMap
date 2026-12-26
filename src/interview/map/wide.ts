@@ -1,42 +1,48 @@
-import { assembleLayout, BADGE_HEIGHT, LABEL_GAP, RING, splitTracks, trackLine, type Branch } from "./assemble";
+import { assembleLayout, BADGE_HEIGHT, RING, splitTracks, trackLine, type Branch } from "./assemble";
 import { badgeWidth, boxesOverlap, labelWidth, titleLineHeight, widestTitle, wrapTitle } from "./measure";
 import type { Box, Direction, MapBadge, MapLayout, MapLine, MapStationInput, MapTrackInput, PlacedStation, StationLabel } from "./types";
 
-// The desktop map: the main line runs along the reading direction, and a branch line drops below
-// it from its interchange station and runs the same way. Labels sit above or below the line, on
-// whichever side is free.
+// The horizontal map: the main line runs along the reading direction, and a branch line drops
+// below it from its interchange station and runs the same way. Labels sit above or below the
+// line, on whichever side is free.
 
 type Side = "above" | "below";
 type Span = [left: number, right: number];
 
-const WIDTH = 1000;
 const EDGE = 10;
 const SIZES = { title: 19, sub: 15 };
+const LABEL_GAP = 40;
 const MAX_SPACING = 230;
 /** Free space between two labels on the same side, and between a label and the branch line. */
 const LABEL_SPACE = 12;
 const DROP_SPACE = 14;
 const MAIN_Y = 0;
 
-export function wideLayout(tracks: MapTrackInput[], stations: MapStationInput[], direction: Direction): MapLayout {
+/**
+ * `width` is the room to spread the stations over, in units of which the text sizes above are a
+ * fixed part: a wider map in units has smaller text on the same screen.
+ */
+export function wideLayout(tracks: MapTrackInput[], stations: MapStationInput[], direction: Direction, width: number): MapLayout {
   const { main, mainStations, branches, interchangeIds } = splitTracks(tracks, stations);
   const badge = badgeWidth(main.name);
 
   // Right-to-left coordinates: the line starts at the right edge, clear of its badge, and runs left.
-  const startX = WIDTH - EDGE - badge - 30 - RING;
+  const startX = width - EDGE - badge - 28 - RING;
   const longest = Math.max(widestTitle(stations.map((s) => s.title), SIZES), 120);
-  const endX = Math.min(WIDTH / 2, Math.max(70, Math.min(longest, 240) / 2 + EDGE));
   const gaps = mainStations.length - 1;
+  // The last label needs half its width beside it: half the longest title, or half of the widest
+  // label that fits between its neighbours (see labelMax).
+  const endX = Math.min(width / 2, Math.min(longest, 240) / 2 + EDGE, startX / (gaps + 1) + EDGE);
   const spacing = gaps > 0 ? Math.min(MAX_SPACING, (startX - endX) / gaps) : 0;
 
   const placed = placeMainStations(mainStations, startX, spacing, interchangeIds);
   const lowestLabel = placed.filter((s) => s.label.titleY[0] > MAIN_Y).map((s) => s.label.box[3]);
-  const badgeX = WIDTH - EDGE - badge / 2;
+  const badgeX = width - EDGE - badge / 2;
   const parts = {
     stations: placed,
     lines: [trackLine(main, [[badgeX, MAIN_Y], [placed.at(-1)?.x ?? startX, MAIN_Y]])],
     badges: [{ track: main.id, name: main.name, x: badgeX, y: MAIN_Y, width: badge }],
-    width: WIDTH,
+    width,
     sizes: SIZES,
   };
 
@@ -54,6 +60,16 @@ export function wideLayout(tracks: MapTrackInput[], stations: MapStationInput[],
   }
 
   return assembleLayout(parts, direction);
+}
+
+/**
+ * How wide a label may be. All labels of a line go on one side of it if every title can be split
+ * to fit there. If not, they take turns above and below, and each has twice the room.
+ */
+function labelMax(stations: MapStationInput[], spacing: number): number {
+  const oneSide = spacing - LABEL_SPACE;
+  const fits = stations.every((s) => labelWidth(wrapTitle(s.title, SIZES, oneSide), s.subSample, SIZES) <= oneSide);
+  return fits ? oneSide : 2 * spacing - LABEL_SPACE;
 }
 
 /** Label block for a station centred at x, above or below y. */
@@ -77,10 +93,11 @@ function labelBeside(side: Side, x: number, y: number, titleLines: string[], sub
 
 /** Labels go above the line when there is room, then below, clear of the lines that drop from it. */
 function placeMainStations(stations: MapStationInput[], startX: number, spacing: number, interchangeIds: Set<string | undefined>): PlacedStation[] {
-  const titleMax = spacing > 0 ? spacing - 16 : 140;
+  const oneLine = spacing > 0 ? spacing - 16 : 140;
+  const max = Math.max(oneLine, labelMax(stations, spacing));
   const candidates = stations.map((s, i) => {
     const x = startX - i * spacing;
-    const titleLines = wrapTitle(s.title, SIZES, titleMax);
+    const titleLines = wrapTitle(s.title, SIZES, oneLine, max);
     return {
       station: s,
       x,
@@ -125,9 +142,10 @@ function placeBranch(
   spacing: number,
   badgeTop: number
 ): { stations: PlacedStation[]; line: MapLine; badge: MapBadge } {
+  const max = labelMax(stations, spacing);
   const labels = stations.map((s, i) => {
     const x = from.x - (i + 1) * spacing;
-    const titleLines = wrapTitle(s.title, SIZES, Math.max(spacing - 16, 120));
+    const titleLines = wrapTitle(s.title, SIZES, Math.min(max, Math.max(spacing - 16, 120)), max);
     const width = labelWidth(titleLines, s.subSample, SIZES);
     return { x, titleLines, span: [x - width / 2, x + width / 2] as Span };
   });
