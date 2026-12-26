@@ -72,6 +72,7 @@ export const STATES: State[] = [
   // ---- question
   { name: "question, longest text", path: ({ prompt }) => `/questions/${prompt}`, saved: () => busyLearner() },
   { name: "question, longest code line", path: ({ codeLine }) => `/questions/${codeLine}` },
+  { name: "question, longest code", path: ({ codeBlock }) => `/questions/${codeBlock}` },
   { name: "answer open", path: ({ answer }) => `/questions/${answer}`, steps: openAnswer, shows: (m) => m.question.deep },
   { name: "answer open, longest code and output", path: ({ outputLine }) => `/questions/${outputLine}`, steps: openAnswer, shows: (m) => m.question.output },
   {
@@ -134,6 +135,13 @@ export const STATES: State[] = [
     },
     shows: (m) => m.challenge.hintTitle,
   },
+  {
+    name: "challenge, longest hint",
+    path: ({ hint }) => `/challenges/${hint}`,
+    steps: async ({ page, m }) => button(page, m.challenge.showHint).click(),
+    shows: (m) => m.challenge.hintTitle,
+  },
+  { name: "challenge, longest values in the results", path: ({ expected }) => `/challenges/${expected}`, steps: runCode, shows: (m) => m.challenge.expected },
   {
     name: "challenge, solution",
     path: ({ solution }) => `/challenges/${solution}`,
