@@ -73,10 +73,10 @@ function WeakTopics({ result }: { result: MockRecord }) {
       {weak.length === 0 ? (
         <p className="mt-3 text-muted">{t(noWeakTopics(result))}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-line border-y border-line">
+        <ul className="row-list mt-4">
           {weak.map(({ topic, missed, asked }) => (
             <li key={topic.id}>
-              <Link href={`/topics/${topic.id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-4 hover:bg-surface-2">
+              <Link href={`/topics/${topic.id}`} className="row flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-4">
                 <TopicName topic={topic} className="font-semibold" />
                 <span className="text-sm text-unknown">{t("weakItem", { missed, asked })}</span>
               </Link>
@@ -101,13 +101,15 @@ function Answers({ result }: { result: MockRecord }) {
           const question = getQuestion(questionId);
           if (!question) return null;
           return (
-            <li key={questionId} className="flex gap-3">
-              <span className="min-w-6 shrink-0 py-2 font-semibold text-muted">{i + 1}</span>
-              <Link href={`/questions/${question.id}`} className="min-w-0 max-w-text flex-1 py-2 underline decoration-line underline-offset-4 hover:decoration-ink">
-                <span className="me-2">
-                  <InlineText text={text(question.prompt)} />
+            <li key={questionId}>
+              <Link href={`/questions/${question.id}`} className="row flex gap-3 py-2">
+                <span className="min-w-6 shrink-0 font-semibold text-muted">{i + 1}</span>
+                <span className="min-w-0 max-w-text">
+                  <span className="me-2 underline decoration-line underline-offset-4">
+                    <InlineText text={text(question.prompt)} />
+                  </span>
+                  <span className={`inline-block text-sm font-semibold ${ANSWER_COLOR[answer]}`}>({t(`answer.${answer}`)})</span>
                 </span>
-                <span className={`inline-block text-sm font-semibold ${ANSWER_COLOR[answer]}`}>({t(`answer.${answer}`)})</span>
               </Link>
             </li>
           );

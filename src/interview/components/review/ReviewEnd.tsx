@@ -59,16 +59,18 @@ function UpcomingReviews() {
       <h2 id="upcoming-title" className="text-lg font-bold">
         {t("upcomingTitle")}
       </h2>
-      <ul className="mt-3 divide-y divide-line border-y border-line">
+      <ul className="row-list mt-3">
         {upcoming.map(({ id, dueOn }) => {
           const question = getQuestion(id);
           if (!question) return null;
           return (
-            <li key={id} className="flex flex-col items-start gap-x-4 pt-1 pb-3 sm:flex-row sm:items-baseline sm:justify-between sm:pb-1">
-              <Link href={`/questions/${id}`} className="min-w-0 py-2 underline decoration-line underline-offset-4 hover:decoration-ink">
-                <InlineText text={text(question.prompt)} />
+            <li key={id}>
+              <Link href={`/questions/${id}`} className="row flex flex-col gap-x-4 py-3 sm:flex-row sm:items-baseline sm:justify-between">
+                <span className="min-w-0 underline decoration-line underline-offset-4">
+                  <InlineText text={text(question.prompt)} />
+                </span>
+                <span className="shrink-0 text-sm text-muted">{t("upcomingItem", { date: formatDay(locale, dueOn) })}</span>
               </Link>
-              <span className="shrink-0 text-sm text-muted">{t("upcomingItem", { date: formatDay(locale, dueOn) })}</span>
             </li>
           );
         })}

@@ -23,10 +23,10 @@ export function StationProgress() {
       {isClient ? (
         <p className="mt-2 text-muted">{t("stationsSummary", { done: rows.filter((r) => r.finished).length, total: rows.length })}</p>
       ) : null}
-      <ul className="mt-4 divide-y divide-line border-y border-line">
+      <ul className="row-list mt-4">
         {rows.map(({ topic, done, total }) => (
           <li key={topic.id}>
-            <Link href={`/topics/${topic.id}`} className="flex items-center gap-3 py-3.5 hover:bg-surface-2">
+            <Link href={`/topics/${topic.id}`} className="row flex items-center gap-3 py-3.5">
               <TopicName topic={topic} className="font-medium" />
               <span className="flex shrink-0 items-center gap-3">
                 <span aria-hidden="true" className="hidden h-2 w-24 overflow-hidden rounded-full bg-line sm:block">

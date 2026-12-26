@@ -127,6 +127,8 @@ const ar = {
     expected: "المتوقع",
     actual: "الناتج",
     threw: "حدث خطأ",
+    showTestCode: "اعرض كود الاختبار",
+    hideTestCode: "أخفِ كود الاختبار",
     summary: "نجح {passed} من {total}",
     allPassed: "كل الاختبارات نجحت. أحسنت.",
     nextHere: "التالي في هذه المحطة",

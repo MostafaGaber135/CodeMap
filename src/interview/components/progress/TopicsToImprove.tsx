@@ -25,10 +25,10 @@ function TopicList({ weak }: { weak: ReturnType<typeof topicsToImprove> }) {
   return (
     <>
       <p className="mt-2 text-muted">{t("weakIntro")}</p>
-      <ul className="mt-4 divide-y divide-line border-y border-line">
+      <ul className="row-list mt-4">
         {weak.map(({ topic, count }) => (
           <li key={topic.id}>
-            <Link href={`/search?topic=${topic.id}&missed=1`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3.5 hover:bg-surface-2">
+            <Link href={`/search?topic=${topic.id}&missed=1`} className="row flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3.5">
               <TopicName topic={topic} className="font-medium" />
               <span className="text-sm text-unknown">{t("weakItem", { count })}</span>
             </Link>

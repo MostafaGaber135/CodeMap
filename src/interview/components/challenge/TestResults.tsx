@@ -45,7 +45,7 @@ export function TestResults({ challenge, running, result, headingRef }: Props) {
       </div>
       {allPassed ? <ChallengeNext challenge={challenge} /> : null}
 
-      <ol className="mt-4 divide-y divide-line">
+      <ol className="row-list mt-4">
         {challenge.tests.map((test, i) => (
           <TestRow key={i} test={test} outcome={outcomes?.[i]} />
         ))}
@@ -102,30 +102,37 @@ function TestRow({ test, outcome }: { test: ChallengeTest; outcome: TestOutcome 
   const t = useTranslations("challenge");
   const text = useLocalized();
   return (
-    <li className="pt-3 last:-mb-3">
-      <div className="flex items-start gap-3">
-        <TestIcon outcome={outcome} />
-        <div className="min-w-0 flex-1">
-          <p className="font-medium">
-            <span className="sr-only">{outcome ? `${outcome.pass ? t("passed") : t("failed")}: ` : ""}</span>
-            <InlineText text={text(test.name)} />
-          </p>
-          <details>
-            <summary className="cursor-pointer py-3 text-sm text-muted hover:text-ink">
+    <li>
+      <details className="group">
+        <summary className="row grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)] gap-x-3 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden">
+          <TestIcon outcome={outcome} />
+          <span>
+            <span className="block font-medium">
+              <span className="sr-only">{outcome ? `${outcome.pass ? t("passed") : t("failed")}: ` : ""}</span>
+              <InlineText text={text(test.name)} />
+            </span>
+            <span className="block text-sm text-muted">
               {t("expected")}: <CodeValue>{formatJson(test.expected)}</CodeValue>
-            </summary>
-            <pre dir="ltr" className="code-block mb-3 overflow-x-auto rounded-lg px-3 py-2 text-[0.82rem]">
-              <code>{test.code}</code>
-            </pre>
-          </details>
-          {outcome && !outcome.pass ? (
-            <p className="pb-3 text-sm text-unknown">
-              {outcome.error ? `${t("threw")}: ` : `${t("actual")}: `}
-              <CodeValue>{outcome.error ?? outcome.actual ?? ""}</CodeValue>
-            </p>
-          ) : null}
-        </div>
-      </div>
+            </span>
+            {outcome && !outcome.pass ? (
+              <span className="block text-sm text-unknown">
+                {outcome.error ? `${t("threw")}: ` : `${t("actual")}: `}
+                <CodeValue>{outcome.error ?? outcome.actual ?? ""}</CodeValue>
+              </span>
+            ) : null}
+          </span>
+          <span className="col-start-2 mt-1 flex items-center gap-1.5 self-start text-sm font-semibold sm:col-start-3 sm:mt-0.5">
+            <span className="group-open:hidden">{t("showTestCode")}</span>
+            <span className="hidden group-open:inline">{t("hideTestCode")}</span>
+            <svg viewBox="0 0 16 16" className="size-4 shrink-0 group-open:rotate-180" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </span>
+        </summary>
+        <pre dir="ltr" className="code-block mb-4 ms-8 mt-1 overflow-x-auto rounded-lg px-3 py-2 text-[0.82rem]">
+          <code>{test.code}</code>
+        </pre>
+      </details>
     </li>
   );
 }

@@ -138,7 +138,8 @@ export function auditPage(insets: Insets): Problem[] {
       // A link inside a sentence has a box on every line it runs over.
       const boxes = element instanceof SVGElement ? [] : style.display === "inline" ? element.getClientRects() : [rect];
       for (const { left, top, right, bottom } of boxes) items.push({ left, top, right, bottom, element, kind: "control", layer: here.layer });
-      if (!here.inCode && element instanceof HTMLElement) checkSides(element, rect);
+      // The shape of a row reaches into the space beside the page. What is written on it does not.
+      if (!here.inCode && element instanceof HTMLElement && !element.matches(".row")) checkSides(element, rect);
     }
     if (element instanceof SVGSVGElement) return visitDrawing(element, here);
 

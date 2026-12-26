@@ -16,12 +16,12 @@ export function SearchResults({ hits, onOpen }: { hits: StudyItem[]; onOpen: () 
   const data = useData();
   const isClient = useIsClient();
   return (
-    <ul className="mt-4 divide-y divide-line border-y border-line">
+    <ul className="row-list mt-4">
       {hits.map((hit) => {
         const topic = getTopic(hit.topic);
         return (
           <li key={`${hit.kind}:${hit.id}`}>
-            <Link href={itemHref(hit)} onClick={onOpen} className="group flex flex-col gap-1.5 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+            <Link href={itemHref(hit)} onClick={onOpen} className="row flex flex-col gap-1.5 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
               <span className="min-w-0">
                 <span className="flex flex-wrap items-center gap-2 text-sm text-muted">
                   <LineBadge track={topic.track} />
@@ -33,7 +33,7 @@ export function SearchResults({ hits, onOpen }: { hits: StudyItem[]; onOpen: () 
                   <span aria-hidden="true">·</span>
                   <span dir="ltr">{t(`level.${hit.level}`)}</span>
                 </span>
-                <span className="mt-1 block max-w-text font-medium group-hover:underline group-hover:underline-offset-4">
+                <span className="mt-1 block max-w-text font-medium">
                   <InlineText text={text(hit.title)} />
                 </span>
               </span>
