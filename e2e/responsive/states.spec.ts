@@ -3,11 +3,17 @@ import { routing } from "../../src/interview/i18n/routing";
 import { auditSizes, describe } from "./check";
 import { DEVICES, SWEEP } from "./sizes";
 import { STATES } from "./states";
-import { openState, PHONE } from "./visit";
+import { openState, PHONE, settle } from "./visit";
 
 // Every page in every state, in both languages, at every size.
 
 test.use(PHONE);
+
+test("404 for an address without a language", async ({ page }) => {
+  await page.goto("/no-such-file.html");
+  await settle(page);
+  expect(describe(await auditSizes(page, [...DEVICES, ...SWEEP], "light"))).toBe("");
+});
 
 for (const locale of routing.locales) {
   for (const state of STATES.filter((s) => !s.only || s.only === locale)) {
