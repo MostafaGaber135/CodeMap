@@ -1,43 +1,32 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { plain, topics, type Level, type TopicId } from "../../content";
+import { plain, topics, tracks, type Level, type TopicId } from "../../content";
+import { Select } from "./Select";
 
 interface FieldProps<T> {
-  id: string;
+  label: string;
   value: T | null;
   onChange: (value: T | null) => void;
   /** Text of the first option, which means "no filter". */
   allLabel: string;
-  className: string;
+  labelClassName: string;
+  fieldClassName: string;
 }
 
 const LEVELS: Level[] = ["junior", "mid"];
 
-export function TopicSelect({ id, value, onChange, allLabel, className }: FieldProps<TopicId>) {
+export function TopicSelect({ value, onChange, allLabel, ...field }: FieldProps<TopicId>) {
   const locale = useLocale();
-  return (
-    <select id={id} value={value ?? ""} onChange={(e) => onChange((e.target.value || null) as TopicId | null)} className={className}>
-      <option value="">{allLabel}</option>
-      {topics.map((topic) => (
-        <option key={topic.id} value={topic.id}>
-          {plain(topic.title, locale)}
-        </option>
-      ))}
-    </select>
-  );
+  const groups = tracks.map((track) => ({
+    label: track.name,
+    options: topics.filter((topic) => topic.track === track.id).map((topic) => ({ value: topic.id, label: plain(topic.title, locale) })),
+  }));
+  return <Select {...field} value={value ?? ""} onChange={(v) => onChange((v || null) as TopicId | null)} groups={[{ options: [{ value: "", label: allLabel }] }, ...groups]} />;
 }
 
-export function LevelSelect({ id, value, onChange, allLabel, className }: FieldProps<Level>) {
+export function LevelSelect({ value, onChange, allLabel, ...field }: FieldProps<Level>) {
   const t = useTranslations("common.level");
-  return (
-    <select id={id} value={value ?? ""} onChange={(e) => onChange((e.target.value || null) as Level | null)} className={className}>
-      <option value="">{allLabel}</option>
-      {LEVELS.map((level) => (
-        <option key={level} value={level}>
-          {t(level)}
-        </option>
-      ))}
-    </select>
-  );
+  const levels = LEVELS.map((level) => ({ value: level, label: t(level) }));
+  return <Select {...field} value={value ?? ""} onChange={(v) => onChange((v || null) as Level | null)} groups={[{ options: [{ value: "", label: allLabel }, ...levels] }]} />;
 }

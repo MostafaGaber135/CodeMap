@@ -209,7 +209,6 @@ const ar = {
     count: "عدد الأسئلة",
     countOption: "{count, plural, few {{count} أسئلة} many {{count} سؤالًا} other {{count} سؤال}}",
     available: "{count, plural, zero {لا توجد أسئلة بهذه الاختيارات} one {سؤال واحد متاح بهذه الاختيارات} two {سؤالان متاحان بهذه الاختيارات} few {{count} أسئلة متاحة بهذه الاختيارات} many {{count} سؤالًا متاحًا بهذه الاختيارات} other {{count} سؤال متاح بهذه الاختيارات}}",
-    tooFew: "متاح الآن {available} فقط. سنضيف أسئلة أكثر قريبًا.",
     startWithAvailable: "ابدأ بالأسئلة المتاحة ({count})",
     noneAvailable: "لا توجد أسئلة بهذه الاختيارات. جرّب موضوعًا آخر أو كل المستويات.",
     duration: "المدة: {minutes, plural, few {{minutes} دقائق} other {{minutes} دقيقة}}، دقيقتان لكل سؤال.",

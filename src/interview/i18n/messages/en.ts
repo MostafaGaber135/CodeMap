@@ -210,7 +210,6 @@ const en: Messages = {
     count: "Number of questions",
     countOption: "{count, plural, one {1 question} other {{count} questions}}",
     available: "{count, plural, =0 {No questions match these choices} one {1 question matches these choices} other {{count} questions match these choices}}",
-    tooFew: "Only {available} for now. More questions are coming soon.",
     startWithAvailable: "Start with the available questions ({count})",
     noneAvailable: "No questions match these choices. Try another topic or all levels.",
     duration: "Time: {minutes, plural, one {1 minute} other {{minutes} minutes}}, two minutes per question.",
