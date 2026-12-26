@@ -6,7 +6,7 @@ import { importData } from "../../storage/actions";
 import { LIMITS } from "../../storage/schema";
 import { dataStore } from "../../storage/store";
 import { exportFileName, exportText } from "../../storage/transfer";
-import { buttonPrimary } from "../ui/styles";
+import { buttonPrimary, buttonSecondary } from "../ui/styles";
 
 function downloadJson(fileName: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
@@ -64,7 +64,7 @@ export function DataTransfer() {
         <button type="button" onClick={exportFile} className={buttonPrimary}>
           {t("export")}
         </button>
-        <label className="inline-flex min-h-12 cursor-pointer items-center rounded-full border-2 border-ink px-6 font-semibold hover:bg-surface-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+        <label className={`${buttonSecondary} has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus`}>
           <input ref={input} type="file" accept="application/json,.json" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
           {t("import")}
         </label>

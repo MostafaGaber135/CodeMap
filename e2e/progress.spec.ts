@@ -95,7 +95,20 @@ test("a mock interview is kept when you leave and come back", async ({ page }) =
   await page.getByRole("link", { name: "أكمل المقابلة" }).click();
   await expect(page.getByText(/^السؤال 2 من \d+$/)).toBeVisible();
 
-  await page.getByRole("button", { name: "أنهِ المقابلة الآن" }).click();
+  // Ending it early asks first. Escape, and the way back, change nothing.
+  const finishNow = page.getByRole("button", { name: "أنهِ المقابلة الآن" });
+  const question = page.getByRole("alertdialog", { name: "هل تنهي المقابلة الآن؟" });
+  await finishNow.click();
+  await expect(question).toBeVisible();
+  await expect(question.getByRole("button", { name: "أكمل المقابلة" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(question).toBeHidden();
+  await finishNow.click();
+  await question.getByRole("button", { name: "أكمل المقابلة" }).click();
+  await expect(question).toBeHidden();
+  await expect(page.getByText(/^السؤال 2 من \d+$/)).toBeVisible();
+  await finishNow.click();
+  await question.getByRole("button", { name: "أنهِ المقابلة", exact: true }).click();
   await expect(page.getByRole("heading", { name: "ملخص المقابلة" })).toBeVisible();
 });
 
