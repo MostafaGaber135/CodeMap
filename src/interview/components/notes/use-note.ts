@@ -31,6 +31,8 @@ export function useNote(key: string): Note {
   function save(value: string) {
     pending.current = null;
     setSaveState(setNote(key, value) ? "saved" : "failed");
+    // From here the saved note is shown, so a change from another tab or device appears.
+    setDraft(null);
   }
 
   function change(value: string) {
@@ -46,14 +48,13 @@ export function useNote(key: string): Note {
     clearTimeout(timer.current);
     pending.current = null;
     const previous = clearNote(key);
-    setDraft("");
+    setDraft(null);
     setUndoText(previous || text);
     setSaveState("cleared");
   }
 
   function undo() {
     if (undoText === null) return;
-    setDraft(undoText);
     setUndoText(null);
     save(undoText);
   }

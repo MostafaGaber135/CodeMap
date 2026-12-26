@@ -56,7 +56,7 @@ function parseChallenge(v: unknown): ChallengeRecord | null {
 
 function parseNote(v: unknown): NoteRecord | null {
   if (!isRecord(v) || typeof v.text !== "string" || !isTime(v.updatedAt)) return null;
-  return { text: v.text.slice(0, LIMITS.noteLength), updatedAt: v.updatedAt };
+  return { text: v.text.slice(0, LIMITS.joinedNoteLength), updatedAt: v.updatedAt };
 }
 
 function parseMock(v: unknown): MockRecord | null {

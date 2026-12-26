@@ -17,17 +17,18 @@ export function useChallengeCode(challenge: Challenge) {
   function change(value: string) {
     setDraft(value);
     clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => saveChallengeCode(challenge.id, value), SAVE_DELAY_MS);
+    saveTimer.current = setTimeout(() => saveNow(value), SAVE_DELAY_MS);
   }
 
   function saveNow(value: string) {
     clearTimeout(saveTimer.current);
     saveChallengeCode(challenge.id, value);
+    // From here the saved code is shown, so a change from another tab or device appears.
+    setDraft(null);
   }
 
   function reset() {
     saveNow(challenge.starter);
-    setDraft(challenge.starter);
   }
 
   return { code, change, saveNow, reset };

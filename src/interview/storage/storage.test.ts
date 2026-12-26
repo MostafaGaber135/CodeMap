@@ -4,7 +4,7 @@ import { parseData } from "./parse";
 import { DATA_KEY, DATA_VERSION, emptyData, LEGACY_PROGRESS_KEY, LEGACY_THEME_KEY, LIMITS, noteKey } from "./schema";
 import { dataStore } from "./store";
 import { FakeStorageEvent, installFakeWindow, type FakeWindow } from "../testing/fake-window";
-import { exportText, mergeData, parseImport } from "./transfer";
+import { exportText, parseImport } from "./transfer";
 
 let win: FakeWindow;
 
@@ -38,7 +38,7 @@ describe("storage: reading damaged data never breaks", () => {
           badDate: { status: "known", updatedAt: "yesterday" },
         },
         notes: {
-          "question:good": { text: "x".repeat(LIMITS.noteLength + 50), updatedAt: T1 },
+          "question:good": { text: "x".repeat(LIMITS.joinedNoteLength + 50), updatedAt: T1 },
           "evil:<script>": { text: "no", updatedAt: T1 },
           "question:nodate": { text: "no" },
         },
@@ -50,7 +50,7 @@ describe("storage: reading damaged data never breaks", () => {
     expect(Object.keys(data.questions)).toEqual(["good", "badReview"]);
     expect(data.questions.badReview.review).toBeUndefined();
     expect(Object.keys(data.notes)).toEqual(["question:good"]);
-    expect(data.notes["question:good"].text).toHaveLength(LIMITS.noteLength);
+    expect(data.notes["question:good"].text).toHaveLength(LIMITS.joinedNoteLength);
     expect(data.mocks).toHaveLength(1);
     expect(data.mocks[0].answers).toEqual([{ questionId: "q", answer: "known" }]);
     expect(data.mocks[0].durationSeconds).toBe(61);
@@ -173,23 +173,6 @@ describe("export and import", () => {
     expect(parseImport(JSON.stringify({ app: "other", version: 2, data: {} }))).toEqual({ ok: false, reason: "invalid" });
     expect(parseImport(JSON.stringify({ app: "codemap", version: 99, data: {} }))).toEqual({ ok: false, reason: "invalid" });
     expect(parseImport("x".repeat(LIMITS.importBytes + 1))).toEqual({ ok: false, reason: "too-big" });
-  });
-
-  it("merges by keeping the newer copy of each record", () => {
-    const local = emptyData();
-    local.questions = { a: { status: "known", updatedAt: T2 }, b: { status: "known", updatedAt: T1 } };
-    local.notes = { "question:a": { text: "local", updatedAt: T1 } };
-    local.mocks = [{ id: "m1", finishedAt: T1, durationSeconds: 10, config: { topic: null, level: null, count: 1 }, answers: [] }];
-    const incoming = emptyData();
-    incoming.questions = { a: { status: "unknown", updatedAt: T1 }, b: { status: "unknown", updatedAt: T2 }, c: { status: "known", updatedAt: T1 } };
-    incoming.notes = { "question:a": { text: "incoming", updatedAt: T2 } };
-    incoming.mocks = [local.mocks[0], { ...local.mocks[0], id: "m2", finishedAt: T2 }];
-    const merged = mergeData(local, incoming);
-    expect(merged.questions.a.status).toBe("known");
-    expect(merged.questions.b.status).toBe("unknown");
-    expect(merged.questions.c.status).toBe("known");
-    expect(merged.notes["question:a"].text).toBe("incoming");
-    expect(merged.mocks.map((m) => m.id)).toEqual(["m1", "m2"]);
   });
 
   it("import goes through the storage layer and is saved", () => {

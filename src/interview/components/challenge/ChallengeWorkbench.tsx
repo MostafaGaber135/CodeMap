@@ -31,7 +31,6 @@ interface Props {
 export function ChallengeWorkbench({ challenge, solution }: Props) {
   const t = useTranslations("challenge");
   const { code, change, saveNow, reset } = useChallengeCode(challenge);
-  const [resetKey, setResetKey] = useState(0);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<RunResult | null>(null);
   const runBar = useRef<HTMLDivElement>(null);
@@ -57,7 +56,6 @@ export function ChallengeWorkbench({ challenge, solution }: Props) {
   function startAgain() {
     reset();
     setResult(null);
-    setResetKey((k) => k + 1);
   }
 
   return (
@@ -71,8 +69,7 @@ export function ChallengeWorkbench({ challenge, solution }: Props) {
           <CodeBlock source={challenge.starter} language="js" className="min-h-[16rem]" />
         ) : (
           <CodeEditor
-            initialValue={code}
-            resetKey={resetKey}
+            value={code}
             label={t("editorLabel", { name: challenge.functionName })}
             coveredBy={runBar}
             onChange={change}
