@@ -1,57 +1,56 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { setTheme } from "../../storage/actions";
-import { dataStore } from "../../storage/store";
+import { useData, useIsClient } from "../../storage/store";
 import { iconButton } from "../ui/styles";
 
-function apply(dark: boolean) {
-  const root = document.documentElement;
-  root.classList.toggle("dark", dark);
-  root.style.colorScheme = dark ? "dark" : "light";
+const systemSetting = () => window.matchMedia("(prefers-color-scheme: dark)");
+
+function onSystemChange(listener: () => void) {
+  const media = systemSetting();
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
 }
 
-// The theme lives on <html class="dark">, set before paint by THEME_SCRIPT. This store reads it,
-// and follows the system setting while the learner has not chosen a theme.
-function subscribe(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  const onSystemChange = (e: MediaQueryListEvent) => {
-    if (!dataStore.getSnapshot().prefs.theme) apply(e.matches);
-  };
-  media.addEventListener("change", onSystemChange);
-  return () => {
-    observer.disconnect();
-    media.removeEventListener("change", onSystemChange);
-  };
+/** The learner's choice, or the system's setting until there is one. */
+function useIsDark(): boolean {
+  const { theme } = useData().prefs;
+  const systemIsDark = useSyncExternalStore(
+    onSystemChange,
+    () => systemSetting().matches,
+    () => false
+  );
+  return theme ? theme === "dark" : systemIsDark;
 }
-const getSnapshot = () => document.documentElement.classList.contains("dark");
-/** The server cannot know the theme: render a neutral button and fill it in after hydration. */
-const getServerSnapshot = () => null;
 
 export function ThemeToggle() {
   const t = useTranslations("theme");
-  const dark = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  // The server cannot know the theme: it renders a neutral button, filled in after hydration.
+  const isKnown = useIsClient();
+  const dark = useIsDark();
 
-  function toggle() {
-    const next = !document.documentElement.classList.contains("dark");
-    apply(next);
-    setTheme(next ? "dark" : "light");
-  }
+  // THEME_SCRIPT has set the theme before the first paint. But React writes <html> again when the
+  // language changes, and on a 404 page, and no script runs then: this sets it before anything is drawn.
+  useLayoutEffect(() => {
+    if (!isKnown) return;
+    const root = document.documentElement;
+    root.classList.toggle("dark", dark);
+    root.style.colorScheme = dark ? "dark" : "light";
+  }, [isKnown, dark]);
 
   const label = dark ? t("toLight") : t("toDark");
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={() => setTheme(dark ? "light" : "dark")}
       aria-label={label}
       title={label}
       className={`${iconButton} text-ink transition-colors`}
     >
       {/* Sun in dark mode (switch to light), moon in light mode. Hidden until known. */}
-      <svg viewBox="0 0 24 24" className={`size-5 ${dark === null ? "opacity-0" : ""}`} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+      <svg viewBox="0 0 24 24" className={`size-5 ${isKnown ? "" : "opacity-0"}`} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
         {dark ? (
           <>
             <circle cx="12" cy="12" r="4.2" />
