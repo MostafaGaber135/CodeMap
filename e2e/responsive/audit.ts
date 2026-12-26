@@ -163,6 +163,7 @@ export function auditPage(insets: Insets): Problem[] {
       return;
     }
 
+    if (element.matches(".code-inline")) checkCode(element);
     let hasText = false;
     const isClosed = element instanceof HTMLDetailsElement && !element.open;
     for (const child of element.childNodes) {
@@ -211,6 +212,20 @@ export function auditPage(insets: Insets): Problem[] {
     }
   }
 
+  /** Code in a sentence breaks over two lines only when it is wider than a line. */
+  function checkCode(code: Element) {
+    const lines = [...code.getClientRects()];
+    if (lines.length < 2) return;
+    let block = (code.closest(".code-whole") ?? code).parentElement;
+    while (block && getComputedStyle(block).display === "inline") block = block.parentElement;
+    if (!block) return;
+    const { paddingLeft, paddingRight, fontSize } = getComputedStyle(block);
+    const room = block.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+    const width = lines.reduce((sum, line) => sum + line.width, 0);
+    // What touches the code needs room too: a "و" before it, or a bracket and a full stop after it.
+    if (width < room - 2 * parseFloat(fontSize)) report("code broken in two", code, `${size(width)}px wide, with room for ${size(room)}px`);
+  }
+
   function checkLineLength(element: Element) {
     const limit = MAX_LINE_CHARACTERS[getComputedStyle(element).direction as "rtl" | "ltr"];
     if ((element.textContent ?? "").trim().length <= limit) return;
@@ -220,7 +235,7 @@ export function auditPage(insets: Insets): Problem[] {
     while (texts.nextNode()) {
       const text = texts.currentNode as Text;
       // A long value in the test results is data, not a line to read.
-      if (text.parentElement?.closest(".code-wrap")) continue;
+      if (text.parentElement?.closest(".code-whole")) continue;
       range.selectNodeContents(text);
       const parts = [...range.getClientRects()].filter(({ width }) => width > 0);
       const width = parts.reduce((sum, part) => sum + part.width, 0);
