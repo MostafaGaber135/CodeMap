@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { getChallenge } from "../../src/interview/content";
 import type { AppLocale } from "../../src/interview/i18n/routing";
 import { messages } from "../../src/interview/i18n/messages";
 import type { AppData } from "../../src/interview/storage/schema";
@@ -89,6 +90,7 @@ export const STATES: State[] = [
   },
 
   // ---- note
+  { name: "question, long note saved", path: () => `/questions/js-equality`, saved: () => busyLearner(), shows: (m) => m.notes.openFilled },
   { name: "note sheet, empty", path: ({ prompt }) => `/questions/${prompt}`, maxWidth: 1023, steps: openSheet },
   {
     name: "note sheet, long note saved",
@@ -168,6 +170,24 @@ export const STATES: State[] = [
       await runCode(visit);
     },
     shows: (m) => m.challenge.compileError,
+  },
+  {
+    name: "challenge, code never ends",
+    path: () => `/challenges/js-once`,
+    steps: async (visit) => {
+      await typeCode(visit.page, "function once(fn) { while (true) {} }");
+      await runCode(visit);
+    },
+    shows: (m) => m.challenge.timeout,
+  },
+  {
+    name: "challenge, every test passed",
+    path: () => `/challenges/js-once`,
+    steps: async (visit) => {
+      await typeCode(visit.page, getChallenge("js-once")!.solution);
+      await runCode(visit);
+    },
+    shows: (m) => m.challenge.allPassed,
   },
 
   // ---- mock interview
