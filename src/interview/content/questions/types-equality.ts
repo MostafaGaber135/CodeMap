@@ -59,7 +59,7 @@ console.log(typeof undefined);`,
     output: "object\nobject\ntrue\nfunction\nnumber\nundefined",
     answer: {
       short: {
-        ar: "`typeof` يرجع نص نوع القيمة، لكن فيه مفاجأتان: `typeof null` يعطي `\"object\"` وهذا خطأ قديم في اللغة بقي للتوافق، والمصفوفة أيضًا `\"object\"`. لذلك أتحقق من المصفوفة بـ `Array.isArray`، ومن `null` بـ `value === null`.",
+        ar: "`typeof` يرجع نوع القيمة كنص، لكن فيه مفاجأتان: `typeof null` يعطي `\"object\"` وهذا خطأ قديم في اللغة بقي للتوافق، والمصفوفة أيضًا `\"object\"`. لذلك أتحقق من المصفوفة بـ `Array.isArray`، ومن `null` بـ `value === null`.",
         en: "`typeof` returns the type name as a string, with two surprises: `typeof null` is `\"object\"`, an old bug in the language kept for compatibility, and an array is also `\"object\"`. So I check for arrays with `Array.isArray`, and for `null` with `value === null`.",
       },
       deep: {

@@ -20,7 +20,7 @@ const ANSWER_COLOR: Record<MockAnswer, string> = { known: "text-known", unknown:
 /** The result of an interview: the score, the topics to go back to, and every answer. */
 export function MockSummary({ result, timeUp, onAgain }: { result: MockRecord; timeUp: TimeUp; onAgain: () => void }) {
   const t = useTranslations("mock");
-  const duration = useDuration();
+  const duration = useDuration("afterIn");
   const skipped = answerCount(result, "skipped");
 
   return (

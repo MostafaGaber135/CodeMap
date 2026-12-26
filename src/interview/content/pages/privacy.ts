@@ -54,7 +54,7 @@ export const privacy: InfoPage = {
     {
       title: { ar: "مواقع أخرى", en: "Other sites" },
       body: {
-        ar: "روابط الكورسات تفتح YouTube، وروابط المراجع و GitHub تفتح مواقعها. لكل موقع سياسة خصوصية خاصة به، ولا نرسل إليه شيئًا مما حفظته هنا.",
+        ar: "روابط الكورسات تفتح YouTube، وروابط المراجع وGitHub تفتح مواقعها. لكل موقع سياسة خصوصية خاصة به، ولا نرسل إليه شيئًا مما حفظته هنا.",
         en: "Course links open YouTube, and the links to references and to GitHub open those sites. Each one has its own privacy policy, and nothing you saved here is passed to it.",
       },
     },
