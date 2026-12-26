@@ -84,11 +84,14 @@ export function toResult(session: MockSession, finalAnswers: Record<string, Mock
   };
 }
 
-export function knownCount(result: Pick<MockRecord, "answers">): number {
-  return result.answers.filter((a) => a.answer === "known").length;
+export function answerCount(result: Pick<MockRecord, "answers">, value: MockAnswer): number {
+  return result.answers.filter(({ answer }) => answer === value).length;
 }
 
-/** Topics with at least one missed or skipped question, weakest first. */
+/**
+ * Topics with at least one question the learner did not know, weakest first. A skipped question
+ * says nothing about what they know, so it does not make a topic weak.
+ */
 export function weakTopics(result: Pick<MockRecord, "answers">): { topic: Topic; missed: number; asked: number }[] {
   const byTopic = new Map<TopicId, { missed: number; asked: number }>();
   for (const { questionId, answer: a } of result.answers) {
@@ -96,7 +99,7 @@ export function weakTopics(result: Pick<MockRecord, "answers">): { topic: Topic;
     if (!topic) continue;
     const entry = byTopic.get(topic) ?? { missed: 0, asked: 0 };
     entry.asked += 1;
-    if (a !== "known") entry.missed += 1;
+    if (a === "unknown") entry.missed += 1;
     byTopic.set(topic, entry);
   }
   return [...byTopic.entries()]

@@ -5,7 +5,7 @@ import { formatDate } from "../../i18n/format";
 import { Link } from "../../i18n/navigation";
 import { useDuration } from "../../i18n/use-duration";
 import { useLocalized } from "../../i18n/use-localized";
-import { knownCount, weakTopics } from "../../logic/mock";
+import { answerCount, weakTopics } from "../../logic/mock";
 import type { MockRecord } from "../../storage/schema";
 import { useData, useIsClient } from "../../storage/store";
 import { InlineText } from "../ui/RichText";
@@ -46,7 +46,7 @@ function InterviewRow({ mock }: { mock: MockRecord }) {
   return (
     <li className="pb-2 pt-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <span className="text-lg font-semibold tabular-nums">{t("mockScore", { known: knownCount(mock), total: mock.answers.length })}</span>
+        <span className="text-lg font-semibold tabular-nums">{t("mockScore", { known: answerCount(mock, "known"), total: mock.answers.length })}</span>
         <span className="text-sm text-muted">{t("mockMeta", { date: formatDate(locale, mock.finishedAt), duration: duration(mock.durationSeconds) })}</span>
       </div>
       <WeakTopicLinks mock={mock} />

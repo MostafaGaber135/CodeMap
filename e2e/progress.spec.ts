@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { messages } from "../src/interview/i18n/messages";
 
 // Saved data in a real browser: progress, review dates, notes, mock resume, language switch.
 // Everything lives in one localStorage document: codemap.data.
@@ -96,6 +97,32 @@ test("a mock interview is kept when you leave and come back", async ({ page }) =
 
   await page.getByRole("button", { name: "أنهِ المقابلة الآن" }).click();
   await expect(page.getByRole("heading", { name: "ملخص المقابلة" })).toBeVisible();
+});
+
+test("the interview summary counts skipped questions apart, and leads to the ones that were missed", async ({ page }) => {
+  const m = messages.en;
+  const press = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await freshStart(page, "/en/mock");
+  await press(m.mock.start);
+  await press(m.question.showAnswer);
+  await press(m.question.knew);
+  await expect(page.getByText("Question 2 of 5")).toBeVisible();
+  const missed = await page.getByRole("heading", { level: 1 }).innerText();
+  await press(m.question.showAnswer);
+  await press(m.question.didNotKnow);
+  for (let i = 0; i < 3; i++) await press(m.mock.skip);
+
+  await expect(page.getByText(/^You knew 1 of 5, in /)).toBeVisible();
+  await expect(page.getByText("You did not answer 3 questions.")).toBeVisible();
+  const weak = page.getByRole("region", { name: m.mock.weakTitle }).getByRole("listitem");
+  await expect(weak).toHaveCount(1);
+  await expect(weak).toContainText("Missed 1 of ");
+
+  await page.getByRole("link", { name: m.mock.toReview }).click();
+  await expect(page).toHaveURL(/\/en\/search\?missed=1$/);
+  await expect(page.getByRole("checkbox", { name: m.search.missed })).toBeChecked();
+  await expect(page.getByText("1 result", { exact: true })).toBeVisible();
+  await expect(page.locator('main a[href*="/questions/"]')).toContainText(missed);
 });
 
 test("the language switch keeps the same page and sets the direction", async ({ page }) => {
