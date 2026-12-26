@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import "../interview.css";
+import "../globals.css";
 import { localeDirection, routing } from "@/interview/i18n/routing";
 import { pageMetadata, SITE_URL } from "@/interview/i18n/metadata";
 import { fontVariables } from "@/interview/components/layout/fonts";
