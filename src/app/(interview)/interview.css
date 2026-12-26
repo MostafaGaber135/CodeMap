@@ -3,6 +3,8 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* A phone on its side, or a window that an open keyboard has made short. */
+@custom-variant short (@media (height < 30rem));
 
 :root {
   --bg: #f5f2ea;
@@ -30,6 +32,17 @@
   --tok-property: #1b5a80;
   --tok-tag: #10697a;
   --tok-punct: #545d59;
+
+  /* What a notch, rounded corners or the home bar cover. Zero on most screens. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  /* What an iPhone keyboard covers, and the height it leaves. KeyboardInset updates both. */
+  --keyboard: 0px;
+  --visible-height: 100dvh;
+  /* Room that a floating button needs at the end of the page. */
+  --floating: 0px;
 }
 
 .dark {
@@ -78,6 +91,25 @@
   --color-accent-ink: var(--accent-ink);
   --font-sans: var(--font-arabic), "Segoe UI", Tahoma, sans-serif;
   --font-mono: var(--font-code), ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Titles. They follow the reader's text size up to a share of the window: on a phone, larger
+     ones would break inside a word. */
+  --text-2xl: min(1.5rem, 11vw);
+  --text-3xl: min(1.875rem, 11vw);
+  --text-4xl: min(2.25rem, 11vw);
+  --text-hero: min(clamp(2rem, 1.1rem + 3.2vw, 3rem), 11vw);
+
+  /* Space beside the content of every page. Grows with the window and clears a notch. */
+  --spacing-gutter: max(clamp(16px, 4vw, 24px), var(--safe-left), var(--safe-right));
+  /* Space above the content. Less on short screens, such as a phone on its side. */
+  --spacing-page-top: min(clamp(2.5rem, 1.5rem + 2.5vw, 3.5rem), 10svh);
+  /* The size of a fingertip. In px, because it does not grow with the text. */
+  --spacing-target: 44px;
+  /* The widest a page gets. */
+  --container-page: max(72rem, min(78vw, 96rem));
+  /* The widest a line of text gets: about 95 Arabic or 70 English characters. In em, so it is
+     the same number of characters for small and large text. */
+  --container-text: 36em;
 }
 
 @layer base {
@@ -85,6 +117,9 @@
     background: var(--bg);
     color: var(--ink);
     -webkit-text-size-adjust: 100%;
+    /* Above 1920 px everything grows a little, so a big screen does not show a small island.
+       It starts from 100%, the text size the reader chose in the browser. */
+    font-size: clamp(100%, 62.5% + 0.3125vw, 137.5%);
   }
   body {
     font-family: var(--font-sans);
@@ -93,6 +128,8 @@
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
+    /* A long word or address breaks instead of pushing the page sideways. */
+    overflow-wrap: break-word;
   }
   h1,
   h2,
@@ -102,6 +139,7 @@
   }
   p {
     text-wrap: pretty;
+    max-width: var(--container-text);
   }
   :focus-visible {
     outline: 2px solid var(--focus);
@@ -122,14 +160,12 @@
   background: var(--surface-2);
   border-radius: 5px;
   padding: 0.05em 0.35em;
-  white-space: nowrap;
-}
-/* Long values (test results) wrap instead of pushing the page sideways. */
-.code-inline.code-wrap {
-  white-space: normal;
-  overflow-wrap: anywhere;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+/* Long values (test results) may break anywhere, not only where nothing else helps. */
+.code-inline.code-wrap {
+  overflow-wrap: anywhere;
 }
 .code-block {
   direction: ltr;
@@ -175,6 +211,28 @@
   color: var(--tok-punct);
 }
 
+/* The floating note button, on screens without room for the note beside the text. */
+@media (width < 64rem) {
+  html:has([data-note-button]) {
+    --floating: 4.5rem;
+    scroll-padding-bottom: 5rem;
+  }
+}
+/* While code is typed, the bar with the Run button takes the place of the note button. */
+body:has(.cm-focused) [data-note-button] {
+  display: none;
+}
+/* Focus and links to a place in the page stop below a bar that stays on top. */
+html:has([data-sticky-top]) {
+  scroll-padding-top: 6rem;
+}
+/* A finger on an open sheet does not move the page behind it. */
+@media (pointer: coarse) {
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
 /* Topic map */
 .station-link .station-focus {
   opacity: 0;
@@ -211,12 +269,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* None, not "very short": a short transition still delays every style change by a frame, and
+     the code editor then measures its lines before their size is set. */
   *,
   ::before,
   ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
   .station-pulse {

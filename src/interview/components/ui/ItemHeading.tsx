@@ -18,7 +18,7 @@ export function ItemHeading({ kind, topic, level, title }: Props) {
   return (
     <>
       <StationTrail topicId={topic} />
-      <p className="mt-6 text-sm font-medium text-muted">
+      <p className="mt-3 text-sm font-medium text-muted">
         {t(`${kind}.eyebrow`)} · <span dir="ltr">{t(`common.level.${level}`)}</span>
       </p>
       <h1 className="mt-2 text-2xl font-bold sm:text-3xl">

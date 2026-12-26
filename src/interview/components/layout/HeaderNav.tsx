@@ -6,6 +6,7 @@ import { Link, usePathname } from "../../i18n/navigation";
 import { today } from "../../logic/days";
 import { dueQuestionIds } from "../../logic/review";
 import { useData } from "../../storage/store";
+import { iconButton } from "../ui/styles";
 
 const LINKS = [
   { href: "/", key: "map" },
@@ -29,7 +30,7 @@ function NavLink({ href, label, current, due, inMenu }: { href: string; label: s
       className={
         inMenu
           ? "flex min-h-12 items-center justify-between gap-3 rounded-lg px-3 font-medium hover:bg-surface-2 aria-[current=page]:bg-surface-2"
-          : "relative rounded-lg px-2.5 py-2 text-[0.95rem] font-medium hover:bg-surface-2 aria-[current=page]:bg-surface-2 xl:px-3"
+          : "inline-flex min-h-target items-center rounded-lg px-2.5 text-[0.95rem] font-medium hover:bg-surface-2 aria-[current=page]:bg-surface-2 xl:px-3"
       }
     >
       {label}
@@ -78,16 +79,16 @@ export function HeaderNav({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <nav aria-label={t("label")} className="ms-auto hidden items-center gap-0.5 lg:flex">
+      <nav aria-label={t("label")} className="hidden flex-wrap items-center justify-end gap-0.5 lg:flex">
         {links(false)}
       </nav>
-      <div className="ms-auto flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-2 lg:ms-2">
+      <div className="flex items-center gap-[clamp(4px,1.5vw,8px)]">
         <Link
           href="/search"
           aria-label={t("search")}
           title={t("search")}
           aria-current={isCurrent(pathname, "/search") ? "page" : undefined}
-          className="inline-flex size-10 items-center justify-center rounded-full border border-line hover:bg-surface-2 aria-[current=page]:bg-surface-2"
+          className={`${iconButton} aria-[current=page]:bg-surface-2`}
         >
           <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
             <circle cx="10.5" cy="10.5" r="6.5" />
@@ -104,7 +105,7 @@ export function HeaderNav({ children }: { children: React.ReactNode }) {
             setOpenedAt(pathname);
             setOpen((o) => !o);
           }}
-          className="relative inline-flex size-10 items-center justify-center rounded-full border border-line hover:bg-surface-2 lg:hidden"
+          className={`${iconButton} relative lg:hidden`}
         >
           <span className="sr-only">{t("menu")}</span>
           <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
@@ -117,9 +118,9 @@ export function HeaderNav({ children }: { children: React.ReactNode }) {
         id={menuId}
         aria-label={t("label")}
         hidden={!open}
-        className="absolute inset-x-0 top-full z-30 border-b border-line bg-bg px-4 pb-4 pt-2 shadow-[0_12px_24px_-16px_rgb(0_0_0/0.35)] sm:px-6 lg:hidden"
+        className="absolute inset-x-0 top-full z-30 border-b border-line bg-bg px-gutter pb-4 pt-2 shadow-[0_12px_24px_-16px_rgb(0_0_0/0.35)] lg:hidden"
       >
-        <div className="mx-auto grid max-w-6xl gap-1">{links(true)}</div>
+        <div className="mx-auto grid max-w-page gap-1">{links(true)}</div>
       </nav>
     </>
   );

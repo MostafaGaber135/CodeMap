@@ -4,6 +4,7 @@ import { Link } from "../../i18n/navigation";
 import { useLocalized } from "../../i18n/use-localized";
 import { LineBadge } from "./LineBadge";
 import { InlineText } from "./RichText";
+import { linkText } from "./styles";
 
 /** "JavaScript › Closures" above a question or challenge. */
 export function StationTrail({ topicId }: { topicId: TopicId }) {
@@ -13,8 +14,10 @@ export function StationTrail({ topicId }: { topicId: TopicId }) {
   return (
     <nav aria-label={t("trailLabel")} className="flex flex-wrap items-center gap-2 text-sm">
       <LineBadge track={topic.track} />
-      <Link href={`/topics/${topic.id}`} className="font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
-        <InlineText text={text(topic.title)} />
+      <Link href={`/topics/${topic.id}`} className={`${linkText} font-medium text-muted hover:text-ink`}>
+        <span>
+          <InlineText text={text(topic.title)} />
+        </span>
       </Link>
     </nav>
   );
