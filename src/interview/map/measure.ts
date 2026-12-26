@@ -15,8 +15,12 @@ function textWidth(text: string, size: number): number {
   return w * size;
 }
 
+/** Still readable where the map is drawn at its smallest, with about 0.8 px to a unit. */
+export const BADGE_TEXT = 15;
+
+/** Exact: every letter of the code font is 0.6 em wide. */
 export function badgeWidth(name: string): number {
-  return name.length * 8.6 + 24;
+  return name.length * BADGE_TEXT * 0.6 + 22;
 }
 
 /** The width of the widest title. */
@@ -33,19 +37,25 @@ export function titleLineHeight(sizes: TextSizes): number {
   return Math.round(sizes.title * 1.3);
 }
 
-/** Splits a title into at most two lines that fit `max`. A single word longer than max stays whole. */
-export function wrapTitle(title: string, sizes: TextSizes, max: number): string[] {
-  if (textWidth(title, sizes.title) <= max) return [title];
-  const words = title.split(" ");
-  let best: string[] = [title];
-  let bestWidth = Infinity;
+/**
+ * Splits a title into lines: one that fits `comfortable`, else two, and three only where two
+ * would still be wider than `max`. Words stay whole.
+ */
+export function wrapTitle(title: string, sizes: TextSizes, comfortable: number, max = comfortable): string[] {
+  if (textWidth(title, sizes.title) <= comfortable) return [title];
+  // Not after "الـ": the article stays on the line of the English term it belongs to.
+  const words = title.split(/(?<!ـ) /);
+  const two = bestSplit(words, 2, sizes);
+  return widestTitle(two, sizes) <= max ? two : bestSplit(words, 3, sizes);
+}
+
+/** The split into at most `count` lines whose widest line is the narrowest. */
+function bestSplit(words: string[], count: number, sizes: TextSizes): string[] {
+  let best = [words.join(" ")];
+  if (count === 1) return best;
   for (let i = 1; i < words.length; i++) {
-    const lines = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
-    const widest = widestTitle(lines, sizes);
-    if (widest < bestWidth) {
-      best = lines;
-      bestWidth = widest;
-    }
+    const lines = [words.slice(0, i).join(" "), ...bestSplit(words.slice(i), count - 1, sizes)];
+    if (widestTitle(lines, sizes) < widestTitle(best, sizes)) best = lines;
   }
   return best;
 }
