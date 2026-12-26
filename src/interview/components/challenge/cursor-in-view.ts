@@ -4,7 +4,7 @@ import { EditorView, ViewPlugin } from "@codemirror/view";
 const KEYBOARD_PX = 120;
 /** A keyboard slides in, so the window may lose its height in several steps, and the bar follows a moment later. */
 const SETTLED_MS = 100;
-/** What to show below the cursor when the keyboard has opened, if there is room. */
+/** How many of the next lines to show when the keyboard has opened. */
 const LINES_AFTER = 3;
 
 type Bar = () => HTMLElement | null;
@@ -73,10 +73,14 @@ function revealAfterKeyboard(bar: Bar) {
     const settle = () => {
       const lost = height - currentHeight();
       height = currentHeight();
-      const line = lineAt(view, view.state.selection.main.head);
+      const { doc, selection } = view.state;
+      const line = lineAt(view, selection.main.head);
       if (lost < KEYBOARD_PX || !view.hasFocus || !line) return;
       const free = freePart(bar);
-      const after = Math.min(LINES_AFTER * line.height, free.bottom - free.top - line.height);
+      const room = free.bottom - free.top - line.height;
+      const next = Math.min(LINES_AFTER, doc.lines - doc.lineAt(selection.main.head).number) * line.height;
+      // Half of the room is for the lines above, unless not even one of the next lines would fit then.
+      const after = Math.min(next, room, Math.max(room / 2, line.height));
       window.scrollTo(window.scrollX, pageTopFor(line, { ...free, bottom: free.bottom - after }));
     };
     const onResize = () => {

@@ -33,6 +33,8 @@ test.describe("typing with the phone keyboard open", () => {
       await typeCode(page, LONG_CODE);
       const free = await openAndroidKeyboard(page, keyboard);
       await expectInView(page, run, "when the keyboard has opened", free);
+      const lineBefore = (await page.locator(".cm-line").nth(-2).boundingBox())!;
+      expect(lineBefore.y, "the line before the cursor").toBeGreaterThan(-1);
       await page.keyboard.type("x");
       await expectInView(page, run, "while typing", free);
       await run.tap();
