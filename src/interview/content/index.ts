@@ -1,5 +1,6 @@
 import { challenges } from "./challenges";
 import { courses } from "./courses";
+import { infoPageIds, infoPages, type InfoPageId } from "./pages";
 import { questions } from "./questions";
 import { topics, tracks } from "./topics";
 import type { Challenge, Course, Level, Locale, LocalizedText, Question, Topic, TopicId, TrackId } from "./types";
@@ -7,9 +8,9 @@ import { assertValidContent } from "./validate";
 
 // Runs whenever this module loads, including while `next build` renders the pages,
 // so invalid content stops the build with a list of problems.
-assertValidContent({ tracks, topics, questions, challenges, courses });
+assertValidContent({ tracks, topics, questions, challenges, courses, infoPages });
 
-export { challenges, courses, questions, topics, tracks };
+export { challenges, courses, infoPageIds, infoPages, questions, topics, tracks, type InfoPageId };
 export type * from "./types";
 
 /** Names one question or challenge. */

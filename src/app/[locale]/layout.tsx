@@ -4,7 +4,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import "../globals.css";
 import { localeDirection, routing } from "@/interview/i18n/routing";
-import { pageMetadata, SITE_URL } from "@/interview/i18n/metadata";
+import { SITE_URL } from "@/interview/i18n/metadata";
 import { fontVariables } from "@/interview/components/layout/fonts";
 import { KeyboardInset } from "@/interview/components/layout/KeyboardInset";
 import { SiteHeader } from "@/interview/components/layout/SiteHeader";
@@ -24,11 +24,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "meta" });
   return {
     metadataBase: SITE_URL,
-    ...pageMetadata(locale, "", undefined, t("description")),
     title: { default: t("title"), template: "%s | CodeMap" },
+    description: t("description"),
     icons: [{ rel: "icon", type: "image/x-icon", url: "/favicon.ico" }],
-    // Not public yet (step 4 publishes it): keep it out of search results.
-    robots: { index: false, follow: false },
   };
 }
 

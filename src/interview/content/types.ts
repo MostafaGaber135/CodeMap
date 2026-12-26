@@ -49,6 +49,29 @@ export interface Course {
   videos: number;
 }
 
+/** `href` is a page of this site without the language ("/review"), or a full https address. */
+export interface InfoLink {
+  label: LocalizedText;
+  href: string;
+}
+
+export interface InfoSection {
+  title: LocalizedText;
+  body: LocalizedText;
+  list?: LocalizedText[];
+  courses?: Course[];
+  links?: InfoLink[];
+}
+
+/** A page about the site itself, such as help or privacy. */
+export interface InfoPage {
+  title: LocalizedText;
+  /** One sentence for search engines and link previews. */
+  description: LocalizedText;
+  intro: LocalizedText;
+  sections: InfoSection[];
+}
+
 export interface Topic {
   id: TopicId;
   track: TrackId;

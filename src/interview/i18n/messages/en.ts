@@ -8,6 +8,7 @@ const en: Messages = {
     title: "CodeMap: programming interview practice",
     description:
       "Practise JavaScript and React interview questions: a short answer to say in the interview, a deeper explanation, code challenges, and reviews at the right time.",
+    imageAlt: "CodeMap: a map of stations for practising JavaScript and React interviews",
   },
   common: {
     brandTagline: "Programming interview practice",
@@ -18,6 +19,7 @@ const en: Messages = {
     challenge: "Code challenge",
     level: { junior: "Junior", mid: "Mid" },
     close: "Close",
+    newTab: "(opens in a new tab)",
   },
   nav: {
     label: "Main navigation",
@@ -41,6 +43,7 @@ const en: Messages = {
   footer: {
     note: "Your progress and notes are saved in this browser only.",
     data: "Export or move them",
+    aboutLabel: "About the site",
   },
   storage: {
     unavailable:
@@ -88,6 +91,7 @@ const en: Messages = {
   },
   question: {
     eyebrow: "Interview question",
+    metaDescription: "An interview question from the “{topic}” station, {level} level. Answer it yourself first, then compare with a short answer to say in the interview and a deeper explanation.",
     showAnswer: "Show the answer",
     output: "Output",
     short: "Say this in the interview",

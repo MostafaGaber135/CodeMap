@@ -23,7 +23,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const locale = await pageLocale(params);
   const topic = getTopic((await params).topic);
-  return topic ? pageMetadata(locale, `/topics/${topic.id}`, plain(topic.title, locale), plain(topic.summary, locale)) : {};
+  return topic ? pageMetadata(locale, `/topics/${topic.id}`, { title: plain(topic.title, locale), description: plain(topic.summary, locale) }) : {};
 }
 
 export default async function TopicPage({ params }: { params: Params }) {

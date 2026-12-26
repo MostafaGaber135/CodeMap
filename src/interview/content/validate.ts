@@ -1,4 +1,4 @@
-import type { Challenge, Course, LocalizedText, Question, Topic, Track } from "./types";
+import type { Challenge, Course, InfoPage, LocalizedText, Question, Topic, Track } from "./types";
 
 export interface ContentSet {
   tracks: Track[];
@@ -6,6 +6,7 @@ export interface ContentSet {
   questions: Question[];
   challenges: Challenge[];
   courses: Course[];
+  infoPages: Record<string, InfoPage>;
 }
 
 /** Every language a text must have. Keep in step with Locale in types.ts. */
@@ -20,6 +21,9 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PLAYLIST = /^https:\/\/www\.youtube\.com\/playlist\?list=[\w-]+$/;
 /** Where answers are checked: MDN (English pages), react.dev, or the ECMAScript specification. */
 const SOURCE = /^https:\/\/(developer\.mozilla\.org\/en-US\/docs\/|react\.dev\/|tc39\.es\/ecma262\/)[^\s]*$/;
+
+/** A page of this site ("/review", "/progress#data") or an address on another one. */
+const LINK = /^(\/[a-z/-]*(#[a-z-]+)?|https:\/\/[^\s]+)$/;
 
 type Report = (problem: string) => void;
 
@@ -109,6 +113,23 @@ function checkCourses({ tracks, courses }: ContentSet, report: Report) {
   }
 }
 
+function checkInfoPage(id: string, page: InfoPage, report: Report) {
+  const where = `page ${id}`;
+  checkText(`${where} title`, page.title, report);
+  checkText(`${where} description`, page.description, report);
+  checkText(`${where} intro`, page.intro, report);
+  page.sections.forEach((section, i) => {
+    const part = `${where} section ${i + 1}`;
+    checkText(`${part} title`, section.title, report);
+    checkText(`${part} body`, section.body, report);
+    section.list?.forEach((item) => checkText(`${part} list`, item, report));
+    section.links?.forEach(({ label, href }) => {
+      checkText(`${part} link`, label, report);
+      if (!LINK.test(href)) report(`${part}: ${href} is not a page of this site or an https address`);
+    });
+  });
+}
+
 /** Returns every problem found. An empty list means the content is valid. */
 export function findContentProblems(content: ContentSet): string[] {
   const problems: string[] = [];
@@ -119,6 +140,7 @@ export function findContentProblems(content: ContentSet): string[] {
   content.questions.forEach((q) => checkQuestion(q, report));
   content.challenges.forEach((c) => checkChallenge(c, report));
   checkCourses(content, report);
+  for (const [id, page] of Object.entries(content.infoPages)) checkInfoPage(id, page, report);
   if (content.questions.length < MOCK_QUESTION_COUNT) report(`a mock interview needs at least ${MOCK_QUESTION_COUNT} questions`);
   return problems;
 }
