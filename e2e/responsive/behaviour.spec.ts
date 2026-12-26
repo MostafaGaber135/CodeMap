@@ -1,7 +1,7 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { auditPage, NO_INSETS } from "./audit";
 import { resize } from "./check";
-import { canPress, cursorIsVisible, doubleTextSize, openAndroidKeyboard, prepareIPhoneKeyboard, setIPhoneKeyboard, setSafeArea, swipe, untilStill, type FreeArea } from "./phone";
+import { canPress, cursorIsVisible, doubleTextSize, expectInView, openAndroidKeyboard, prepareIPhoneKeyboard, setIPhoneKeyboard, setSafeArea, swipe, untilStill } from "./phone";
 import { button, STATES, typeCode, type State } from "./states";
 import { openState, PHONE } from "./visit";
 
@@ -18,12 +18,6 @@ const state = (name: string) => STATES.find((s) => s.name === name)!;
 
 const results = (page: Page) => page.locator("#results-title");
 const visibleNote = (page: Page) => page.locator("textarea:visible");
-
-async function expectInView(page: Page, run: Locator, when: string, area: FreeArea) {
-  await untilStill(page);
-  expect(await cursorIsVisible(page, area), `the cursor ${when}`).toBe(true);
-  expect(await canPress(run, area), `the Run button ${when}`).toBe(true);
-}
 
 test.describe("typing with the phone keyboard open", () => {
   for (const [name, width, height, keyboard] of [
@@ -117,6 +111,16 @@ test("iPhone: typing does not move the page while the cursor can be seen, and th
   await untilStill(page);
   expect(await pageTop()).toBe(before);
   expect(await cursorIsVisible(page, lowerPart), "the cursor at the end of a wide line").toBe(true);
+});
+
+test("iPhone: the note sheet goes back to the end of the window when the keyboard has closed, even if Safari keeps old numbers", async ({ page }) => {
+  await prepareIPhoneKeyboard(page);
+  await openState(page, "ar", state("note sheet, empty"));
+  await visibleNote(page).tap();
+  await setIPhoneKeyboard(page, 390);
+  await visibleNote(page).blur();
+  await setIPhoneKeyboard(page, 40);
+  expect(await page.locator("dialog").evaluate((dialog) => dialog.getBoundingClientRect().bottom)).toBe(844);
 });
 
 test.describe("turning the phone", () => {

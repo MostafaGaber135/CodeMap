@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import type { Insets } from "./audit";
 import { resize } from "./check";
 
@@ -30,6 +30,13 @@ export async function cursorIsVisible(page: Page, area?: FreeArea): Promise<bool
   }, area);
 }
 
+/** The editor's cursor and the Run button can be seen, also after the page has stopped scrolling. */
+export async function expectInView(page: Page, run: Locator, when: string, area: FreeArea) {
+  await untilStill(page);
+  expect(await cursorIsVisible(page, area), `the cursor ${when}`).toBe(true);
+  expect(await canPress(run, area), `the Run button ${when}`).toBe(true);
+}
+
 /** Android makes the page shorter while its keyboard is open (interactiveWidget in the layout). */
 export async function openAndroidKeyboard(page: Page, height: number): Promise<FreeArea> {
   const { width, height: full } = page.viewportSize()!;
@@ -58,9 +65,10 @@ export async function prepareIPhoneKeyboard(page: Page) {
     Object.defineProperty(window, "visualViewport", { value: fake, configurable: true });
     Object.assign(window, {
       setIPhoneKeyboard(covered: number, panned: number) {
-        Object.assign(state, { covered, panned });
+        state.covered = covered;
         fake.dispatchEvent(new Event("resize"));
-        fake.dispatchEvent(new Event("scroll"));
+        // A real iPhone may say where the visible part is only a moment later, without an event (WebKit bug 237851).
+        setTimeout(() => (state.panned = panned), 30);
       },
     });
   });
@@ -71,7 +79,7 @@ export async function setIPhoneKeyboard(page: Page, covered: number, panned = 0)
   await page.evaluate(
     ([covered, panned]) => {
       (window as unknown as { setIPhoneKeyboard: (covered: number, panned: number) => void }).setIPhoneKeyboard(covered, panned);
-      return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return new Promise((resolve) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(resolve)), 100));
     },
     [covered, panned] as const
   );

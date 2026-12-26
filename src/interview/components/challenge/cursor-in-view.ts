@@ -2,7 +2,7 @@ import { EditorView, ViewPlugin } from "@codemirror/view";
 
 /** More than a browser's own bars, which come and go while scrolling, and less than any keyboard. */
 const KEYBOARD_PX = 120;
-/** A keyboard slides in, so the window may lose its height in several steps. */
+/** A keyboard slides in, so the window may lose its height in several steps, and the bar follows a moment later. */
 const SETTLED_MS = 100;
 /** What to show below the cursor when the keyboard has opened, if there is room. */
 const LINES_AFTER = 3;
