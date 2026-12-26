@@ -99,6 +99,8 @@
 
   /* Space beside the content of every page. Grows with the window and clears a notch. */
   --spacing-gutter: max(clamp(16px, 4vw, 24px), var(--safe-left), var(--safe-right));
+  /* How far the touch area of a link may reach past the edge of its text: never into a notch. */
+  --spacing-overhang: min(8px, var(--spacing-gutter) - max(var(--safe-left), var(--safe-right)));
   /* Space above the content. Less on short screens, such as a phone on its side. */
   --spacing-page-top: min(clamp(2.5rem, 1.5rem + 2.5vw, 3.5rem), 10svh);
   /* The size of a fingertip. In px, because it does not grow with the text. */
