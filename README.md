@@ -114,7 +114,7 @@ To run the project locally, follow these steps:
 | `npm run typecheck` | Generate route types and run the TypeScript compiler |
 | `npm test` | Unit tests: content check, code runner, saved progress |
 | `npm run test:e2e` | Browser tests in Chrome, with the main pages at a few screen sizes (run `npm run build` first) |
-| `npm run test:responsive` | Every page and state of the interview site at about 75 window sizes, in the engines of Chrome, Safari and Firefox (see below) |
+| `npm run test:responsive` | Every page and state of the interview site at more than 80 window sizes, in the engines of Chrome, Safari and Firefox (see below) |
 
 ### Responsive tests
 
