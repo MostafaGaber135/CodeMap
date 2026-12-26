@@ -53,6 +53,8 @@ export async function openState(page: Page, locale: AppLocale, state: State): Pr
     );
   }
   await page.goto(`/${locale}${state.path(longest)}`);
+  // The theme button gets its icon when the page starts to react. In Safari that is after it looks finished.
+  await expect(page.getByRole("button", { name: visit.m.theme.toDark }).locator("svg")).toHaveCSS("opacity", "1");
   await settle(page);
   await state.steps?.(visit);
   if (state.shows) await expect(page.getByText(state.shows(visit.m)).filter({ visible: true }).first()).toBeVisible();
