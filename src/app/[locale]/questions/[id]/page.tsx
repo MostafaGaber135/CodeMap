@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { getQuestion, itemAfter, itemHref, plain, questions } from "@/interview/content";
+import { getQuestion, getTopic, itemAfter, itemHref, plain, questions } from "@/interview/content";
 import { pageMetadata } from "@/interview/i18n/metadata";
 import { pageLocale } from "@/interview/i18n/page";
 import { AnswerPanel } from "@/interview/components/question/AnswerPanel";
@@ -21,7 +21,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const locale = await pageLocale(params);
   const question = getQuestion((await params).id);
-  return question ? pageMetadata(locale, `/questions/${question.id}`, plain(question.prompt, locale)) : {};
+  if (!question) return {};
+  const t = await getTranslations({ locale, namespace: "question" });
+  const tc = await getTranslations({ locale, namespace: "common" });
+  // Not the answer itself: a link shared with a learner should not give it away.
+  const description = t("metaDescription", { topic: plain(getTopic(question.topic).title, locale), level: tc(`level.${question.level}`) });
+  return pageMetadata(locale, `/questions/${question.id}`, { title: plain(question.prompt, locale), description });
 }
 
 export default async function QuestionPage({ params }: { params: Params }) {

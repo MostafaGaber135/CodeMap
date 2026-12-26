@@ -10,7 +10,9 @@ import { StartButton } from "@/interview/components/home/StartButton";
 import { TopicMap } from "@/interview/components/home/TopicMap";
 
 export async function generateMetadata({ params }: LocalePageProps): Promise<Metadata> {
-  return pageMetadata(await pageLocale(params), "");
+  const locale = await pageLocale(params);
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return pageMetadata(locale, "", { title: t("title"), description: t("description") });
 }
 
 export default async function InterviewHome({ params }: LocalePageProps) {

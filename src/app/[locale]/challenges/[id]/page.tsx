@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { challenges, getChallenge, plain } from "@/interview/content";
-import { pageMetadata } from "@/interview/i18n/metadata";
+import { excerpt, pageMetadata } from "@/interview/i18n/metadata";
 import { pageLocale } from "@/interview/i18n/page";
 import { ChallengeWorkbench } from "@/interview/components/challenge/ChallengeWorkbench";
 import { CodeBlock } from "@/interview/components/ui/CodeBlock";
@@ -21,7 +21,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const locale = await pageLocale(params);
   const challenge = getChallenge((await params).id);
-  return challenge ? pageMetadata(locale, `/challenges/${challenge.id}`, plain(challenge.title, locale)) : {};
+  if (!challenge) return {};
+  return pageMetadata(locale, `/challenges/${challenge.id}`, { title: plain(challenge.title, locale), description: excerpt(plain(challenge.prompt, locale)) });
 }
 
 export default async function ChallengePage({ params }: { params: Params }) {

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { challenges, courses, getChallenge, questions, topics, tracks, type Challenge } from "./index";
+import { challenges, courses, getChallenge, infoPages, questions, topics, tracks, type Challenge } from "./index";
 import { findContentProblems, type ContentSet } from "./validate";
 import { loadHarness } from "../testing/load-harness";
 import { wrongSolutions } from "../testing/wrong-solutions";
 
-const content: ContentSet = { tracks, topics, questions, challenges, courses };
+const content: ContentSet = { tracks, topics, questions, challenges, courses, infoPages };
 
 describe("content check", () => {
   it("has no problems", () => {
@@ -17,12 +17,15 @@ describe("content check", () => {
     broken.questions[1] = { ...broken.questions[1], topic: "nope" as never };
     broken.challenges[0] = { ...broken.challenges[0], prompt: { ar: "missing `backtick", en: "" } };
     broken.courses.push({ ...broken.courses[0] });
+    broken.infoPages.help.sections[0].links = [{ label: { ar: "رابط", en: "" }, href: "javascript:alert(1)" }];
     const problems = findContentProblems(broken);
     expect(problems).toContain(`question ${content.questions[0].id}: duplicate id`);
     expect(problems).toContain(`question ${content.questions[1].id}: unknown topic nope`);
     expect(problems).toContain(`challenge ${content.challenges[0].id} prompt: unbalanced backticks in ar text`);
     expect(problems).toContain(`challenge ${content.challenges[0].id} prompt: empty en text`);
     expect(problems).toContain(`course ${content.courses[0].url}: listed twice`);
+    expect(problems).toContain("page help section 1 link: empty en text");
+    expect(problems).toContain("page help section 1: javascript:alert(1) is not a page of this site or an https address");
   });
 });
 
