@@ -48,6 +48,22 @@ export function nextItem(data: AppData): StudyItem | null {
   );
 }
 
+/**
+ * What to do after finishing a step: a new one at the same station, else the next new one on the
+ * route, else one to review. Steps after this one come before the ones the learner went past.
+ */
+export function nextStepAfter(finished: ItemRef, data: AppData): StudyItem | null {
+  const index = studyRoute.findIndex(({ kind, id }) => kind === finished.kind && id === finished.id);
+  const others = [...studyRoute.slice(index + 1), ...studyRoute.slice(0, index)];
+  const fresh = others.filter((item) => itemStatus(item, data) === "new");
+  return (
+    fresh.find(({ topic }) => topic === studyRoute[index].topic) ??
+    fresh[0] ??
+    others.find((item) => itemStatus(item, data) === "review") ??
+    null
+  );
+}
+
 /** Topics with questions still to learn, most first; the same number in route order. */
 export function topicsToImprove(data: AppData): { topic: Topic; count: number }[] {
   const counts = new Map<TopicId, number>();

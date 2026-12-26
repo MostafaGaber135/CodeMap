@@ -39,6 +39,7 @@ export function ChallengeWorkbench({ challenge, solution }: Props) {
   async function run() {
     if (running || code === null) return;
     setRunning(true);
+    setResult(null);
     saveNow(code);
     const outcome = await runInSandbox({
       code,
@@ -99,14 +100,14 @@ export function ChallengeWorkbench({ challenge, solution }: Props) {
             {t("runShortcut")}
           </kbd>
           {/* Not next to the keyboard: there it needs a second row, and it throws the code away. */}
-          <button type="button" onClick={confirmReset} className={`${linkQuiet} ms-auto text-sm font-medium max-sm:group-focus-within/editor:hidden`}>
+          <button type="button" onClick={confirmReset} disabled={running} className={`${linkQuiet} ms-auto text-sm font-medium max-sm:group-focus-within/editor:hidden`}>
             {t("reset")}
           </button>
         </div>
       </div>
       <p className="text-sm text-muted">{t("isolation")}</p>
 
-      <TestResults challenge={challenge} result={result} headingRef={resultsHeading} />
+      <TestResults challenge={challenge} running={running} result={result} headingRef={resultsHeading} />
       <ChallengeHelp hint={challenge.hint} solution={solution} />
     </div>
   );
