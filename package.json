@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node scripts/vitest.mjs run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:responsive": "playwright test -c playwright.responsive.config.ts"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
