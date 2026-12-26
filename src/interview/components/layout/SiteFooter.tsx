@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { infoPageIds, infoPages } from "../../content";
 import { Link } from "../../i18n/navigation";
+import { SavedWhere } from "../account/SavedWhere";
 import { linkText } from "../ui/styles";
 
 export function SiteFooter() {
@@ -10,7 +11,7 @@ export function SiteFooter() {
     <footer className="mt-16 border-t border-line pb-(--safe-bottom)">
       <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-6 px-gutter py-3 text-sm text-muted">
         <p className="flex flex-wrap items-center gap-x-1.5">
-          {t("note")}{" "}
+          <SavedWhere />{" "}
           <Link href="/progress#data" className={`${linkText} hover:text-ink`}>
             {t("data")}
           </Link>

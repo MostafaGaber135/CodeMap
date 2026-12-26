@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { AccountSection } from "../account/AccountSection";
 import { PageColumn, PageTitle } from "../ui/Page";
 import { DataTransfer } from "./DataTransfer";
 import { PastInterviews } from "./PastInterviews";
@@ -17,6 +18,10 @@ export function ProgressView() {
       <StationProgress />
       <TopicsToImprove />
       <PastInterviews />
+      {/* The help and privacy pages link here, also when the site has no accounts. */}
+      <div id="account" className="scroll-mt-6">
+        <AccountSection />
+      </div>
       <DataTransfer />
     </PageColumn>
   );

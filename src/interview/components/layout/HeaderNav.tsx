@@ -6,6 +6,8 @@ import { Link, usePathname } from "../../i18n/navigation";
 import { today } from "../../logic/days";
 import { dueQuestionIds } from "../../logic/review";
 import { useData } from "../../storage/store";
+import { AccountMenu } from "../account/AccountMenu";
+import { AccountSummary } from "../account/AccountSummary";
 import { iconButton } from "../ui/styles";
 
 const LINKS = [
@@ -96,6 +98,7 @@ export function HeaderNav({ children }: { children: React.ReactNode }) {
           </svg>
         </Link>
         {children}
+        <AccountMenu />
         <button
           ref={buttonRef}
           type="button"
@@ -120,7 +123,10 @@ export function HeaderNav({ children }: { children: React.ReactNode }) {
         hidden={!open}
         className="absolute inset-x-0 top-full z-30 border-b border-line bg-bg px-gutter pb-4 pt-2 shadow-[0_12px_24px_-16px_rgb(0_0_0/0.35)] lg:hidden"
       >
-        <div className="mx-auto grid max-w-page gap-1">{links(true)}</div>
+        <div className="mx-auto grid max-w-page gap-1">
+          {links(true)}
+          <AccountSummary className="mt-2 border-t border-line px-3 pt-4" />
+        </div>
       </nav>
     </>
   );

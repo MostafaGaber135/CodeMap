@@ -31,10 +31,17 @@ export const terms: InfoPage = {
     {
       title: { ar: "ما تكتبه أنت", en: "What you write" },
       body: {
-        ar: "كودك وملاحظاتك ملكك، وتبقى في متصفحك. الاحتفاظ بنسخة منها مسؤوليتك، فصدّر ملفًا من وقت لآخر.",
-        en: "Your code and your notes are yours, and they stay in your browser. Keeping a copy of them is up to you, so export a file from time to time.",
+        ar: "كودك وملاحظاتك ملكك. تبقى في متصفحك، وفي حسابك إذا سجّلت الدخول. الاحتفاظ بنسخة منها مسؤوليتك، فصدّر ملفًا من وقت لآخر.",
+        en: "Your code and your notes are yours. They stay in your browser, and in your account if you sign in. Keeping a copy of them is up to you, so export a file from time to time.",
       },
       links: [exportData],
+    },
+    {
+      title: { ar: "الحساب", en: "The account" },
+      body: {
+        ar: "الحساب اختياري ومجاني، ويحفظ تقدّمك على أجهزتك. استخدمه لنفسك فقط، ولا تحاول الوصول إلى بيانات غيرك أو تعطيل الخدمة. قد تتوقف هذه الخدمة لبعض الوقت أو نهائيًا، ويبقى ما في متصفحك عندك. ويمكنك حذف حسابك في أي وقت.",
+        en: "The account is optional and free, and saves your progress across your devices. Use it for yourself only, and do not try to reach other people's data or to disrupt the service. This service may stop for a while or for good, and what is in your browser stays with you. You can delete your account at any time.",
+      },
     },
     {
       title: { ar: "مواقع أخرى", en: "Other sites" },
