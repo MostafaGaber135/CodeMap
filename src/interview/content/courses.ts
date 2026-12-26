@@ -1,8 +1,8 @@
 import type { Course } from "./types";
 
 // The JavaScript and React courses of the first CodeMap. Every link was checked on 2026-12-25 with
-// YouTube's oEmbed endpoint (all answered), and every language label matches the channel. That list
-// had no Arabic React course.
+// YouTube's oEmbed endpoint (all answered), and every language label matches the channel. The numbers
+// of videos are the ones YouTube showed on 2026-12-26. That list had no Arabic React course.
 
 export const courses: Course[] = [
   {
@@ -11,7 +11,7 @@ export const courses: Course[] = [
     instructor: "Elzero Web School",
     language: "ar",
     url: "https://www.youtube.com/playlist?list=PLDoPjvoNmBAx3kiplQR_oeDqLDBUDYwVv",
-    videos: 65,
+    videos: 188,
   },
   {
     track: "javascript",
@@ -59,6 +59,6 @@ export const courses: Course[] = [
     instructor: "Codevolution",
     language: "en",
     url: "https://www.youtube.com/playlist?list=PLC3y8-rFHvwgg3vaYJgHGnModB54rxOk3",
-    videos: 118,
+    videos: 120,
   },
 ];
