@@ -35,9 +35,9 @@ export default async function QuestionPage({ params }: { params: Params }) {
   const next = after ? { href: itemHref(after), label: t("next") } : { href: "/mock", label: tm("title") };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14 lg:pb-0">
-      <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_19rem]">
-        <article className="min-w-0 max-w-3xl">
+    <div className="mx-auto max-w-page px-gutter pt-page-top">
+      <div className="grid gap-x-12 lg:grid-cols-[minmax(0,48rem)_minmax(19rem,1fr)]">
+        <article className="min-w-0">
           <ItemHeading kind="question" topic={question.topic} level={question.level} title={question.prompt} />
           <CodeBlock source={question.code.source} language={question.code.language} label={tc("codeLabel")} className="mt-6" />
           <div className="mt-8">

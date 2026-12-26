@@ -7,7 +7,9 @@ import { Link } from "@/interview/i18n/navigation";
 import { pageLocale } from "@/interview/i18n/page";
 import { LineBadge } from "@/interview/components/ui/LineBadge";
 import { CourseList } from "@/interview/components/topic/CourseList";
+import { PageColumn } from "@/interview/components/ui/Page";
 import { InlineText } from "@/interview/components/ui/RichText";
+import { linkText } from "@/interview/components/ui/styles";
 import { TopicSteps } from "@/interview/components/topic/TopicSteps";
 
 type Params = Promise<{ locale: string; topic: string }>;
@@ -31,11 +33,11 @@ export default async function TopicPage({ params }: { params: Params }) {
   const t = await getTranslations("topic");
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-14">
-      <Link href="/#map" className="text-sm font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
+    <PageColumn>
+      <Link href="/#map" className={`${linkText} text-sm font-medium text-muted hover:text-ink`}>
         {t("allStations")}
       </Link>
-      <div className="mt-6 flex items-center gap-3">
+      <div className="mt-3 flex items-center gap-3">
         <LineBadge track={topic.track} />
       </div>
       <h1 className="mt-3 text-3xl font-bold sm:text-4xl">
@@ -48,6 +50,6 @@ export default async function TopicPage({ params }: { params: Params }) {
         <TopicSteps topicId={topic.id} track={topic.track} />
       </div>
       <CourseList track={topic.track} />
-    </div>
+    </PageColumn>
   );
 }

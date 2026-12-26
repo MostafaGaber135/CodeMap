@@ -7,10 +7,10 @@ import { useDuration } from "../../i18n/use-duration";
 import { useLocalized } from "../../i18n/use-localized";
 import { knownCount, weakTopics } from "../../logic/mock";
 import type { MockAnswer, MockRecord } from "../../storage/schema";
-import { LineBadge } from "../ui/LineBadge";
 import { PageColumn, PageTitle } from "../ui/Page";
 import { InlineText } from "../ui/RichText";
 import { buttonPrimary, linkSecondary } from "../ui/styles";
+import { TopicName } from "../ui/TopicName";
 
 /** How the time ran out: on this page, while the learner was away, or not at all. */
 export type TimeUp = "now" | "away" | null;
@@ -57,7 +57,6 @@ export function MockSummary({ result, timeUp, onAgain }: { result: MockRecord; t
 
 function WeakTopics({ result }: { result: MockRecord }) {
   const t = useTranslations("mock");
-  const text = useLocalized();
   const weak = weakTopics(result);
   return (
     <section className="mt-10" aria-labelledby="weak-title">
@@ -71,12 +70,7 @@ function WeakTopics({ result }: { result: MockRecord }) {
           {weak.map(({ topic, missed, asked }) => (
             <li key={topic.id}>
               <Link href={`/topics/${topic.id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-4 hover:bg-surface-2">
-                <span className="flex items-center gap-3">
-                  <LineBadge track={topic.track} />
-                  <span className="font-semibold">
-                    <InlineText text={text(topic.title)} />
-                  </span>
-                </span>
+                <TopicName topic={topic} className="font-semibold" />
                 <span className="text-sm text-unknown">{t("weakItem", { missed, asked })}</span>
               </Link>
             </li>
@@ -95,19 +89,17 @@ function Answers({ result }: { result: MockRecord }) {
       <h2 id="answers-title" className="text-xl font-bold">
         {t("answersTitle")}
       </h2>
-      <ol className="mt-4 space-y-3">
+      <ol className="mt-3">
         {result.answers.map(({ questionId, answer }, i) => {
           const question = getQuestion(questionId);
           if (!question) return null;
           return (
             <li key={questionId} className="flex gap-3">
-              <span className="w-5 shrink-0 font-semibold text-muted">{i + 1}</span>
-              <span className="min-w-0 flex-1">
-                <Link href={`/questions/${question.id}`} className="underline decoration-line underline-offset-4 hover:decoration-ink">
-                  <InlineText text={text(question.prompt)} />
-                </Link>
-                <span className={`ms-2 text-sm font-semibold ${ANSWER_COLOR[answer]}`}>({t(`answer.${answer}`)})</span>
-              </span>
+              <span className="min-w-6 shrink-0 py-2 font-semibold text-muted">{i + 1}</span>
+              <Link href={`/questions/${question.id}`} className="min-w-0 max-w-text flex-1 py-2 underline decoration-line underline-offset-4 hover:decoration-ink">
+                <InlineText text={text(question.prompt)} />
+                <span className={`ms-2 inline-block text-sm font-semibold ${ANSWER_COLOR[answer]}`}>({t(`answer.${answer}`)})</span>
+              </Link>
             </li>
           );
         })}

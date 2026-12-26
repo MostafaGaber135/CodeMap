@@ -40,7 +40,7 @@ export function ReviewDone({ known, total }: { known: number; total: number }) {
     <PageColumn>
       <PageTitle focusOnMount>{t("doneTitle")}</PageTitle>
       <p className="mt-4 text-lg">{t("doneBody", { known, total })}</p>
-      <Link href="/" className={`${linkSecondary} mt-6 inline-block`}>
+      <Link href="/" className={`${linkSecondary} mt-6`}>
         {t("emptyAction")}
       </Link>
       <UpcomingReviews />
@@ -64,8 +64,8 @@ function UpcomingReviews() {
           const question = getQuestion(id);
           if (!question) return null;
           return (
-            <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
-              <Link href={`/questions/${id}`} className="min-w-0 underline-offset-4 hover:underline">
+            <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-1">
+              <Link href={`/questions/${id}`} className="min-w-0 py-2 underline decoration-line underline-offset-4 hover:decoration-ink">
                 <InlineText text={text(question.prompt)} />
               </Link>
               <span className="shrink-0 text-sm text-muted">{t("upcomingItem", { date: formatDay(locale, dueOn) })}</span>

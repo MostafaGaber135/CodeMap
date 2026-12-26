@@ -11,7 +11,7 @@ import { LevelSelect, TopicSelect } from "../ui/ContentFilterFields";
 import { PageColumn, PageTitle } from "../ui/Page";
 import { buttonPrimary } from "../ui/styles";
 
-const selectClass = "mt-2 block min-h-12 w-full rounded-xl border border-line bg-bg px-3 text-base focus:border-ink";
+const selectClass = "mt-2 block min-h-12 w-full text-ellipsis rounded-xl border border-line bg-bg px-3 text-base focus:border-ink";
 
 /** Choose a topic, a level and how many questions, then start. */
 export function MockSetup() {
