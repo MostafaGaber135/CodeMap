@@ -43,7 +43,7 @@ export async function runCode({ page, m }: Visit) {
 }
 
 const openAnswer = async ({ page, m }: Visit) => button(page, m.question.showAnswer).click();
-const openSheet = async ({ page }: Visit) => page.locator("button.fixed, [data-note-button]").first().click();
+const openSheet = async ({ page, m }: Visit) => button(page, m.notes.open).click();
 const importFile = async ({ page }: Visit, contents: string) =>
   page.locator("input[type=file]").setInputFiles({ name: "codemap.json", mimeType: "application/json", buffer: Buffer.from(contents) });
 

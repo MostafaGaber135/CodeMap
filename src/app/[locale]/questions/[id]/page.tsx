@@ -49,7 +49,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
             <QuestionPractice questionId={question.id} answer={<AnswerPanel question={question} />} next={next} backHref={`/topics/${question.topic}`} />
           </div>
         </article>
-        <aside className="lg:sticky lg:top-6 lg:self-start lg:pt-10">
+        <aside className="mt-8 lg:sticky lg:top-6 lg:mt-0 lg:self-start lg:pt-10">
           <NotePanel kind="question" id={question.id} />
         </aside>
       </div>

@@ -39,8 +39,6 @@
   /* What an iPhone keyboard covers, and the height it leaves. KeyboardInset updates both. */
   --keyboard: 0px;
   --visible-height: 100dvh;
-  /* Room that a floating button needs at the end of the page. */
-  --floating: 0px;
 }
 
 .dark {
