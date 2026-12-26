@@ -163,8 +163,8 @@ const en: Messages = {
     clear: "Clear the note",
     cleared: "Note cleared.",
     undo: "Undo",
-    open: "Note",
-    openFilled: "Your note",
+    open: "Write a note",
+    openFilled: "Open your note",
     length: "{count} of {max} characters",
   },
   notesPage: {

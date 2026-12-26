@@ -162,8 +162,8 @@ const ar = {
     clear: "امسح الملاحظة",
     cleared: "مسحنا الملاحظة.",
     undo: "تراجع",
-    open: "ملاحظة",
-    openFilled: "ملاحظتك",
+    open: "اكتب ملاحظة",
+    openFilled: "افتح ملاحظتك",
     length: "{count} من {max} حرف",
   },
   notesPage: {

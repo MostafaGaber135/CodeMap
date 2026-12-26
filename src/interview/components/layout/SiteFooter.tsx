@@ -7,7 +7,7 @@ export function SiteFooter() {
   const t = useTranslations("footer");
   const locale = useLocale();
   return (
-    <footer className="mt-16 border-t border-line pb-[calc(var(--floating)+var(--safe-bottom))]">
+    <footer className="mt-16 border-t border-line pb-(--safe-bottom)">
       <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-6 px-gutter py-3 text-sm text-muted">
         <p className="flex flex-wrap items-center gap-x-1.5">
           {t("note")}{" "}

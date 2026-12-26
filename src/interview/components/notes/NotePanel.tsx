@@ -46,7 +46,7 @@ function SideNote({ noteId, label, note }: VariantProps) {
   );
 }
 
-/** A floating button that opens the note as a bottom sheet. */
+/** A button in the page that opens the note as a bottom sheet. */
 function NoteSheet({ noteId, label, note }: VariantProps) {
   const t = useTranslations("notes");
   const tc = useTranslations("common");
@@ -56,9 +56,8 @@ function NoteSheet({ noteId, label, note }: VariantProps) {
     <>
       <button
         type="button"
-        data-note-button
         onClick={() => sheet.current?.showModal()}
-        className="fixed bottom-[calc(1rem+var(--safe-bottom))] end-gutter z-20 inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-surface px-5 font-semibold shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)] lg:hidden"
+        className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-surface px-5 font-semibold hover:bg-surface-2 lg:hidden"
       >
         <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 3.5h9l3 3v10H4z" />
