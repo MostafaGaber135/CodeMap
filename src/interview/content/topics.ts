@@ -20,7 +20,7 @@ export const topics: Topic[] = [
   {
     id: "closures",
     track: "javascript",
-    title: { ar: "النطاق و Closures", en: "Scope and closures" },
+    title: { ar: "النطاق وClosures", en: "Scope and closures" },
     summary: {
       ar: "الدالة تتذكر المتغيرات التي حولها، حتى بعد أن ينتهي المكان الذي أنشأها.",
       en: "A function remembers the variables around it, even after the place that created it has finished.",
@@ -56,7 +56,7 @@ export const topics: Topic[] = [
   {
     id: "promises-async",
     track: "javascript",
-    title: { ar: "Promises و async/await", en: "Promises and async/await" },
+    title: { ar: "Promises وasync/await", en: "Promises and async/await" },
     summary: {
       ar: "كيف تنتقل القيم والأخطاء في سلسلة promises، ومتى تنتظر بالتوازي أو بالتتابع.",
       en: "How values and errors travel through a promise chain, and when to wait in parallel or in sequence.",
@@ -83,7 +83,7 @@ export const topics: Topic[] = [
   {
     id: "react-state",
     track: "react",
-    title: { ar: "الحالة و Render", en: "State and rendering" },
+    title: { ar: "الحالة وRender", en: "State and rendering" },
     summary: {
       ar: "ماذا يحدث عند استدعاء `setState`، ولماذا لا تتغير القيمة فورًا.",
       en: "What happens when you call `setState`, and why the value does not change right away.",

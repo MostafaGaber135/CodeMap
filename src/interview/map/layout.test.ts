@@ -17,10 +17,10 @@ const six = {
   ar: stations(
     [
       ["types", "الأنواع والمقارنة"],
-      ["closures", "النطاق و Closures"],
+      ["closures", "النطاق وClosures"],
       ["this", "قيمة this"],
       ["loop", "Event Loop"],
-      ["r-state", "الحالة و Render"],
+      ["r-state", "الحالة وRender"],
       ["r-effects", "useEffect والتنظيف"],
     ],
     "2 من 2  ·  التالي"
@@ -43,15 +43,15 @@ const twelve = {
   ar: stations(
     [
       ["types", "الأنواع والمقارنة"],
-      ["closures", "النطاق و Closures"],
+      ["closures", "النطاق وClosures"],
       ["this", "قيمة this"],
       ["loop", "Event Loop"],
-      ["promises", "Promises و async"],
-      ["proto", "الوراثة و Prototypes"],
-      ["modules", "الوحدات و Modules"],
-      ["r-state", "الحالة و Render"],
+      ["promises", "Promises وasync"],
+      ["proto", "الوراثة وPrototypes"],
+      ["modules", "الوحدات وModules"],
+      ["r-state", "الحالة وRender"],
       ["r-effects", "useEffect والتنظيف"],
-      ["r-memo", "الأداء و memo"],
+      ["r-memo", "الأداء وmemo"],
       ["r-context", "Context والحالة المشتركة"],
       ["r-forms", "النماذج والمدخلات"],
     ],

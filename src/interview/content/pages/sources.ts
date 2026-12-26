@@ -5,7 +5,7 @@ import { githubIssues } from "./links";
 export const sources: InfoPage = {
   title: { ar: "المصادر والشكر", en: "Sources and thanks" },
   description: {
-    ar: "شكرًا لـ MDN و react.dev ولأصحاب الكورسات المجانية التي نرشحها في CodeMap.",
+    ar: "شكرًا لـ MDN وreact.dev ولأصحاب الكورسات المجانية التي نرشحها في CodeMap.",
     en: "Thank you to MDN, react.dev and the authors of the free courses that CodeMap recommends.",
   },
   intro: {

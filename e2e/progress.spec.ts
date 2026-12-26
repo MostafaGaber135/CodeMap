@@ -25,7 +25,7 @@ test("marking a question survives a reload and fills its station on the map", as
   expect(saved.version).toBe(2);
 
   await page.goto("/ar");
-  await expect(page.getByRole("link", { name: /النطاق و Closures: أنهيت 1 من 8/ }).first()).toBeAttached();
+  await expect(page.getByRole("link", { name: /النطاق وClosures: أنهيت 1 من 8/ }).first()).toBeAttached();
 });
 
 test("broken or old saved data does not break the page", async ({ page }) => {

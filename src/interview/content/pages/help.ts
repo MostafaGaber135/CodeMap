@@ -53,7 +53,7 @@ export const help: InfoPage = {
     {
       title: { ar: "أين المسارات القديمة؟", en: "Where are the old roadmaps?" },
       body: {
-        ar: "أصبح CodeMap موقعًا للتدريب على مقابلات JavaScript و React، والروابط القديمة تفتح الخريطة الجديدة. كورسات JavaScript و React المجانية موجودة في آخر كل محطة، أما بقية المسارات فلم تعد متاحة.",
+        ar: "أصبح CodeMap موقعًا للتدريب على مقابلات JavaScript وReact، والروابط القديمة تفتح الخريطة الجديدة. كورسات JavaScript وReact المجانية موجودة في آخر كل محطة، أما بقية المسارات فلم تعد متاحة.",
         en: "CodeMap is now a site for practising JavaScript and React interviews, and old links open the new map. The free JavaScript and React courses are at the end of each station. The other roadmaps are no longer available.",
       },
     },

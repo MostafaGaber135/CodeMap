@@ -7,8 +7,8 @@ const ar = {
   meta: {
     title: "CodeMap: تدريب على مقابلات البرمجة",
     description:
-      "تدرّب بالعربي على أسئلة مقابلات JavaScript و React: إجابة قصيرة تقولها في المقابلة، وشرح أعمق، وتحديات كود، ومراجعة في الوقت المناسب.",
-    imageAlt: "CodeMap: خريطة محطات للتدريب على مقابلات JavaScript و React",
+      "تدرّب بالعربي على أسئلة مقابلات JavaScript وReact: إجابة قصيرة تقولها في المقابلة، وشرح أعمق، وتحديات كود، ومراجعة في الوقت المناسب.",
+    imageAlt: "CodeMap: خريطة محطات للتدريب على مقابلات JavaScript وReact",
   },
   common: {
     brandTagline: "تدريب على مقابلات البرمجة",
@@ -50,7 +50,7 @@ const ar = {
   },
   home: {
     title: "جهّز نفسك لمقابلة البرمجة، بالعربي.",
-    lead: "تجيب عن أسئلة مقابلات حقيقية في JavaScript و React، ثم ترى الإجابة التي تقولها في المقابلة وتعرف أين تحتاج مراجعة.",
+    lead: "تجيب عن أسئلة مقابلات حقيقية في JavaScript وReact، ثم ترى الإجابة التي تقولها في المقابلة وتعرف أين تحتاج مراجعة.",
     start: "ابدأ من أول محطة",
     continue: "أكمل من حيث توقفت",
     review: "راجع ما لم تعرفه",
@@ -159,7 +159,7 @@ const ar = {
     hint: "خاصة بك، ومحفوظة في هذا المتصفح. نص فقط.",
     label: "ملاحظتك على هذا السؤال",
     labelChallenge: "ملاحظتك على هذا التحدي",
-    placeholder: "مثلًا: الفرق بين var و let هو النطاق، وليس الـ hoisting.",
+    placeholder: "مثلًا: الفرق بين var وlet هو النطاق، وليس الـ hoisting.",
     saving: "يُحفظ…",
     saved: "حُفظت",
     notSaved: "لم تُحفظ: التخزين ممتلئ أو مغلق",
@@ -211,7 +211,7 @@ const ar = {
     available: "{count, plural, zero {لا توجد أسئلة بهذه الاختيارات} one {سؤال واحد متاح بهذه الاختيارات} two {سؤالان متاحان بهذه الاختيارات} few {{count} أسئلة متاحة بهذه الاختيارات} many {{count} سؤالًا متاحًا بهذه الاختيارات} other {{count} سؤال متاح بهذه الاختيارات}}",
     startWithAvailable: "ابدأ بالأسئلة المتاحة ({count})",
     noneAvailable: "لا توجد أسئلة بهذه الاختيارات. جرّب موضوعًا آخر أو كل المستويات.",
-    duration: "المدة: {minutes, plural, few {{minutes} دقائق} other {{minutes} دقيقة}}، دقيقتان لكل سؤال.",
+    duration: "المدة: {minutes, plural, two {دقيقتان} few {{minutes} دقائق} other {{minutes} دقيقة}}، دقيقتان لكل سؤال.",
     howTitle: "كيف تعمل",
     how1: "نختار الأسئلة التي لم تعرفها أولًا، ثم الجديدة.",
     how2: "المؤقت للمقابلة كلها، ويستمر حتى لو تركت الصفحة.",
@@ -250,7 +250,7 @@ const ar = {
     title: "تقدّمي",
     intro: "أين وصلت في الخريطة، وكيف كانت مقابلاتك، وأين تحتاج مراجعة.",
     stationsTitle: "المحطات",
-    stationsSummary: "{done, plural, zero {لم تكمل أي محطة بعد} one {أكملت محطة واحدة} two {أكملت محطتين} few {أكملت {done} محطات} other {أكملت {done} محطة}} من {total}.",
+    stationsSummary: "{done, plural, zero {لم تكمل بعد أي محطة} one {أكملت محطة واحدة} two {أكملت محطتين} few {أكملت {done} محطات} other {أكملت {done} محطة}} من {total}.",
     stationProgress: "{done} من {total}",
     stationsEmpty: "لم تبدأ بعد. أول محطة تنتظرك.",
     stationsAction: "ابدأ من أول محطة",
@@ -297,6 +297,10 @@ const ar = {
     minutes: "{count, plural, one {دقيقة واحدة} two {دقيقتان} few {{count} دقائق} other {{count} دقيقة}}",
     seconds: "{count, plural, one {ثانية واحدة} two {ثانيتان} few {{count} ثوانٍ} other {{count} ثانية}}",
     both: "{minutes} و{seconds}",
+    afterIn: {
+      minutes: "{count, plural, one {دقيقة واحدة} two {دقيقتين} few {{count} دقائق} other {{count} دقيقة}}",
+      seconds: "{count, plural, one {ثانية واحدة} two {ثانيتين} few {{count} ثوانٍ} other {{count} ثانية}}",
+    },
   },
 };
 

@@ -298,6 +298,11 @@ const en: Messages = {
     minutes: "{count, plural, one {1 minute} other {{count} minutes}}",
     seconds: "{count, plural, one {1 second} other {{count} seconds}}",
     both: "{minutes} and {seconds}",
+    // Arabic needs other forms after the word "in".
+    afterIn: {
+      minutes: "{count, plural, one {1 minute} other {{count} minutes}}",
+      seconds: "{count, plural, one {1 second} other {{count} seconds}}",
+    },
   },
 };
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { challenges, courses, questions, topics } from "../content";
+import { createTranslator } from "next-intl";
+import { challenges, courses, infoPages, questions, topics } from "../content";
 import { findMessageProblems, icuArguments } from "./check";
 import ar from "./messages/ar";
 import en from "./messages/en";
@@ -20,6 +21,19 @@ describe("translations", () => {
     expect(problems).toContain("en home.extra: not in ar");
     expect(problems).toContain("en map.progress: arguments {finished, total} differ from ar {done, total}");
     expect(problems.some((p) => p.startsWith("en challenge.summary:"))).toBe(true);
+  });
+
+  it("the Arabic word for and is joined to the next word", () => {
+    const texts = JSON.stringify([ar, topics, questions, challenges, infoPages]);
+    expect(texts.match(/(?<![\p{L}\p{M}])و .{0,20}/gu)).toBeNull();
+  });
+
+  it("Arabic numbers take the right form, for every kind of number", () => {
+    const t = createTranslator({ locale: "ar", messages: ar });
+    expect([1, 2, 5, 20, 102].map((count) => t("duration.afterIn.seconds", { count }))).toEqual(["ثانية واحدة", "ثانيتين", "5 ثوانٍ", "20 ثانية", "102 ثانية"]);
+    expect([1, 2, 5, 20].map((count) => t("duration.minutes", { count }))).toEqual(["دقيقة واحدة", "دقيقتان", "5 دقائق", "20 دقيقة"]);
+    expect([2, 10, 30].map((minutes) => t("mock.duration", { minutes }))).toEqual(["دقيقتان", "10 دقائق", "30 دقيقة"].map((time) => `المدة: ${time}، دقيقتان لكل سؤال.`));
+    expect([0, 1, 2, 5, 29, 100].map((count) => t("search.results", { count }))).toEqual(["لا نتائج", "نتيجة واحدة", "نتيجتان", "5 نتائج", "29 نتيجة", "100 نتيجة"]);
   });
 
   it("reads ICU arguments, including inside plural branches", () => {
