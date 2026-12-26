@@ -70,7 +70,8 @@ export function SearchView() {
       {hits.length === 0 ? (
         <p className="mt-4 rounded-xl bg-surface-2 px-4 py-3">{onlyMissed ? t("noMissed") : t("noResults")}</p>
       ) : (
-        <SearchResults hits={hits} />
+        // An address update that comes after the tap would cancel the page that is opening.
+        <SearchResults hits={hits} onOpen={() => clearTimeout(typingTimer.current)} />
       )}
     </PageColumn>
   );
