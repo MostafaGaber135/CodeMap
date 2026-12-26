@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { focusHeading } from "./focus-heading";
 
 /** The single narrow column most pages use. */
 export function PageColumn({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-14">{children}</div>;
+  return <div className="mx-auto max-w-3xl px-gutter pt-page-top">{children}</div>;
 }
 
 /**
@@ -14,10 +15,10 @@ export function PageColumn({ children }: { children: React.ReactNode }) {
 export function PageTitle({ children, focusOnMount = false }: { children: React.ReactNode; focusOnMount?: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (focusOnMount) heading.current?.focus();
+    if (focusOnMount) focusHeading(heading.current);
   }, [focusOnMount]);
   return (
-    <h1 ref={heading} tabIndex={focusOnMount ? -1 : undefined} className="text-3xl font-bold sm:text-4xl">
+    <h1 ref={heading} tabIndex={focusOnMount ? -1 : undefined} className="scroll-mt-6 text-3xl font-bold sm:text-4xl">
       {children}
     </h1>
   );

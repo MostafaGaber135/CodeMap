@@ -10,7 +10,9 @@ import type { MockAnswer, MockRecord, MockSession } from "../../storage/schema";
 import { dataStore } from "../../storage/store";
 import { AnswerPanel } from "../question/AnswerPanel";
 import { QuestionPrompt } from "../question/QuestionPrompt";
-import { buttonPrimary } from "../ui/styles";
+import { PageColumn } from "../ui/Page";
+import { StepDashes } from "../ui/StepDashes";
+import { buttonPrimary, linkQuiet } from "../ui/styles";
 import type { TimeUp } from "./MockSummary";
 
 const LOW_TIME_SECONDS = 60;
@@ -32,7 +34,7 @@ export function MockRun({ session, onFinish }: { session: MockSession; onFinish:
   const respond = (value: MockAnswer) => finishIfDone(answerMock(value));
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pt-8 sm:px-6 sm:pt-12">
+    <PageColumn>
       <p role="status" aria-live="assertive" className="sr-only">
         {remaining <= LOW_TIME_SECONDS ? t("oneMinuteLeft") : ""}
       </p>
@@ -46,7 +48,7 @@ export function MockRun({ session, onFinish }: { session: MockSession; onFinish:
             <button type="button" onClick={() => revealMockAnswer()} className={`${buttonPrimary} px-7`}>
               {tq("showAnswer")}
             </button>
-            <button type="button" onClick={() => respond("skipped")} className="font-medium text-muted underline underline-offset-4 hover:text-ink">
+            <button type="button" onClick={() => respond("skipped")} className={`${linkQuiet} font-medium`}>
               {t("skip")}
             </button>
           </div>
@@ -67,11 +69,11 @@ export function MockRun({ session, onFinish }: { session: MockSession; onFinish:
           </div>
         )}
 
-        <button type="button" onClick={() => finishIfDone(finishMock())} className="mt-12 text-sm font-medium text-muted underline underline-offset-4 hover:text-ink">
+        <button type="button" onClick={() => finishIfDone(finishMock())} className={`${linkQuiet} mt-9 text-sm font-medium`}>
           {t("finishNow")}
         </button>
       </div>
-    </div>
+    </PageColumn>
   );
 }
 
@@ -104,14 +106,13 @@ function StatusBar({ session, remaining }: { session: MockSession; remaining: nu
   const t = useTranslations("mock");
   const { index, questionIds } = session;
   return (
-    <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-      <div className="min-w-0">
+    <div
+      data-sticky-top
+      className="sticky top-0 z-10 -mx-gutter flex items-center justify-between gap-4 border-b border-line bg-bg/95 px-gutter pb-3 pt-[max(0.75rem,var(--safe-top))] backdrop-blur"
+    >
+      <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{t("questionOf", { index: index + 1, total: questionIds.length })}</p>
-        <div className="mt-1.5 flex flex-wrap gap-1.5" aria-hidden="true">
-          {questionIds.map((id, i) => (
-            <span key={id} className={`h-1.5 w-6 rounded-full sm:w-8 ${i < index ? "bg-ink" : i === index ? "bg-js" : "bg-line"}`} />
-          ))}
-        </div>
+        <StepDashes total={questionIds.length} index={index} currentColor="bg-js" />
       </div>
       <div className="shrink-0 text-end">
         <p className="text-xs text-muted">{t("timeLeft")}</p>

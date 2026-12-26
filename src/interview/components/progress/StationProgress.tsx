@@ -3,17 +3,14 @@
 import { useTranslations } from "next-intl";
 import { itemHref, studyRoute, topics } from "../../content";
 import { Link } from "../../i18n/navigation";
-import { useLocalized } from "../../i18n/use-localized";
 import { hasAnyProgress, topicProgress } from "../../logic/progress";
 import { useData, useIsClient } from "../../storage/store";
-import { LineBadge } from "../ui/LineBadge";
-import { InlineText } from "../ui/RichText";
 import { linkSecondary } from "../ui/styles";
+import { TopicName } from "../ui/TopicName";
 import { trackColors } from "../ui/track-colors";
 
 export function StationProgress() {
   const t = useTranslations("progress");
-  const text = useLocalized();
   const data = useData();
   const isClient = useIsClient();
   const rows = topics.map((topic) => ({ topic, ...topicProgress(topic.id, data) }));
@@ -30,10 +27,7 @@ export function StationProgress() {
         {rows.map(({ topic, done, total }) => (
           <li key={topic.id}>
             <Link href={`/topics/${topic.id}`} className="flex items-center gap-3 py-3.5 hover:bg-surface-2">
-              <LineBadge track={topic.track} className="shrink-0" />
-              <span className="min-w-0 flex-1 font-medium">
-                <InlineText text={text(topic.title)} />
-              </span>
+              <TopicName topic={topic} className="font-medium" />
               <span className="flex shrink-0 items-center gap-3">
                 <span aria-hidden="true" className="hidden h-2 w-24 overflow-hidden rounded-full bg-line sm:block">
                   <span className={`block h-full rounded-full ${trackColors[topic.track].background}`} style={{ width: `${(done / total) * 100}%` }} />

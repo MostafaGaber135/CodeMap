@@ -8,6 +8,7 @@ import { search, type SearchFilters } from "../../logic/search";
 import { readSearchParams, writeSearchParams } from "../../logic/search-url";
 import { useData, useIsClient } from "../../storage/store";
 import { PageColumn, PageTitle } from "../ui/Page";
+import { linkQuiet } from "../ui/styles";
 import { SearchForm } from "./SearchForm";
 import { SearchResults } from "./SearchResults";
 
@@ -59,7 +60,7 @@ export function SearchView() {
           <button
             type="button"
             onClick={() => apply({ query, topic: null, level: null, missed: false })}
-            className="text-sm font-medium text-muted underline underline-offset-4 hover:text-ink"
+            className={`${linkQuiet} text-sm font-medium`}
           >
             {t("clear")}
           </button>

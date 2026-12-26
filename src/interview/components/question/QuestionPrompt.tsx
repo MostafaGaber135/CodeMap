@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { Question } from "../../content";
 import { useLocalized } from "../../i18n/use-localized";
 import { CodeBlock } from "../ui/CodeBlock";
+import { focusHeading } from "../ui/focus-heading";
 import { InlineText } from "../ui/RichText";
 
 interface Props {
@@ -20,7 +21,7 @@ export function QuestionPrompt({ question, focus, headingClassName = "" }: Props
   const text = useLocalized();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (focus) heading.current?.focus();
+    if (focus) focusHeading(heading.current);
   }, [focus, question.id]);
 
   return (

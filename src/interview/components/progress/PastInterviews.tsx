@@ -9,7 +9,7 @@ import { knownCount, weakTopics } from "../../logic/mock";
 import type { MockRecord } from "../../storage/schema";
 import { useData, useIsClient } from "../../storage/store";
 import { InlineText } from "../ui/RichText";
-import { buttonPrimary } from "../ui/styles";
+import { buttonPrimary, linkText } from "../ui/styles";
 
 /** Every saved mock interview, newest first. */
 export function PastInterviews() {
@@ -44,7 +44,7 @@ function InterviewRow({ mock }: { mock: MockRecord }) {
   const locale = useLocale();
   const duration = useDuration();
   return (
-    <li className="py-4">
+    <li className="pb-2 pt-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <span className="text-lg font-semibold tabular-nums">{t("mockScore", { known: knownCount(mock), total: mock.answers.length })}</span>
         <span className="text-sm text-muted">{t("mockMeta", { date: formatDate(locale, mock.finishedAt), duration: duration(mock.durationSeconds) })}</span>
@@ -62,12 +62,14 @@ function WeakTopicLinks({ mock }: { mock: MockRecord }) {
   if (weak.length === 0) return null;
   const comma = locale === "ar" ? "،" : ",";
   return (
-    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+    <p className="flex flex-wrap items-center gap-x-2 text-sm">
       <span className="text-muted">{t("weakTitle")}:</span>
       {weak.map(({ topic }, i) => (
         <span key={topic.id}>
-          <Link href={`/topics/${topic.id}`} className="text-unknown underline-offset-4 hover:underline">
-            <InlineText text={text(topic.title)} />
+          <Link href={`/topics/${topic.id}`} className={`${linkText} text-unknown`}>
+            <span>
+              <InlineText text={text(topic.title)} />
+            </span>
           </Link>
           {i < weak.length - 1 ? <span className="text-muted">{comma}</span> : null}
         </span>

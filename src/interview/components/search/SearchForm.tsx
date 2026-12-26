@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { SearchFilters } from "../../logic/search";
 import { LevelSelect, TopicSelect } from "../ui/ContentFilterFields";
 
-const selectClass = "mt-1 block min-h-11 w-full rounded-xl border border-line bg-surface px-3 focus:border-ink";
+const selectClass = "mt-1 block min-h-target w-full text-ellipsis rounded-xl border border-line bg-surface px-3 focus:border-ink";
 
 interface Props {
   filters: SearchFilters;
@@ -48,7 +48,7 @@ export function SearchForm({ filters, onQueryChange, onFilterChange }: Props) {
           </label>
           <LevelSelect id={levelId} value={filters.level} onChange={(level) => onFilterChange({ level })} allLabel={t("allLevels")} className={selectClass} />
         </div>
-        <label htmlFor={missedId} className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3.5 has-checked:border-unknown has-checked:bg-unknown-soft">
+        <label htmlFor={missedId} className="inline-flex min-h-target cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3.5 has-checked:border-unknown has-checked:bg-unknown-soft">
           <input id={missedId} type="checkbox" checked={filters.missed} onChange={(e) => onFilterChange({ missed: e.target.checked })} className="size-4 accent-[var(--unknown)]" />
           <span className="font-medium">{t("missed")}</span>
         </label>

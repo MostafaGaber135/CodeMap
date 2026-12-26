@@ -16,7 +16,7 @@ export function EnglishAnswer({ text }: { text: string }) {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-semibold hover:bg-surface-2"
+        className="inline-flex min-h-target items-center gap-2 rounded-full border border-line px-4 text-sm font-semibold hover:bg-surface-2"
       >
         <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
           <circle cx="10" cy="10" r="7.5" />

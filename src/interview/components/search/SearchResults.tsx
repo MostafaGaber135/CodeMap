@@ -33,7 +33,7 @@ export function SearchResults({ hits }: { hits: StudyItem[] }) {
                   <span aria-hidden="true">·</span>
                   <span dir="ltr">{t(`level.${hit.level}`)}</span>
                 </span>
-                <span className="mt-1 block font-medium group-hover:underline group-hover:underline-offset-4">
+                <span className="mt-1 block max-w-text font-medium group-hover:underline group-hover:underline-offset-4">
                   <InlineText text={text(hit.title)} />
                 </span>
               </span>

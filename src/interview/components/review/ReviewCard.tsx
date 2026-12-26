@@ -12,6 +12,7 @@ import { QuestionPrompt } from "../question/QuestionPrompt";
 import { SelfCheck } from "../question/SelfCheck";
 import { useRevealAnswer } from "../question/use-reveal-answer";
 import { PageColumn } from "../ui/Page";
+import { StepDashes } from "../ui/StepDashes";
 import { buttonPrimary } from "../ui/styles";
 
 interface Props {
@@ -47,11 +48,7 @@ export function ReviewCard({ id, index, total, answered, onAnswered, onNext }: P
       <p className="text-sm font-medium text-muted">
         {t("title")} · {t("progress", { index: index + 1, total })} · {t("step", { step })}
       </p>
-      <div className="mt-2 flex gap-1.5" aria-hidden="true">
-        {Array.from({ length: total }, (_, i) => (
-          <span key={i} className={`h-1.5 w-8 rounded-full ${i < index ? "bg-ink" : i === index ? "bg-unknown" : "bg-line"}`} />
-        ))}
-      </div>
+      <StepDashes total={total} index={index} currentColor="bg-unknown" />
       <QuestionPrompt question={question} focus={index > 0} headingClassName="mt-6" />
 
       {!revealed ? (
