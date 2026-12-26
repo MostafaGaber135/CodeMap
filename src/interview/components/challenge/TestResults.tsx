@@ -98,7 +98,7 @@ function TestRow({ test, outcome }: { test: ChallengeTest; outcome: TestOutcome 
   const t = useTranslations("challenge");
   const text = useLocalized();
   return (
-    <li className="py-3">
+    <li className="pt-3 last:-mb-3">
       <div className="flex items-start gap-3">
         <TestIcon outcome={outcome} />
         <div className="min-w-0 flex-1">
@@ -106,16 +106,16 @@ function TestRow({ test, outcome }: { test: ChallengeTest; outcome: TestOutcome 
             <span className="sr-only">{outcome ? `${outcome.pass ? t("passed") : t("failed")}: ` : ""}</span>
             <InlineText text={text(test.name)} />
           </p>
-          <details className="group mt-1">
-            <summary className="cursor-pointer text-sm text-muted hover:text-ink">
+          <details>
+            <summary className="cursor-pointer py-3 text-sm text-muted hover:text-ink">
               {t("expected")}: <code dir="ltr" className="code-inline code-wrap">{formatJson(test.expected)}</code>
             </summary>
-            <pre dir="ltr" className="code-block mt-2 overflow-x-auto rounded-lg px-3 py-2 text-[0.82rem]">
+            <pre dir="ltr" className="code-block mb-3 overflow-x-auto rounded-lg px-3 py-2 text-[0.82rem]">
               <code>{test.code}</code>
             </pre>
           </details>
           {outcome && !outcome.pass ? (
-            <p className="mt-1 text-sm text-unknown">
+            <p className="pb-3 text-sm text-unknown">
               {outcome.error ? `${t("threw")}: ` : `${t("actual")}: `}
               <code dir="ltr" className="code-inline code-wrap">
                 {outcome.error ?? outcome.actual}

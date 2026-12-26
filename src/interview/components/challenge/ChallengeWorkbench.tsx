@@ -8,7 +8,7 @@ import type { RunResult } from "../../runner/harness";
 import { runInSandbox } from "../../runner/sandbox";
 import { markChallenge } from "../../storage/actions";
 import { CodeBlock } from "../ui/CodeBlock";
-import { buttonPrimary } from "../ui/styles";
+import { buttonPrimary, linkQuiet } from "../ui/styles";
 import { ChallengeHelp } from "./ChallengeHelp";
 import { TestResults } from "./TestResults";
 import { useChallengeCode } from "./use-challenge-code";
@@ -33,6 +33,7 @@ export function ChallengeWorkbench({ challenge, solution }: Props) {
   const [resetKey, setResetKey] = useState(0);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<RunResult | null>(null);
+  const runBar = useRef<HTMLDivElement>(null);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
 
   async function run() {
@@ -59,10 +60,10 @@ export function ChallengeWorkbench({ challenge, solution }: Props) {
 
   return (
     <div className="min-w-0 space-y-6">
-      <div>
+      <div className="group/editor">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
           <span className="text-sm font-semibold text-muted">{t("editorHeading")}</span>
-          <span className="text-xs text-muted">{t("editorHint")}</span>
+          <span className="text-xs text-muted pointer-coarse:hidden">{t("editorHint")}</span>
         </div>
         {code === null ? (
           <CodeBlock source={challenge.starter} language="js" className="min-h-[16rem]" />
@@ -71,25 +72,37 @@ export function ChallengeWorkbench({ challenge, solution }: Props) {
             initialValue={code}
             resetKey={resetKey}
             label={t("editorLabel", { name: challenge.functionName })}
+            coveredBy={runBar}
             onChange={change}
             onRun={run}
           />
         )}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <button type="button" onClick={run} disabled={running || code === null} className={`${buttonPrimary} px-7`}>
-          <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true" fill="currentColor">
-            <path d="M6 4.5v11l9-5.5-9-5.5Z" />
-          </svg>
-          {running ? t("running") : t("run")}
-        </button>
-        <kbd dir="ltr" className="rounded-md border border-line px-2 py-0.5 font-mono text-xs text-muted">
-          {t("runShortcut")}
-        </kbd>
-        <button type="button" onClick={confirmReset} className="ms-auto text-sm font-medium text-muted underline underline-offset-4 hover:text-ink">
-          {t("reset")}
-        </button>
+        {/* While code is typed, this bar stays in view, above a phone's keyboard. */}
+        <div
+          ref={runBar}
+          className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 bg-bg py-2 group-focus-within/editor:sticky group-focus-within/editor:bottom-[max(var(--keyboard),var(--safe-bottom))] group-focus-within/editor:z-10"
+        >
+          <button
+            type="button"
+            // Without this, pressing the button first closes the keyboard, and the button moves away.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={run}
+            disabled={running || code === null}
+            className={`${buttonPrimary} px-7`}
+          >
+            <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true" fill="currentColor">
+              <path d="M6 4.5v11l9-5.5-9-5.5Z" />
+            </svg>
+            {running ? t("running") : t("run")}
+          </button>
+          <kbd dir="ltr" className="rounded-md border border-line px-2 py-0.5 font-mono text-xs text-muted max-sm:hidden pointer-coarse:hidden">
+            {t("runShortcut")}
+          </kbd>
+          {/* Not next to the keyboard: there it needs a second row, and it throws the code away. */}
+          <button type="button" onClick={confirmReset} className={`${linkQuiet} ms-auto text-sm font-medium max-sm:group-focus-within/editor:hidden`}>
+            {t("reset")}
+          </button>
+        </div>
       </div>
       <p className="text-sm text-muted">{t("isolation")}</p>
 
