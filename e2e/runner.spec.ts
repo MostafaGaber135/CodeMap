@@ -139,7 +139,7 @@ return out;
 }`
   );
   await run(page);
-  const actual = page.locator("li", { hasText: "ترجع نتيجة أول استدعاء" }).locator("code").last();
+  const actual = page.locator("li", { hasText: "ترجع نتيجة أول استدعاء" }).locator("summary code").last();
   await expect(actual).toContainText("origin");
   const text = await actual.innerText();
 
