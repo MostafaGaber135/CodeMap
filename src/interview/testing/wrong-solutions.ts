@@ -290,7 +290,7 @@ function once(fn) {
   {
     challengeId: "js-memoize",
     mistake: "checks the cached value instead of the key",
-    minFailing: 1,
+    minFailing: 2,
     code: `function memoize(fn) {
   const cache = new Map();
   return function (...args) {
@@ -303,13 +303,26 @@ function once(fn) {
   {
     challengeId: "js-memoize",
     mistake: "one cache shared by every memoized function",
-    minFailing: 2,
+    minFailing: 3,
     code: `const sharedCache = new Map();
 function memoize(fn) {
   return function (...args) {
     const key = JSON.stringify(args);
     if (!sharedCache.has(key)) sharedCache.set(key, fn(...args));
     return sharedCache.get(key);
+  };
+}`,
+  },
+  {
+    challengeId: "js-memoize",
+    mistake: "JSON.stringify(args) alone, so NaN, Infinity and null share a key",
+    minFailing: 1,
+    code: `function memoize(fn) {
+  const cache = new Map();
+  return function (...args) {
+    const key = JSON.stringify(args);
+    if (!cache.has(key)) cache.set(key, fn(...args));
+    return cache.get(key);
   };
 }`,
   },
@@ -405,7 +418,7 @@ function memoize(fn) {
   {
     challengeId: "js-event-emitter",
     mistake: "loops over the live array, so removing during emit skips a listener",
-    minFailing: 1,
+    minFailing: 2,
     code: `class EventEmitter {
   constructor() {
     this.events = {};
@@ -436,7 +449,7 @@ function memoize(fn) {
   {
     challengeId: "js-event-emitter",
     mistake: "listeners stored outside the class, shared by every instance",
-    minFailing: 2,
+    minFailing: 3,
     code: `const listeners = {};
 class EventEmitter {
   on(event, listener) {
@@ -463,7 +476,7 @@ class EventEmitter {
   {
     challengeId: "js-event-emitter",
     mistake: "off removes every listener of the event",
-    minFailing: 2,
+    minFailing: 3,
     code: `class EventEmitter {
   #events = new Map();
   on(event, listener) {
@@ -509,6 +522,38 @@ class EventEmitter {
   }
   emit(event, ...args) {
     [...(this.#events.get(event) || [])].forEach((l) => l(...args));
+    return true;
+  }
+}`,
+  },
+  {
+    challengeId: "js-event-emitter",
+    mistake: "off does not find a listener registered with once",
+    minFailing: 1,
+    code: `class EventEmitter {
+  #listeners = new Map();
+  on(event, listener) {
+    if (!this.#listeners.has(event)) this.#listeners.set(event, []);
+    this.#listeners.get(event).push(listener);
+    return () => this.off(event, listener);
+  }
+  off(event, listener) {
+    const list = this.#listeners.get(event);
+    if (!list) return;
+    const index = list.indexOf(listener);
+    if (index !== -1) list.splice(index, 1);
+  }
+  once(event, listener) {
+    const remove = this.on(event, (...args) => {
+      remove();
+      listener(...args);
+    });
+    return remove;
+  }
+  emit(event, ...args) {
+    const list = this.#listeners.get(event);
+    if (!list || list.length === 0) return false;
+    for (const listener of [...list]) listener(...args);
     return true;
   }
 }`,
@@ -571,7 +616,7 @@ class EventEmitter {
   {
     challengeId: "js-group-by",
     mistake: "result[key] || [] finds inherited toString",
-    minFailing: 1,
+    minFailing: 2,
     code: `function groupBy(items, keyFn) {
   const groups = {};
   for (const item of items) {
@@ -585,7 +630,7 @@ class EventEmitter {
   {
     challengeId: "js-group-by",
     mistake: "sorts the input in place",
-    minFailing: 2,
+    minFailing: 3,
     code: `function groupBy(items, keyFn) {
   const groups = {};
   items.sort();
@@ -600,7 +645,7 @@ class EventEmitter {
   {
     challengeId: "js-group-by",
     mistake: "keeps only the last item of each group",
-    minFailing: 4,
+    minFailing: 5,
     code: `function groupBy(items, keyFn) {
   const groups = {};
   for (const item of items) groups[keyFn(item)] = [item];
@@ -610,13 +655,27 @@ class EventEmitter {
   {
     challengeId: "js-group-by",
     mistake: "returns a Map instead of an object",
-    minFailing: 4,
+    minFailing: 5,
     code: `function groupBy(items, keyFn) {
   const groups = new Map();
   for (const item of items) {
     const key = keyFn(item);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(item);
+  }
+  return groups;
+}`,
+  },
+  {
+    challengeId: "js-group-by",
+    mistake: "a normal object loses the key __proto__",
+    minFailing: 1,
+    code: `function groupBy(items, keyFn) {
+  const groups = {};
+  for (const item of items) {
+    const key = keyFn(item);
+    if (!Object.hasOwn(groups, key)) groups[key] = [];
+    groups[key].push(item);
   }
   return groups;
 }`,

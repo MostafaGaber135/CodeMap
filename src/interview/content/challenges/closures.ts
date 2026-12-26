@@ -96,12 +96,12 @@ export const closuresChallenges: Challenge[] = [
     level: "junior",
     title: { ar: "الدالة `memoize`", en: "The `memoize` function" },
     prompt: {
-      ar: "اكتب الدالة `memoize(fn)`. ترجع دالة جديدة تعطي نفس نتيجة `fn`، لكنها تحفظ النتيجة لكل مجموعة معاملات. إذا استُدعيت بنفس المعاملات مرة أخرى ترجع النتيجة المحفوظة بدون تشغيل `fn`.\n\nالمعاملات أرقام أو نصوص أو `boolean`، وقد تكون أكثر من معامل. و`f(1)` و`f(\"1\")` استدعاءان مختلفان. والنتيجة المحفوظة قد تكون `0` أو `false` أو `undefined`، ويجب أن تُحفظ أيضًا.",
-      en: "Write `memoize(fn)`. It returns a new function that gives the same result as `fn`, but saves the result for each set of arguments. When it is called again with the same arguments, it returns the saved result without running `fn`.\n\nArguments are numbers, strings or booleans, and there may be more than one. `f(1)` and `f(\"1\")` are different calls. A saved result may be `0`, `false` or `undefined`, and must be saved too.",
+      ar: "اكتب الدالة `memoize(fn)`. ترجع دالة جديدة تعطي نفس نتيجة `fn`، لكنها تحفظ النتيجة لكل مجموعة معاملات. إذا استُدعيت بنفس المعاملات مرة أخرى ترجع النتيجة المحفوظة بدون تشغيل `fn`.\n\nالمعاملات أرقام (ومنها `NaN` و`Infinity`) أو نصوص أو `boolean` أو `null`، وقد تكون أكثر من معامل. و`f(1)` و`f(\"1\")` استدعاءان مختلفان. والنتيجة المحفوظة قد تكون `0` أو `false` أو `undefined`، ويجب أن تُحفظ أيضًا.",
+      en: "Write `memoize(fn)`. It returns a new function that gives the same result as `fn`, but saves the result for each set of arguments. When it is called again with the same arguments, it returns the saved result without running `fn`.\n\nArguments are numbers (including `NaN` and `Infinity`), strings, booleans or `null`, and there may be more than one. `f(1)` and `f(\"1\")` are different calls. A saved result may be `0`, `false` or `undefined`, and must be saved too.",
     },
     hint: {
-      ar: "تحتاج cache داخل `memoize`، خارج الدالة التي ترجعها، حتى يكون لكل دالة memoized الـ cache الخاص بها. المفتاح يجب أن يمثل كل المعاملات ويفرّق بين `1` و`\"1\"`؛ `JSON.stringify(args)` يفعل ذلك. ولا تسأل «هل القيمة المحفوظة truthy؟»، بل «هل المفتاح موجود؟»، مثلًا بـ `Map` و`has`.",
-      en: "You need a cache inside `memoize`, outside the function it returns, so each memoized function has its own. The key must represent all the arguments and tell `1` from `\"1\"`; `JSON.stringify(args)` does that. And do not ask \"is the saved value truthy?\", ask \"does the key exist?\", for example with a `Map` and `has`.",
+      ar: "تحتاج cache داخل `memoize`، خارج الدالة التي ترجعها، حتى يكون لكل دالة memoized الـ cache الخاص بها. المفتاح يجب أن يمثل كل المعاملات. `JSON.stringify(args)` يفرّق بين `1` و`\"1\"`، لكنه يكتب `NaN` و`Infinity` و`null` كلها `null`؛ لذلك حوّل كل معامل أولًا إلى نوعه ونصه، مثل `typeof arg + \":\" + arg`، ثم استخدم `JSON.stringify` على المصفوفة الناتجة. ولا تسأل «هل القيمة المحفوظة truthy؟»، بل «هل المفتاح موجود؟»، مثلًا بـ `Map` و`has`.",
+      en: "You need a cache inside `memoize`, outside the function it returns, so each memoized function has its own. The key must represent all the arguments. `JSON.stringify(args)` tells `1` from `\"1\"`, but it writes `NaN`, `Infinity` and `null` all as `null`; so first turn each argument into its type and text, like `typeof arg + \":\" + arg`, and then use `JSON.stringify` on that array. And do not ask \"is the saved value truthy?\", ask \"does the key exist?\", for example with a `Map` and `has`.",
     },
     functionName: "memoize",
     starter: `function memoize(fn) {
@@ -111,7 +111,7 @@ export const closuresChallenges: Challenge[] = [
   const cache = new Map();
 
   return function (...args) {
-    const key = JSON.stringify(args);
+    const key = JSON.stringify(args.map((arg) => typeof arg + ":" + arg));
     if (!cache.has(key)) cache.set(key, fn(...args));
     return cache.get(key);
   };
@@ -151,6 +151,16 @@ return [add(1, 2), add(1, 5), add(1, 2), calls];`,
         code: `const kind = memoize((x) => typeof x);
 return [kind(1), kind("1")];`,
         expected: ["number", "string"],
+      },
+      {
+        name: { ar: "`NaN` و`Infinity` و`null` استدعاءات مختلفة", en: "`NaN`, `Infinity` and `null` are different calls" },
+        code: `let calls = 0;
+const show = memoize((x) => {
+  calls += 1;
+  return String(x);
+});
+return [show(NaN), show(Infinity), show(null), show(NaN), calls];`,
+        expected: ["NaN", "Infinity", "null", "NaN", 3],
       },
       {
         name: { ar: "تحفظ النتائج الـ falsy أيضًا", en: "Saves falsy results too" },
