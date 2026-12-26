@@ -340,10 +340,13 @@ export function themesShareLayout(): boolean {
         return [x, y, width, height].map(Math.round).join(" ");
       })
       .join("|");
-  const { classList } = document.documentElement;
+  const { classList, style } = document.documentElement;
+  const switchTheme = () => {
+    style.colorScheme = classList.toggle("dark") ? "dark" : "light";
+  };
   const before = places();
-  classList.toggle("dark");
+  switchTheme();
   const after = places();
-  classList.toggle("dark");
+  switchTheme();
   return before === after;
 }

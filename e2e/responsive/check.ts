@@ -15,8 +15,12 @@ export async function resize(page: Page, { width, height }: { width: number; hei
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
+/** The same two changes as the theme button makes. The second one is for what the browser draws itself. */
 export async function setTheme(page: Page, theme: Theme) {
-  await page.evaluate((dark) => document.documentElement.classList.toggle("dark", dark), theme === "dark");
+  await page.evaluate((theme) => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.style.colorScheme = theme;
+  }, theme);
 }
 
 function collect() {
