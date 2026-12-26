@@ -11,6 +11,7 @@ import { KeyboardInset } from "@/interview/components/layout/KeyboardInset";
 import { SiteHeader } from "@/interview/components/layout/SiteHeader";
 import { SiteFooter } from "@/interview/components/layout/SiteFooter";
 import { StorageNotice } from "@/interview/components/layout/StorageNotice";
+import { siteIcons } from "@/interview/site-icons";
 import { THEME_SCRIPT } from "@/interview/storage/theme-script";
 
 export const dynamicParams = false;
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     metadataBase: SITE_URL,
     title: { default: t("title"), template: "%s | CodeMap" },
     description: t("description"),
-    icons: [{ rel: "icon", type: "image/x-icon", url: "/favicon.ico" }],
+    icons: siteIcons,
   };
 }
 
