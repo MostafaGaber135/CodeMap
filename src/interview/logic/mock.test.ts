@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { questions } from "../content";
 import { emptyData } from "../storage/schema";
 import { matchesFilter, type ContentFilter } from "./filter";
-import { answer, createSession, isExpired, pickQuestions, remainingSeconds, toResult, weakTopics } from "./mock";
+import { answer, answerCount, createSession, isExpired, pickQuestions, remainingSeconds, toResult, weakTopics } from "./mock";
 
 const START = new Date("2026-12-25T10:00:00.000Z");
 const at = (seconds: number) => new Date(START.getTime() + seconds * 1000);
@@ -67,19 +67,21 @@ describe("mock interview: timer and answers", () => {
     ]);
   });
 
-  it("summarises weak topics, weakest first", () => {
-    const [typesA, typesB] = questions.filter((q) => q.topic === "types-equality").map((q) => q.id);
-    const weak = weakTopics({
+  it("summarises weak topics, weakest first, and counts skipped questions apart", () => {
+    const [typesA, typesB, typesC] = questions.filter((q) => q.topic === "types-equality").map((q) => q.id);
+    const result = {
       answers: [
-        { questionId: typesA, answer: "known" },
-        { questionId: typesB, answer: "unknown" },
-        { questionId: "js-closures-loop", answer: "skipped" },
-        { questionId: "js-this-call-site", answer: "known" },
+        { questionId: typesA, answer: "known" as const },
+        { questionId: typesB, answer: "unknown" as const },
+        { questionId: typesC, answer: "skipped" as const },
+        { questionId: "js-closures-loop", answer: "unknown" as const },
+        { questionId: "js-this-call-site", answer: "skipped" as const },
       ],
-    });
-    expect(weak.map((w) => [w.topic.id, w.missed, w.asked])).toEqual([
+    };
+    expect(weakTopics(result).map((w) => [w.topic.id, w.missed, w.asked])).toEqual([
       ["closures", 1, 1],
-      ["types-equality", 1, 2],
+      ["types-equality", 1, 3],
     ]);
+    expect((["known", "unknown", "skipped"] as const).map((value) => answerCount(result, value))).toEqual([1, 2, 2]);
   });
 });

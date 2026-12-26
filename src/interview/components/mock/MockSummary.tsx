@@ -5,7 +5,7 @@ import { getQuestion } from "../../content";
 import { Link } from "../../i18n/navigation";
 import { useDuration } from "../../i18n/use-duration";
 import { useLocalized } from "../../i18n/use-localized";
-import { knownCount, weakTopics } from "../../logic/mock";
+import { answerCount, weakTopics } from "../../logic/mock";
 import type { MockAnswer, MockRecord } from "../../storage/schema";
 import { PageColumn, PageTitle } from "../ui/Page";
 import { InlineText } from "../ui/RichText";
@@ -21,7 +21,7 @@ const ANSWER_COLOR: Record<MockAnswer, string> = { known: "text-known", unknown:
 export function MockSummary({ result, timeUp, onAgain }: { result: MockRecord; timeUp: TimeUp; onAgain: () => void }) {
   const t = useTranslations("mock");
   const duration = useDuration();
-  const missedAny = result.answers.some((a) => a.answer === "unknown");
+  const skipped = answerCount(result, "skipped");
 
   return (
     <PageColumn>
@@ -32,8 +32,9 @@ export function MockSummary({ result, timeUp, onAgain }: { result: MockRecord; t
       ) : null}
       <PageTitle focusOnMount>{t("summaryTitle")}</PageTitle>
       <p className="mt-3 text-lg">
-        {t("summaryLine", { known: knownCount(result), total: result.answers.length, duration: duration(result.durationSeconds) })}
+        {t("summaryLine", { known: answerCount(result, "known"), total: result.answers.length, duration: duration(result.durationSeconds) })}
       </p>
+      {skipped > 0 ? <p className="mt-1 text-muted">{t("skippedLine", { count: skipped })}</p> : null}
 
       <WeakTopics result={result} />
       <Answers result={result} />
@@ -42,8 +43,8 @@ export function MockSummary({ result, timeUp, onAgain }: { result: MockRecord; t
         <button type="button" onClick={onAgain} className={buttonPrimary}>
           {t("again")}
         </button>
-        {missedAny ? (
-          <Link href="/review" className={linkSecondary}>
+        {answerCount(result, "unknown") > 0 ? (
+          <Link href="/search?missed=1" className={linkSecondary}>
             {t("toReview")}
           </Link>
         ) : null}
@@ -55,6 +56,12 @@ export function MockSummary({ result, timeUp, onAgain }: { result: MockRecord; t
   );
 }
 
+/** Why there is no topic to review. "Well done" is only for a learner who answered everything. */
+function noWeakTopics(result: MockRecord): "weakNone" | "weakNoneAnswered" | "weakUnknown" {
+  if (answerCount(result, "skipped") === 0) return "weakNone";
+  return answerCount(result, "known") > 0 ? "weakNoneAnswered" : "weakUnknown";
+}
+
 function WeakTopics({ result }: { result: MockRecord }) {
   const t = useTranslations("mock");
   const weak = weakTopics(result);
@@ -64,7 +71,7 @@ function WeakTopics({ result }: { result: MockRecord }) {
         {t("weakTitle")}
       </h2>
       {weak.length === 0 ? (
-        <p className="mt-3 text-muted">{t("weakNone")}</p>
+        <p className="mt-3 text-muted">{t(noWeakTopics(result))}</p>
       ) : (
         <ul className="mt-4 divide-y divide-line border-y border-line">
           {weak.map(({ topic, missed, asked }) => (
