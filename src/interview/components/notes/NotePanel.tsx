@@ -4,6 +4,7 @@ import { useId, useRef } from "react";
 import { useTranslations } from "next-intl";
 import type { ItemRef } from "../../content";
 import { noteKey } from "../../storage/schema";
+import { iconButton } from "../ui/styles";
 import { NoteEditor } from "./NoteEditor";
 import { useNote, type Note } from "./use-note";
 
@@ -55,9 +56,9 @@ function NoteSheet({ noteId, label, note }: VariantProps) {
     <>
       <button
         type="button"
+        data-note-button
         onClick={() => sheet.current?.showModal()}
-        className="fixed bottom-4 end-4 z-20 inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-surface px-5 font-semibold shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)] lg:hidden"
-        style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+        className="fixed bottom-[calc(1rem+var(--safe-bottom))] end-gutter z-20 inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-surface px-5 font-semibold shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)] lg:hidden"
       >
         <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 3.5h9l3 3v10H4z" />
@@ -66,34 +67,34 @@ function NoteSheet({ noteId, label, note }: VariantProps) {
         {note.hasSavedText ? t("openFilled") : t("open")}
         {note.hasSavedText ? <span aria-hidden="true" className="size-2 rounded-full bg-js" /> : null}
       </button>
+      {/* An open sheet stays when a tablet is turned and the note gets its place beside the text:
+          hiding it would leave the page behind it blocked. */}
       <dialog
         ref={sheet}
         aria-labelledby={titleId}
-        className="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-3xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40 lg:hidden"
+        className="m-0 mb-(--keyboard) mt-auto max-h-[calc(var(--visible-height)-1rem)] w-full max-w-none flex-col overflow-hidden rounded-t-3xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40 open:flex"
         onClick={(e) => {
           // A click on the dialog itself is a click on its backdrop.
           if (e.target === e.currentTarget) sheet.current?.close();
         }}
       >
-        <div className="mx-auto max-w-2xl px-4 pb-6 pt-3 sm:px-6">
-          <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line" />
-          <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="mx-auto w-full max-w-2xl shrink-0 px-gutter pb-2 pt-2">
+          <div aria-hidden="true" className="mx-auto mb-2 mt-1 h-1.5 w-12 rounded-full bg-line short:hidden" />
+          <div className="flex items-center justify-between gap-3">
             <h2 id={titleId} className="text-lg font-semibold">
               {t("title")}
             </h2>
-            <button
-              type="button"
-              onClick={() => sheet.current?.close()}
-              className="inline-flex size-10 items-center justify-center rounded-full border border-line hover:bg-surface-2"
-            >
+            <button type="button" onClick={() => sheet.current?.close()} className={iconButton}>
               <span className="sr-only">{tc("close")}</span>
               <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
                 <path d="M6 6l12 12M18 6 6 18" />
               </svg>
             </button>
           </div>
+        </div>
+        <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-col overflow-y-auto overscroll-contain px-gutter pb-[calc(1rem+max(0px,var(--safe-bottom)-var(--keyboard)))]">
           <NoteEditor id={`${noteId}-sheet`} label={label} rows={8} note={note} />
-          <p className="mt-1 text-xs text-muted">{t("hint")}</p>
+          <p className="mt-1 shrink-0 text-xs text-muted">{t("hint")}</p>
         </div>
       </dialog>
     </>
