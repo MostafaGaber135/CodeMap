@@ -105,7 +105,7 @@ function NoteCard({ item, note }: WrittenNote) {
         <span className="mt-1.5 block font-semibold group-hover:underline group-hover:underline-offset-4">
           <InlineText text={text(item.title)} />
         </span>
-        <span dir="auto" className="mt-2 line-clamp-4 block whitespace-pre-wrap border-s-2 border-js ps-3 text-muted">
+        <span dir="auto" className="mt-2 line-clamp-4 max-w-text whitespace-pre-wrap wrap-anywhere border-s-2 border-js ps-3 text-muted">
           {note.text}
         </span>
       </Link>
