@@ -72,13 +72,13 @@ function NoteSheet({ noteId, label, note }: VariantProps) {
       <dialog
         ref={sheet}
         aria-labelledby={titleId}
-        className="m-0 mb-(--keyboard) mt-auto max-h-[calc(var(--visible-height)-1rem)] w-full max-w-none flex-col overflow-hidden rounded-t-3xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40 open:flex"
+        className="m-0 mb-(--keyboard) mt-auto max-h-[calc(var(--visible-height)-1rem)] short:max-h-(--visible-height) w-full max-w-none flex-col overflow-hidden rounded-t-3xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40 open:flex"
         onClick={(e) => {
           // A click on the dialog itself is a click on its backdrop.
           if (e.target === e.currentTarget) sheet.current?.close();
         }}
       >
-        <div className="mx-auto w-full max-w-2xl shrink-0 px-gutter pb-2 pt-2">
+        <div className="mx-auto w-full max-w-2xl shrink-0 px-gutter pb-2 pt-2 short:py-1">
           <div aria-hidden="true" className="mx-auto mb-2 mt-1 h-1.5 w-12 rounded-full bg-line short:hidden" />
           <div className="flex items-center justify-between gap-3">
             <h2 id={titleId} className="text-lg font-semibold">

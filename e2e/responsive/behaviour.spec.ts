@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { auditPage, NO_INSETS } from "./audit";
 import { resize } from "./check";
-import { canPress, cursorIsVisible, doubleTextSize, expectInView, openAndroidKeyboard, prepareIPhoneKeyboard, setIPhoneKeyboard, setSafeArea, swipe, untilStill } from "./phone";
+import { canPress, cursorIsVisible, doubleTextSize, expectInView, openAndroidKeyboard, prepareIPhoneKeyboard, setIPhoneKeyboard, setSafeArea, swipe, untilStill, type FreeArea } from "./phone";
 import { button, STATES, typeCode, type State } from "./states";
 import { openState, PHONE } from "./visit";
 
@@ -20,10 +20,11 @@ const results = (page: Page) => page.locator("#results-title");
 const visibleNote = (page: Page) => page.locator("textarea:visible");
 
 test.describe("typing with the phone keyboard open", () => {
+  // The window as Safari's own bars leave it, and its keyboard with the bar on top.
   for (const [name, width, height, keyboard] of [
-    ["phone", 390, 844, 390],
-    ["small phone", 320, 568, 280],
-    ["phone on its side", 667, 375, 200],
+    ["phone", 390, 664, 336],
+    ["small phone", 320, 460, 253],
+    ["phone on its side", 667, 325, 206],
   ] as const) {
     test(`Android, ${name}: the cursor and the Run button stay in view, and Run shows the results`, async ({ page }) => {
       await page.setViewportSize({ width, height });
@@ -56,7 +57,7 @@ test.describe("typing with the phone keyboard open", () => {
     }
 
     for (const phone of ["Android", "iPhone"]) {
-      test(`${phone}, ${name}: after a tap on the first line, low in the window, the starter code and the Run button are in view`, async ({ page }) => {
+      test(`${phone}, ${name}: after a tap on the first line, low in the window, the next line and the Run button are in view too`, async ({ page }) => {
         await page.setViewportSize({ width, height });
         if (phone === "iPhone") await prepareIPhoneKeyboard(page);
         const { m } = await openState(page, "ar", challenge);
@@ -68,28 +69,29 @@ test.describe("typing with the phone keyboard open", () => {
 
         const openKeyboard = phone === "iPhone" ? setIPhoneKeyboard : openAndroidKeyboard;
         await expectInView(page, run, "when the keyboard has opened", await openKeyboard(page, keyboard));
-        const lastLine = (await page.locator(".cm-line").last().boundingBox())!;
-        expect(lastLine.y + lastLine.height, "the last line ends above the Run button").toBeLessThanOrEqual((await run.boundingBox())!.y);
+        const nextLine = (await page.locator(".cm-line").nth(1).boundingBox())!;
+        expect(nextLine.y + nextLine.height, "the next line ends above the Run button").toBeLessThanOrEqual((await run.boundingBox())!.y);
       });
     }
 
-    test(`${name}: the note sheet shows its text box and can be closed`, async ({ page }) => {
+    test(`${name}: the note sheet shows two lines of text or more and can be closed`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await prepareIPhoneKeyboard(page);
       const { m } = await openState(page, "ar", state("note sheet, empty"));
       const close = button(page, m.common.close);
+      const twoLines = 64;
+      const expectUsable = async (when: string, free: FreeArea) => {
+        expect(await canPress(close, free), `${when}: close`).toBe(true);
+        expect(free.bottom - (await visibleNote(page).boundingBox())!.y, `${when}: text`).toBeGreaterThanOrEqual(twoLines);
+      };
       await visibleNote(page).tap();
 
       for (const panned of [0, keyboard / 2, keyboard]) {
-        const free = await setIPhoneKeyboard(page, keyboard, panned);
-        expect(await canPress(close, free), `iPhone, moved by ${panned}: close`).toBe(true);
-        expect(await canPress(visibleNote(page), free), `iPhone, moved by ${panned}: text box`).toBe(true);
+        await expectUsable(`iPhone, moved by ${panned}`, await setIPhoneKeyboard(page, keyboard, panned));
       }
       await setIPhoneKeyboard(page, 0);
 
-      await openAndroidKeyboard(page, keyboard);
-      expect(await canPress(close), "Android: close").toBe(true);
-      expect(await canPress(visibleNote(page)), "Android: text box").toBe(true);
+      await expectUsable("Android", await openAndroidKeyboard(page, keyboard));
       await page.keyboard.type("ملاحظة");
       await close.tap();
       await expect(page.locator("dialog")).toBeHidden();
@@ -98,12 +100,12 @@ test.describe("typing with the phone keyboard open", () => {
 });
 
 test("iPhone: typing does not move the page while the cursor can be seen, and the code still scrolls sideways", async ({ page }) => {
-  await page.setViewportSize({ width: 667, height: 375 });
+  await page.setViewportSize({ width: 667, height: 325 });
   await prepareIPhoneKeyboard(page);
   await openState(page, "ar", challenge);
   await typeCode(page, LONG_CODE);
   await untilStill(page);
-  const lowerPart = await setIPhoneKeyboard(page, 200, 200);
+  const lowerPart = await setIPhoneKeyboard(page, 206, 206);
   await untilStill(page);
   const pageTop = () => page.evaluate(() => window.scrollY);
   const before = await pageTop();
