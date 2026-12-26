@@ -56,7 +56,7 @@ function SignedIn({ email }: { email: string }) {
     <>
       <p className="mt-2 text-muted">
         {t("signedInAs")}{" "}
-        <bdi dir="ltr" className="font-semibold break-all text-ink">
+        <bdi dir="ltr" className="font-semibold wrap-anywhere text-ink">
           {email}
         </bdi>
       </p>
@@ -77,8 +77,8 @@ function SignedIn({ email }: { email: string }) {
         title={t("signOutTitle")}
         body={
           <>
+            {allSaved ? null : <p className="mb-3 font-medium text-unknown">{t("signOutUnsaved")}</p>}
             <p>{t("signOutBody")}</p>
-            {allSaved ? null : <p className="mt-3 font-medium text-unknown">{t("signOutUnsaved")}</p>}
           </>
         }
         cancel={t("signOutCancel")}

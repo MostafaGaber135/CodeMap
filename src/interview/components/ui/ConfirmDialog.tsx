@@ -24,7 +24,7 @@ export function ConfirmDialog({ ref, title, body, cancel, children }: Props) {
       role="alertdialog"
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-body`}
-      className="m-auto w-[calc(100%-2*var(--spacing-gutter))] max-w-md rounded-2xl border border-line bg-surface p-0 text-ink shadow-[0_24px_48px_-16px_rgb(0_0_0/0.45)] backdrop:bg-black/40"
+      className="m-auto w-[calc(100%-2*var(--spacing-gutter))] max-w-md short:max-w-2xl rounded-2xl border border-line bg-surface p-0 text-ink shadow-[0_24px_48px_-16px_rgb(0_0_0/0.45)] backdrop:bg-black/40"
       onClick={(e) => {
         // A click on the dialog itself is a click on its backdrop.
         if (e.target === e.currentTarget || (e.target as Element).closest("button")) e.currentTarget.close();
@@ -40,7 +40,7 @@ export function ConfirmDialog({ ref, title, body, cancel, children }: Props) {
             {body}
           </div>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-3 p-5 sm:p-6">
+        <div className="flex shrink-0 flex-wrap gap-3 p-5 sm:p-6 short:py-4">
           {children}
           {/* The browser gives this one the focus when the dialog opens: Enter alone deletes nothing. */}
           <button type="button" ref={(button) => button?.setAttribute("autofocus", "")} className={buttonSecondary}>

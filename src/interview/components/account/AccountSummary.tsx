@@ -18,7 +18,7 @@ export function AccountSummary({ className = "" }: { className?: string }) {
         <>
           <p className="text-sm text-muted">
             {t("signedInAs")}{" "}
-            <bdi dir="ltr" className="font-semibold break-all text-ink">
+            <bdi dir="ltr" className="font-semibold wrap-anywhere text-ink">
               {user.email}
             </bdi>
           </p>
