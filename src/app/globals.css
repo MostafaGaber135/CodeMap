@@ -139,6 +139,13 @@
     text-wrap: pretty;
     max-width: var(--container-text);
   }
+  /* Every button shows the hand. The browser's own default is the arrow. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  input:is([type="checkbox"], [type="radio"]):not(:disabled) {
+    cursor: pointer;
+  }
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 3px;
