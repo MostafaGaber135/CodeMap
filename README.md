@@ -113,7 +113,21 @@ To run the project locally, follow these steps:
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Generate route types and run the TypeScript compiler |
 | `npm test` | Unit tests: content check, code runner, saved progress |
-| `npm run test:e2e` | Browser tests in Chrome (run `npm run build` first) |
+| `npm run test:e2e` | Browser tests in Chrome, with the main pages at a few screen sizes (run `npm run build` first) |
+| `npm run test:responsive` | Every page and state of the interview site at about 75 window sizes, in the engines of Chrome, Safari and Firefox (see below) |
+
+### Responsive tests
+
+`npm run test:responsive` needs a build and, once, the two extra browsers:
+
+```bash
+npx playwright install webkit firefox
+npm run build
+npm run test:responsive
+npm run test:responsive -- --project=webkit   # one browser only
+```
+
+It measures every page for sideways scrolling, cut or overlapping text, small touch targets and controls out of reach, and it plays what a phone does: opening its keyboard, turning, and covering the edges with a notch. The sizes are in `e2e/responsive/sizes.ts` and the pages in `e2e/responsive/states.ts`.
 
 ## 🗂️ Folder Structure
 
