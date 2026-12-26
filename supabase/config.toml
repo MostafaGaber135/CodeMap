@@ -1,0 +1,40 @@
+# A local Supabase for the account tests (npm run test:account). It never touches a hosted project:
+# there, the same settings are made by hand, as docs/google-sign-in.md describes.
+project_id = "codemap-local"
+
+[api]
+port = 54321
+schemas = ["public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[auth]
+site_url = "http://localhost:3100"
+additional_redirect_urls = ["http://localhost:3100/**"]
+enable_signup = true
+enable_anonymous_sign_ins = false
+
+[auth.rate_limit]
+sign_in_sign_ups = 1000
+token_refresh = 1000
+
+# Only for the tests, to make two people without Google.
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+# Turned on so the site offers Google. The tests cannot sign in at Google itself: they send the
+# same request to the provider below, a small stand-in on this computer (e2e/account/fake-google.ts).
+[auth.external.google]
+enabled = true
+client_id = "local"
+secret = "local"
+
+[auth.external.keycloak]
+enabled = true
+client_id = "local"
+secret = "local"
+url = "http://host.docker.internal:54399"
