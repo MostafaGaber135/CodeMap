@@ -4,21 +4,23 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { javascript } from "@codemirror/lang-javascript";
 import { bracketMatching, indentOnInput, syntaxHighlighting } from "@codemirror/language";
-import { EditorState } from "@codemirror/state";
+import { Annotation, EditorState } from "@codemirror/state";
 import { drawSelection, EditorView, highlightActiveLine, keymap, lineNumbers } from "@codemirror/view";
 import { codeHighlighter } from "../../code/highlight";
 import { cursorInView } from "./cursor-in-view";
 
 interface Props {
-  initialValue: string;
-  /** Changing this key replaces the editor content with initialValue (used by "reset"). */
-  resetKey: number;
+  /** The code. When it changes from outside, such as another device, the editor follows. */
+  value: string;
   label: string;
   /** The bar that may lie over the last lines while typing: the cursor stays above it. */
   coveredBy: React.RefObject<HTMLElement | null>;
   onChange: (value: string) => void;
   onRun: () => void;
 }
+
+/** Marks a change that did not come from the learner's keyboard, so it is not saved again. */
+const fromOutside = Annotation.define<boolean>();
 
 const theme = EditorView.theme({
   "&": {
@@ -48,7 +50,7 @@ const theme = EditorView.theme({
   ".cm-matchingBracket": { backgroundColor: "color-mix(in srgb, var(--js) 25%, transparent)" },
 });
 
-export function CodeEditor({ initialValue, resetKey, label, coveredBy, onChange, onRun }: Props) {
+export function CodeEditor({ value, label, coveredBy, onChange, onRun }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const handlers = useRef({ onChange, onRun });
@@ -62,7 +64,7 @@ export function CodeEditor({ initialValue, resetKey, label, coveredBy, onChange,
       { key: "Mod-Enter", preventDefault: true, run: () => (handlers.current.onRun(), true) },
     ]);
     const state = EditorState.create({
-      doc: initialValue,
+      doc: value,
       extensions: [
         lineNumbers(),
         history(),
@@ -79,7 +81,7 @@ export function CodeEditor({ initialValue, resetKey, label, coveredBy, onChange,
         cursorInView(() => coveredBy.current),
         EditorView.contentAttributes.of({ "aria-label": label, spellcheck: "false", autocorrect: "off", autocapitalize: "off" }),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged) handlers.current.onChange(update.state.doc.toString());
+          if (update.docChanged && !update.transactions.some((tr) => tr.annotation(fromOutside))) handlers.current.onChange(update.state.doc.toString());
         }),
         theme,
       ],
@@ -89,9 +91,16 @@ export function CodeEditor({ initialValue, resetKey, label, coveredBy, onChange,
       view.current?.destroy();
       view.current = null;
     };
-    // Recreate only on reset; initialValue is read at that moment on purpose.
+    // The next effect passes on later values; a new editor would lose the cursor and the undo steps.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resetKey, label]);
+  }, [label]);
+
+  useEffect(() => {
+    const editor = view.current;
+    if (!editor || editor.state.doc.toString() === value) return;
+    const cursor = Math.min(editor.state.selection.main.head, value.length);
+    editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: value }, selection: { anchor: cursor }, annotations: fromOutside.of(true) });
+  }, [value]);
 
   return <div ref={host} dir="ltr" className="overflow-hidden rounded-xl border border-line text-left" />;
 }

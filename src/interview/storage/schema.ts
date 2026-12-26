@@ -1,6 +1,6 @@
 // Everything CodeMap saves, in one versioned document. One storage layer (store.ts) reads and
-// writes it, so a later account can sync this same document. Every record carries `updatedAt`,
-// which is what a sync (and import, see transfer.ts) uses to keep the newer copy.
+// writes it, and an account syncs this same document. Every record carries `updatedAt`, which
+// merge.ts uses to keep the newer copy.
 
 import type { ItemRef, Level } from "../content";
 
@@ -12,6 +12,8 @@ export const LEGACY_THEME_KEY = "codemap.theme";
 
 export const LIMITS = {
   noteLength: 5_000,
+  /** Two notes that were joined on the first sign-in may be longer than one that is typed. */
+  joinedNoteLength: 10_100,
   codeLength: 20_000,
   mocks: 50,
   importBytes: 2_000_000,

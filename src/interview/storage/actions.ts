@@ -3,18 +3,26 @@
 import { answer, createSession, reveal, toResult } from "../logic/mock";
 import { answerQuestion, type ReviewOutcome } from "../logic/review";
 import { today } from "../logic/days";
-import { LIMITS, type MockAnswer, type MockConfig, type MockRecord, type QuestionStatus } from "./schema";
+import { emptyData, LIMITS, type MockAnswer, type MockConfig, type MockRecord, type QuestionStatus } from "./schema";
 import { dataStore, update } from "./store";
-import { mergeData, parseImport, type ImportResult } from "./transfer";
+import { mergeData } from "./merge";
+import { parseImport, type ImportResult } from "./transfer";
 
 // Every change to saved data goes through these functions, which go through update().
 
-const stamp = (now: Date) => now.toISOString();
+/**
+ * The time of a change. Always later than the record it replaces: that one may come from a device
+ * whose clock is ahead, and the change made last must win.
+ */
+function stamp(now: Date, replaced?: { updatedAt: string }): string {
+  const earliest = replaced ? Date.parse(replaced.updatedAt) + 1 : 0;
+  return new Date(Math.max(now.getTime(), earliest)).toISOString();
+}
 
 export function markQuestion(id: string, status: QuestionStatus, now: Date = new Date()): ReviewOutcome {
   let outcome: ReviewOutcome = { kind: "known" };
   update((d) => {
-    const result = answerQuestion(d.questions[id], status, today(now), stamp(now));
+    const result = answerQuestion(d.questions[id], status, today(now), stamp(now, d.questions[id]));
     outcome = result.outcome;
     return { ...d, questions: { ...d.questions, [id]: result.record } };
   });
@@ -26,7 +34,7 @@ export function saveChallengeCode(id: string, code: string, now: Date = new Date
     const prev = d.challenges[id];
     return {
       ...d,
-      challenges: { ...d.challenges, [id]: { passed: prev?.passed ?? false, code: code.slice(0, LIMITS.codeLength), updatedAt: stamp(now) } },
+      challenges: { ...d.challenges, [id]: { passed: prev?.passed ?? false, code: code.slice(0, LIMITS.codeLength), updatedAt: stamp(now, prev) } },
     };
   });
 }
@@ -37,14 +45,19 @@ export function markChallenge(id: string, passed: boolean, now: Date = new Date(
     // Once passed, a later failing run does not take the station's progress away.
     return {
       ...d,
-      challenges: { ...d.challenges, [id]: { ...prev, passed: passed || (prev?.passed ?? false), updatedAt: stamp(now) } },
+      challenges: { ...d.challenges, [id]: { ...prev, passed: passed || (prev?.passed ?? false), updatedAt: stamp(now, prev) } },
     };
   });
 }
 
 /** Saves a note. Returns false when the browser refused to save it. */
 export function setNote(key: string, text: string, now: Date = new Date()): boolean {
-  return update((d) => ({ ...d, notes: { ...d.notes, [key]: { text: text.slice(0, LIMITS.noteLength), updatedAt: stamp(now) } } }));
+  return update((d) => {
+    const prev = d.notes[key];
+    // A joined note may already be longer than the limit. Editing it must not cut off its end.
+    const limit = Math.max(LIMITS.noteLength, prev?.text.length ?? 0);
+    return { ...d, notes: { ...d.notes, [key]: { text: text.slice(0, limit), updatedAt: stamp(now, prev) } } };
+  });
 }
 
 /** Clears a note and returns its text, for undo. The empty record stays so a sync knows it was cleared. */
@@ -85,10 +98,12 @@ export function finishMock(finalAnswers?: Record<string, MockAnswer>, now: Date 
   if (!session) return null;
   const result = toResult(session, finalAnswers ?? session.answers, now);
   update((d) => {
+    // Another tab has already finished or replaced this interview.
+    if (d.mockSession?.id !== session.id) return d;
     let questions = d.questions;
     for (const a of result.answers) {
       if (a.answer === "skipped") continue;
-      questions = { ...questions, [a.questionId]: answerQuestion(questions[a.questionId], a.answer, today(now), stamp(now)).record };
+      questions = { ...questions, [a.questionId]: answerQuestion(questions[a.questionId], a.answer, today(now), stamp(now, questions[a.questionId])).record };
     }
     return { ...d, questions, mocks: [...d.mocks, result].slice(-LIMITS.mocks), mockSession: null };
   });
@@ -112,4 +127,9 @@ export function importData(text: string): ImportResult {
     return merged;
   });
   return { ok: true, data: merged };
+}
+
+/** Removes everything the learner did from this browser. The theme stays. */
+export function removeLearnerData(): void {
+  update((d) => ({ ...emptyData(), prefs: d.prefs }));
 }

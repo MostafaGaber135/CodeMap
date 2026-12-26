@@ -12,6 +12,8 @@ export type StorageStatus = "ok" | "unavailable";
 
 const SERVER_SNAPSHOT = emptyData();
 let current: AppData | null = null;
+/** The saved text that `current` was read from or saved as. */
+let currentText: string | null = null;
 let status: StorageStatus = "ok";
 const listeners = new Set<() => void>();
 
@@ -38,6 +40,7 @@ function load(): AppData {
     return emptyData();
   }
   const raw = readItem(DATA_KEY);
+  currentText = raw;
   if (raw !== null) return parseData(raw);
   // First visit since the prototype: move version 1 progress and the theme into the new document.
   const legacy = readItem(LEGACY_PROGRESS_KEY);
@@ -59,7 +62,9 @@ function persist(data: AppData): boolean {
   try {
     const s = storage();
     if (!s) throw new Error("no storage");
-    s.setItem(DATA_KEY, JSON.stringify(data));
+    const text = JSON.stringify(data);
+    s.setItem(DATA_KEY, text);
+    currentText = text;
     status = "ok";
     return true;
   } catch {
@@ -79,6 +84,9 @@ function emit() {
 
 /** Applies a change and saves it. Returns false when it could only be kept in memory. */
 export function update(change: (data: AppData) => AppData): boolean {
+  // Another tab may have saved a moment ago, before its event reached this one. Not when saving
+  // fails: then the newest copy is the one in memory.
+  if (status === "ok" && readItem(DATA_KEY) !== currentText) current = null;
   const next = change(read());
   current = next;
   const saved = persist(next);
@@ -109,6 +117,7 @@ export const dataStore = {
   /** Tests only: forget the cached copy so the next read comes from storage. */
   _resetForTests() {
     current = null;
+    currentText = null;
     status = "ok";
   },
 };
