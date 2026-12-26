@@ -107,7 +107,7 @@
   --spacing-target: 44px;
   /* The widest a page gets. */
   --container-page: max(72rem, min(78vw, 96rem));
-  /* The widest a line of text gets: about 95 Arabic or 70 English characters. In em, so it is
+  /* The widest a line of text gets: about 95 Arabic or 85 English characters. In em, so it is
      the same number of characters for small and large text. */
   --container-text: 36em;
 }
