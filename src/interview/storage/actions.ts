@@ -4,7 +4,7 @@ import { answer, createSession, reveal, toResult } from "../logic/mock";
 import { answerQuestion, type ReviewOutcome } from "../logic/review";
 import { today } from "../logic/days";
 import { emptyData, LIMITS, type MockAnswer, type MockConfig, type MockRecord, type QuestionStatus } from "./schema";
-import { dataStore, update } from "./store";
+import { dataStore, replaceData, update } from "./store";
 import { mergeData } from "./merge";
 import { parseImport, type ImportResult } from "./transfer";
 
@@ -131,5 +131,5 @@ export function importData(text: string): ImportResult {
 
 /** Removes everything the learner did from this browser. The theme stays. */
 export function removeLearnerData(): void {
-  update((d) => ({ ...emptyData(), prefs: d.prefs }));
+  replaceData((d) => ({ ...emptyData(), prefs: d.prefs }));
 }

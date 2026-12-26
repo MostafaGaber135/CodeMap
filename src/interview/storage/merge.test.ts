@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getChallenge } from "../content";
-import { installFakeWindow } from "../testing/fake-window";
+import { FakeStorageEvent, installFakeWindow, type FakeWindow } from "../testing/fake-window";
 import { clearNote, finishMock, markChallenge, markQuestion, removeLearnerData, setNote, setTheme, startMock } from "./actions";
 import { joinData, mergeData, stableJson } from "./merge";
 import { DATA_KEY, emptyData, LIMITS, type AppData, type MockRecord } from "./schema";
@@ -69,8 +69,9 @@ describe("the first time a browser and an account meet", () => {
 });
 
 describe("saving with several tabs and devices", () => {
+  let win: FakeWindow;
   beforeEach(() => {
-    installFakeWindow();
+    win = installFakeWindow();
     dataStore._resetForTests();
   });
   afterEach(() => vi.restoreAllMocks());
@@ -82,6 +83,29 @@ describe("saving with several tabs and devices", () => {
     markChallenge("js-once", true);
     expect(saved().notes[NOTE].text).toBe("from the other tab");
     expect(saved().challenges["js-once"].passed).toBe(true);
+  });
+
+  it("a change that another tab saved over at the same moment comes back", () => {
+    const stop = dataStore.subscribe(() => {});
+    setNote(NOTE, "mine");
+    localStorage.setItem(DATA_KEY, JSON.stringify(withCode("other tab", T1)));
+    win.dispatchEvent(new FakeStorageEvent(DATA_KEY));
+    expect(saved().notes[NOTE].text).toBe("mine");
+    expect(saved().challenges["js-once"].code).toBe("other tab");
+    stop();
+  });
+
+  it("but data that was removed in another tab later stays removed", () => {
+    vi.useFakeTimers();
+    const stop = dataStore.subscribe(() => {});
+    setNote(NOTE, "mine");
+    vi.advanceTimersByTime(5_000);
+    localStorage.setItem(DATA_KEY, JSON.stringify(emptyData()));
+    win.dispatchEvent(new FakeStorageEvent(DATA_KEY));
+    expect(saved().notes).toEqual({});
+    expect(dataStore.getSnapshot().notes).toEqual({});
+    stop();
+    vi.useRealTimers();
   });
 
   it("a change wins over the copy it replaces, even when that came from a clock that is ahead", () => {

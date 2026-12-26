@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { changedItems, mergeData, stableJson } from "./merge";
 import { migrateV1, parseData } from "./parse";
 import { DATA_KEY, emptyData, LEGACY_PROGRESS_KEY, LEGACY_THEME_KEY, type AppData } from "./schema";
 
@@ -8,12 +9,17 @@ import { DATA_KEY, emptyData, LEGACY_PROGRESS_KEY, LEGACY_THEME_KEY, type AppDat
 // touches localStorage. If the browser refuses to save (storage full, disabled, private mode),
 // the data stays in memory for this visit and `status` becomes "unavailable" so the page can say so.
 
+/** How long another tab may need to notice what this one saved. */
+const OTHER_TAB_DELAY_MS = 3_000;
+
 export type StorageStatus = "ok" | "unavailable";
 
 const SERVER_SNAPSHOT = emptyData();
 let current: AppData | null = null;
 /** The saved text that `current` was read from or saved as. */
 let currentText: string | null = null;
+/** What this tab changed in the last moments, in case another tab saves over it. */
+let recent: { items: AppData; until: number } | null = null;
 let status: StorageStatus = "ok";
 const listeners = new Set<() => void>();
 
@@ -87,7 +93,10 @@ export function update(change: (data: AppData) => AppData): boolean {
   // Another tab may have saved a moment ago, before its event reached this one. Not when saving
   // fails: then the newest copy is the one in memory.
   if (status === "ok" && readItem(DATA_KEY) !== currentText) current = null;
-  const next = change(read());
+  const before = read();
+  const next = change(before);
+  const items = changedItems(before, next);
+  recent = { items: recent && Date.now() < recent.until ? mergeData(items, recent.items) : items, until: Date.now() + OTHER_TAB_DELAY_MS };
   current = next;
   const saved = persist(next);
   emit();
@@ -97,7 +106,22 @@ export function update(change: (data: AppData) => AppData): boolean {
 function onStorage(event: StorageEvent) {
   if (event.key !== DATA_KEY && event.key !== null) return;
   current = null; // Another tab changed it: read again.
+  bringBackRecent();
   emit();
+}
+
+/**
+ * Two tabs that save at the same moment each write the whole document, and the later one may not
+ * have seen the earlier one's change (Safari needs a while to pass it on). The earlier one adds its
+ * change again.
+ */
+function bringBackRecent() {
+  if (!recent || Date.now() >= recent.until) return;
+  const saved = read();
+  const complete = mergeData(saved, recent.items);
+  if (stableJson(complete) === stableJson(saved)) return;
+  current = complete;
+  persist(complete);
 }
 
 function subscribe(listener: () => void) {
@@ -109,6 +133,13 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** Replaces everything. Unlike after update(), nothing that was here a moment ago can come back. */
+export function replaceData(change: (data: AppData) => AppData): boolean {
+  const saved = update(change);
+  recent = null;
+  return saved;
+}
+
 export const dataStore = {
   subscribe,
   getSnapshot: read,
@@ -118,6 +149,7 @@ export const dataStore = {
   _resetForTests() {
     current = null;
     currentText = null;
+    recent = null;
     status = "ok";
   },
 };
