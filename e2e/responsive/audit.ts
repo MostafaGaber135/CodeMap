@@ -302,8 +302,9 @@ export function auditPage(insets: Insets): Problem[] {
   // ---- fields and touch targets
   for (const field of controls) {
     if (!field.matches("textarea, select, [contenteditable='true'], input:not([type=checkbox], [type=radio], [type=file])")) continue;
-    const fontSize = parseFloat(getComputedStyle(field).fontSize);
-    if (fontSize < MIN_FIELD_TEXT) report("field text under 16px", field, `${size(fontSize)}px`);
+    const { fontSize, direction } = getComputedStyle(field);
+    if (parseFloat(fontSize) < MIN_FIELD_TEXT) report("field text under 16px", field, fontSize);
+    if (field.matches(":placeholder-shown") && direction !== getComputedStyle(root).direction) report("example runs the wrong way", field, field.getAttribute("placeholder") ?? "");
   }
   const start = { x: window.scrollX, y: window.scrollY };
   for (const control of controls) {

@@ -4,6 +4,7 @@ import { useId } from "react";
 import { useTranslations } from "next-intl";
 import type { SearchFilters } from "../../logic/search";
 import { LevelSelect, TopicSelect } from "../ui/ContentFilterFields";
+import { fieldDirection } from "../ui/field-direction";
 
 const selectClass = "mt-1 block min-h-target w-full text-ellipsis rounded-xl border border-line bg-surface px-3 focus:border-ink";
 
@@ -30,9 +31,9 @@ export function SearchForm({ filters, onQueryChange, onFilterChange }: Props) {
         value={filters.query}
         onChange={(e) => onQueryChange(e.target.value)}
         placeholder={t("placeholder")}
-        dir="auto"
+        dir={fieldDirection(filters.query)}
         autoComplete="off"
-        className="mt-2 block min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-[1.05rem] focus:border-ink"
+        className="mt-2 block min-h-12 w-full text-ellipsis rounded-xl border border-line bg-surface px-4 text-[1.05rem] focus:border-ink"
       />
       <fieldset className="mt-5 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <legend className="sr-only">{t("filtersLabel")}</legend>

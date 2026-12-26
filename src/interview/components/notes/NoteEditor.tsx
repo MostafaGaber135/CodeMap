@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { LIMITS } from "../../storage/schema";
+import { fieldDirection } from "../ui/field-direction";
 import { linkQuiet } from "../ui/styles";
 import type { Note } from "./use-note";
 
@@ -38,7 +39,7 @@ export function NoteEditor({ id, label, rows, note }: Props) {
         maxLength={LIMITS.noteLength}
         rows={rows}
         placeholder={t("placeholder")}
-        dir="auto"
+        dir={fieldDirection(note.text)}
         spellCheck
         className="block min-h-20 w-full resize-y overscroll-contain rounded-xl border border-line bg-bg px-3.5 py-3 text-base leading-relaxed placeholder:text-muted/70 focus:border-ink focus:outline-none"
       />

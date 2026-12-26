@@ -10,6 +10,7 @@ import { matches } from "../../logic/search";
 import { parseNoteKey, type AppData, type NoteRecord } from "../../storage/schema";
 import { useData, useIsClient } from "../../storage/store";
 import { buttonPrimary } from "../ui/styles";
+import { fieldDirection } from "../ui/field-direction";
 import { LineBadge } from "../ui/LineBadge";
 import { PageColumn, PageTitle } from "../ui/Page";
 import { InlineText } from "../ui/RichText";
@@ -65,9 +66,9 @@ export function NotesList() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("searchPlaceholder")}
-              dir="auto"
+              dir={fieldDirection(query)}
               autoComplete="off"
-              className="mt-2 block min-h-12 w-full rounded-xl border border-line bg-surface px-4 focus:border-ink"
+              className="mt-2 block min-h-12 w-full text-ellipsis rounded-xl border border-line bg-surface px-4 focus:border-ink"
             />
           </div>
           <p role="status" className="mt-6 font-semibold">
