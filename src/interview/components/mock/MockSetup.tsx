@@ -11,7 +11,7 @@ import { LevelSelect, TopicSelect } from "../ui/ContentFilterFields";
 import { PageColumn, PageTitle } from "../ui/Page";
 import { buttonPrimary } from "../ui/styles";
 
-const selectClass = "mt-2 block min-h-12 w-full text-ellipsis rounded-xl border border-line bg-bg px-3 text-base focus:border-ink";
+const selectClass = { labelClassName: "font-medium", fieldClassName: "min-h-12 bg-bg" };
 
 /** Choose a topic, a level and how many questions, then start. */
 export function MockSetup() {
@@ -19,8 +19,6 @@ export function MockSetup() {
   const [topic, setTopic] = useState<TopicId | null>(null);
   const [level, setLevel] = useState<Level | null>(null);
   const [count, setCount] = useState<number>(MOCK_COUNTS[0]);
-  const topicId = useId();
-  const levelId = useId();
   const pool = questions.filter((q) => matchesFilter(q, { topic, level }));
   const available = pool.length;
   const willAsk = Math.min(count, available);
@@ -40,25 +38,14 @@ export function MockSetup() {
           {t("setupTitle")}
         </h2>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
-          <div>
-            <label htmlFor={topicId} className="font-medium">
-              {t("topic")}
-            </label>
-            <TopicSelect id={topicId} value={topic} onChange={setTopic} allLabel={t("allTopics")} className={selectClass} />
-          </div>
-          <div>
-            <label htmlFor={levelId} className="font-medium">
-              {t("level")}
-            </label>
-            <LevelSelect id={levelId} value={level} onChange={setLevel} allLabel={t("allLevels")} className={selectClass} />
-          </div>
+          <TopicSelect label={t("topic")} value={topic} onChange={setTopic} allLabel={t("allTopics")} {...selectClass} />
+          <LevelSelect label={t("level")} value={level} onChange={setLevel} allLabel={t("allLevels")} {...selectClass} />
         </div>
 
         <CountChoice value={count} onChange={setCount} />
 
         <p className="mt-5 text-muted" aria-live="polite">
           {t("available", { count: available })}
-          {available > 0 && available < count ? <> {t("tooFew", { available })}</> : null}
         </p>
         {available > 0 ? <p className="mt-1 text-sm text-muted">{t("duration", { minutes: (willAsk * SECONDS_PER_QUESTION) / 60 })}</p> : null}
 

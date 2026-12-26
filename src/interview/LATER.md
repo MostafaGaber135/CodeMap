@@ -19,7 +19,6 @@ Ideas and known gaps. The site does not need any of them to be useful today.
 - Accounts, so progress follows a learner to another device. The saved document is ready for it: a
   sync can use the same rule as import, where the newer `updatedAt` wins for each record.
 - A reminder when reviews are due. It needs accounts first.
-- Search keeps its filters in the address, but going back and forward does not update the search box.
 - Notes are plain text only. Formatting, or a code block inside a note, could come later.
 
 ## Technical
