@@ -1,7 +1,7 @@
 import { highlightCode, tagHighlighter, tags as t } from "@lezer/highlight";
 import { parser } from "@lezer/javascript";
 
-/** Token classes shared by the static code blocks and the editor (colours in interview.css). */
+/** Token classes shared by the static code blocks and the editor (colours in globals.css). */
 export const codeHighlighter = tagHighlighter([
   { tag: [t.keyword, t.controlKeyword, t.moduleKeyword, t.definitionKeyword, t.operatorKeyword], class: "tok-keyword" },
   { tag: [t.bool, t.null, t.atom, t.self], class: "tok-bool" },

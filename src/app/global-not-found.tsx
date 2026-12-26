@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "./(interview)/interview.css";
+import "./globals.css";
 import { fontVariables } from "@/interview/components/layout/fonts";
 import { buttonPrimary } from "@/interview/components/ui/styles";
 import { messages } from "@/interview/i18n/messages";
