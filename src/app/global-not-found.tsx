@@ -4,6 +4,7 @@ import { fontVariables } from "@/interview/components/layout/fonts";
 import { buttonPrimary } from "@/interview/components/ui/styles";
 import { messages } from "@/interview/i18n/messages";
 import { localeDirection, routing } from "@/interview/i18n/routing";
+import { siteIcons } from "@/interview/site-icons";
 import { THEME_SCRIPT } from "@/interview/storage/theme-script";
 
 // 404 for addresses that belong to no language: files that do not exist, such as /old-page.html.
@@ -12,7 +13,7 @@ import { THEME_SCRIPT } from "@/interview/storage/theme-script";
 
 export const metadata: Metadata = {
   title: "404 | CodeMap",
-  icons: [{ rel: "icon", type: "image/x-icon", url: "/favicon.ico" }],
+  icons: siteIcons,
 };
 
 export default function GlobalNotFound() {
