@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke-linecap="round">
+  <!-- BrandMark.tsx for small sizes: on its own light tile, lines on whole pixels at 16x16, a thicker ring. -->
+  <rect width="32" height="32" rx="7" fill="#fbfaf6"/>
+  <path d="M26 8H12a4 4 0 0 0-4 4v14" stroke="#95600f" stroke-width="4"/>
+  <path d="M26 20h-8a6 6 0 0 1-6-6V8" stroke="#10697a" stroke-width="4"/>
+  <circle cx="12" cy="8" r="4.5" fill="#fbfaf6" stroke="#1c2321" stroke-width="3"/>
+</svg>
