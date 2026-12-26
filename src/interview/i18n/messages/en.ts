@@ -128,6 +128,8 @@ const en: Messages = {
     expected: "Expected",
     actual: "Got",
     threw: "Error",
+    showTestCode: "Show the test code",
+    hideTestCode: "Hide the test code",
     summary: "{passed} of {total} passed",
     allPassed: "Every test passed. Well done.",
     nextHere: "Next at this station",

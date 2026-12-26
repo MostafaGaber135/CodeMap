@@ -77,9 +77,9 @@ export function NotesList() {
           {shown.length === 0 ? (
             <p className="mt-3 rounded-xl bg-surface-2 px-4 py-3">{t("noResults", { query })}</p>
           ) : (
-            <ul className="mt-3 space-y-3">
+            <ul className="row-list mt-3">
               {shown.map(({ item, note }) => (
-                <NoteCard key={`${item.kind}:${item.id}`} item={item} note={note} />
+                <NoteRow key={`${item.kind}:${item.id}`} item={item} note={note} />
               ))}
             </ul>
           )}
@@ -89,21 +89,21 @@ export function NotesList() {
   );
 }
 
-function NoteCard({ item, note }: WrittenNote) {
+function NoteRow({ item, note }: WrittenNote) {
   const t = useTranslations("notesPage");
   const tc = useTranslations("common");
   const locale = useLocale();
   const text = useLocalized();
   return (
     <li>
-      <Link href={itemHref(item)} className="group block rounded-2xl border border-line bg-surface p-4 hover:border-ink sm:p-5">
+      <Link href={itemHref(item)} className="row block py-4">
         <span className="flex flex-wrap items-center gap-2 text-sm text-muted">
           <LineBadge track={getTopic(item.topic).track} />
           <span>{tc(item.kind)}</span>
           <span aria-hidden="true">·</span>
           <span>{t("updated", { date: formatDate(locale, note.updatedAt) })}</span>
         </span>
-        <span className="mt-1.5 block font-semibold group-hover:underline group-hover:underline-offset-4">
+        <span className="mt-1.5 block font-semibold">
           <InlineText text={text(item.title)} />
         </span>
         <span dir="auto" className="mt-2 line-clamp-4 max-w-text whitespace-pre-wrap wrap-anywhere border-s-2 border-js ps-3 text-muted">

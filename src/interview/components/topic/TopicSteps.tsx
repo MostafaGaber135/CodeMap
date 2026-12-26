@@ -34,15 +34,15 @@ export function TopicSteps({ topicId, track }: { topicId: TopicId; track: TrackI
           {items.map((item, i) => {
             const status = statuses[i];
             return (
-              <li key={item.id} className="relative flex gap-4 py-3">
+              <li key={item.id} className="relative flex gap-4">
                 <span
                   aria-hidden="true"
-                  className={`relative z-10 mt-1.5 size-6 shrink-0 rounded-full border-[5px] ${color.border} ${status === "done" ? color.background : "bg-surface"}`}
+                  className={`relative z-10 mt-4.5 size-6 shrink-0 rounded-full border-[5px] ${color.border} ${status === "done" ? color.background : "bg-surface"}`}
                 />
-                <Link href={itemHref(item)} className="group flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-4 gap-y-1 rounded-lg">
+                <Link href={itemHref(item)} className="row flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-4 gap-y-1 py-3">
                   <span className="min-w-0">
                     <span className="block text-sm text-muted">{tc(item.kind)}</span>
-                    <span className="block font-medium group-hover:underline group-hover:underline-offset-4">
+                    <span className="block font-medium">
                       <InlineText text={text(item.title)} />
                     </span>
                   </span>

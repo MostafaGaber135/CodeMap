@@ -5,13 +5,13 @@ import type { Course } from "../../content";
 export function CourseLinks({ courses }: { courses: Course[] }) {
   const t = useTranslations("topic");
   return (
-    <ul className="mt-4 divide-y divide-line border-y border-line">
+    <ul className="row-list mt-4">
       {courses.map((c) => (
         <li key={c.url}>
-          <a href={c.url} target="_blank" rel="noopener noreferrer" className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3.5">
+          <a href={c.url} target="_blank" rel="noopener noreferrer" className="row flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3.5">
             <span className="min-w-0">
               {/* The title reads in its own direction, but starts where the row starts. */}
-              <span className="block font-medium group-hover:underline group-hover:underline-offset-4">
+              <span className="block font-medium">
                 <bdi>{c.title}</bdi>
               </span>
               <span className="block text-sm text-muted">
