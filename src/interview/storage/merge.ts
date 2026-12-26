@@ -1,5 +1,5 @@
 import { getChallenge } from "../content";
-import { DATA_VERSION, LIMITS, type AppData, type ChallengeRecord, type MockRecord, type NoteRecord } from "./schema";
+import { DATA_VERSION, emptyData, LIMITS, type AppData, type ChallengeRecord, type MockRecord, type NoteRecord } from "./schema";
 
 // Joins two copies of the saved data, for an imported file and for the account. Each item is
 // decided by its own time of change. The result is the same whichever copy comes first, so two
@@ -41,6 +41,21 @@ function mergeMocks(a: MockRecord[], b: MockRecord[]): MockRecord[] {
   return [...byId.values()].sort((x, y) => x.finishedAt.localeCompare(y.finishedAt) || (x.id < y.id ? -1 : 1)).slice(-LIMITS.mocks);
 }
 
+function changedRecords<T>(before: Record<string, T>, after: Record<string, T>): Record<string, T> {
+  return Object.fromEntries(Object.entries(after).filter(([key, record]) => record !== before[key]));
+}
+
+/** Only the items that are new or different in `after`. */
+export function changedItems(before: AppData, after: AppData): AppData {
+  return {
+    ...emptyData(),
+    questions: changedRecords(before.questions, after.questions),
+    challenges: changedRecords(before.challenges, after.challenges),
+    notes: changedRecords(before.notes, after.notes),
+    mocks: after.mocks.filter((mock) => !before.mocks.includes(mock)),
+  };
+}
+
 /** Per item the newer one wins. The local unfinished interview stays. */
 export function mergeData(local: AppData, incoming: AppData): AppData {
   return {
@@ -50,7 +65,8 @@ export function mergeData(local: AppData, incoming: AppData): AppData {
     notes: mergeRecords(local.notes, incoming.notes, newer),
     mocks: mergeMocks(local.mocks, incoming.mocks),
     mockSession: local.mockSession,
-    prefs: newer(local.prefs, incoming.prefs),
+    // A theme without a time never replaces the one chosen here.
+    prefs: incoming.prefs.updatedAt ? newer(local.prefs, incoming.prefs) : local.prefs,
   };
 }
 
