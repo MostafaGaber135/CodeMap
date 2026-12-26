@@ -1,7 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { auditPage, NO_INSETS } from "./audit";
 import { resize } from "./check";
-import { canPress, cursorIsVisible, doubleTextSize, openAndroidKeyboard, prepareIPhoneKeyboard, setIPhoneKeyboard, setSafeArea, swipe } from "./phone";
+import { canPress, cursorIsVisible, doubleTextSize, openAndroidKeyboard, prepareIPhoneKeyboard, setIPhoneKeyboard, setSafeArea, swipe, untilStill, type FreeArea } from "./phone";
 import { button, STATES, typeCode, type State } from "./states";
 import { openState, PHONE } from "./visit";
 
@@ -19,6 +19,12 @@ const state = (name: string) => STATES.find((s) => s.name === name)!;
 const results = (page: Page) => page.locator("#results-title");
 const visibleNote = (page: Page) => page.locator("textarea:visible");
 
+async function expectInView(page: Page, run: Locator, when: string, area: FreeArea) {
+  await untilStill(page);
+  expect(await cursorIsVisible(page, area), `the cursor ${when}`).toBe(true);
+  expect(await canPress(run, area), `the Run button ${when}`).toBe(true);
+}
+
 test.describe("typing with the phone keyboard open", () => {
   for (const [name, width, height, keyboard] of [
     ["phone", 390, 844, 390],
@@ -28,34 +34,50 @@ test.describe("typing with the phone keyboard open", () => {
     test(`Android, ${name}: the cursor and the Run button stay in view, and Run shows the results`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       const { m } = await openState(page, "ar", challenge);
+      const run = button(page, m.challenge.run);
       await typeCode(page, LONG_CODE);
-      await openAndroidKeyboard(page, keyboard);
-      await expect.poll(() => cursorIsVisible(page), "when the keyboard has opened").toBe(true);
+      const free = await openAndroidKeyboard(page, keyboard);
+      await expectInView(page, run, "when the keyboard has opened", free);
       await page.keyboard.type("x");
-      await expect.poll(() => cursorIsVisible(page), "while typing").toBe(true);
-      expect(await canPress(button(page, m.challenge.run))).toBe(true);
-      await button(page, m.challenge.run).tap();
+      await expectInView(page, run, "while typing", free);
+      await run.tap();
       await expect(results(page)).toBeFocused();
       await expect.poll(() => canPress(results(page))).toBe(true);
     });
 
-    test(`iPhone, ${name}: the cursor and the Run button stay in view`, async ({ page }) => {
-      await page.setViewportSize({ width, height });
-      await prepareIPhoneKeyboard(page);
-      const { m } = await openState(page, "ar", challenge);
-      await typeCode(page, LONG_CODE);
-      const run = button(page, m.challenge.run);
-      const free = await setIPhoneKeyboard(page, keyboard);
-      await expect.poll(() => cursorIsVisible(page, free), "when the keyboard has opened").toBe(true);
-      expect(await canPress(run, free)).toBe(true);
-      await page.keyboard.type("x");
-      await expect.poll(() => cursorIsVisible(page, free), "while typing").toBe(true);
+    // Safari shows the cursor by scrolling the page, by moving the visible part down the window, or both.
+    for (const [part, panned] of [["upper", 0], ["middle", keyboard / 2], ["lower", keyboard]] as const) {
+      test(`iPhone, ${name}, ${part} part visible: the cursor and the Run button stay in view`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await prepareIPhoneKeyboard(page);
+        const { m } = await openState(page, "ar", challenge);
+        const run = button(page, m.challenge.run);
+        await typeCode(page, LONG_CODE);
+        await untilStill(page);
+        const free = await setIPhoneKeyboard(page, keyboard, panned);
+        await expectInView(page, run, "when the keyboard has opened", free);
+        await page.keyboard.type("x");
+        await expectInView(page, run, "while typing", free);
+      });
+    }
 
-      // Safari may also show the cursor by moving the visible part down the window, not the page.
-      await page.evaluate((by) => window.scrollBy(0, -by), keyboard);
-      const moved = await setIPhoneKeyboard(page, keyboard, keyboard);
-      await expect.poll(() => canPress(run, moved), "in the lower part of the window").toBe(true);
-    });
+    for (const phone of ["Android", "iPhone"]) {
+      test(`${phone}, ${name}: after a tap on the first line, low in the window, the starter code and the Run button are in view`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        if (phone === "iPhone") await prepareIPhoneKeyboard(page);
+        const { m } = await openState(page, "ar", challenge);
+        const run = button(page, m.challenge.run);
+        const firstLine = page.locator(".cm-line").first();
+        await firstLine.evaluate((line, low) => window.scrollBy(0, line.getBoundingClientRect().bottom - low), height * 0.8);
+        await firstLine.tap();
+        await untilStill(page);
+
+        const openKeyboard = phone === "iPhone" ? setIPhoneKeyboard : openAndroidKeyboard;
+        await expectInView(page, run, "when the keyboard has opened", await openKeyboard(page, keyboard));
+        const lastLine = (await page.locator(".cm-line").last().boundingBox())!;
+        expect(lastLine.y + lastLine.height, "the last line ends above the Run button").toBeLessThanOrEqual((await run.boundingBox())!.y);
+      });
+    }
 
     test(`${name}: the note sheet shows its text box and can be closed`, async ({ page }) => {
       await page.setViewportSize({ width, height });
@@ -64,9 +86,11 @@ test.describe("typing with the phone keyboard open", () => {
       const close = button(page, m.common.close);
       await visibleNote(page).tap();
 
-      const free = await setIPhoneKeyboard(page, keyboard);
-      expect(await canPress(close, free), "iPhone: close").toBe(true);
-      expect(await canPress(visibleNote(page), free), "iPhone: text box").toBe(true);
+      for (const panned of [0, keyboard / 2, keyboard]) {
+        const free = await setIPhoneKeyboard(page, keyboard, panned);
+        expect(await canPress(close, free), `iPhone, moved by ${panned}: close`).toBe(true);
+        expect(await canPress(visibleNote(page), free), `iPhone, moved by ${panned}: text box`).toBe(true);
+      }
       await setIPhoneKeyboard(page, 0);
 
       await openAndroidKeyboard(page, keyboard);
@@ -77,6 +101,22 @@ test.describe("typing with the phone keyboard open", () => {
       await expect(page.locator("dialog")).toBeHidden();
     });
   }
+});
+
+test("iPhone: typing does not move the page while the cursor can be seen, and the code still scrolls sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 375 });
+  await prepareIPhoneKeyboard(page);
+  await openState(page, "ar", challenge);
+  await typeCode(page, LONG_CODE);
+  await untilStill(page);
+  const lowerPart = await setIPhoneKeyboard(page, 200, 200);
+  await untilStill(page);
+  const pageTop = () => page.evaluate(() => window.scrollY);
+  const before = await pageTop();
+  await page.keyboard.insertText(WIDE_LINE);
+  await untilStill(page);
+  expect(await pageTop()).toBe(before);
+  expect(await cursorIsVisible(page, lowerPart), "the cursor at the end of a wide line").toBe(true);
 });
 
 test.describe("turning the phone", () => {

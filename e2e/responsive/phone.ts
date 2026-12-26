@@ -2,8 +2,14 @@ import type { Locator, Page } from "@playwright/test";
 import type { Insets } from "./audit";
 import { resize } from "./check";
 
+/** The part of the window that a keyboard leaves free. */
+export interface FreeArea {
+  top: number;
+  bottom: number;
+}
+
 /** Visible, not covered, and inside the window or the part of it the keyboard leaves free. */
-export async function canPress(target: Locator, area?: { top: number; bottom: number }): Promise<boolean> {
+export async function canPress(target: Locator, area?: FreeArea): Promise<boolean> {
   return target.evaluate((element, area) => {
     const rect = element.getBoundingClientRect();
     const { top, bottom } = area ?? { top: 0, bottom: window.innerHeight };
@@ -14,7 +20,7 @@ export async function canPress(target: Locator, area?: { top: number; bottom: nu
 }
 
 /** Whether the editor's cursor is inside the window, or the part the keyboard leaves free, and nothing covers it. */
-export async function cursorIsVisible(page: Page, area?: { top: number; bottom: number }): Promise<boolean> {
+export async function cursorIsVisible(page: Page, area?: FreeArea): Promise<boolean> {
   return page.locator(".cm-cursor-primary").evaluate((cursor, area) => {
     const rect = cursor.getBoundingClientRect();
     const { top, bottom } = area ?? { top: 0, bottom: window.innerHeight };
@@ -25,9 +31,10 @@ export async function cursorIsVisible(page: Page, area?: { top: number; bottom: 
 }
 
 /** Android makes the page shorter while its keyboard is open (interactiveWidget in the layout). */
-export async function openAndroidKeyboard(page: Page, height: number) {
+export async function openAndroidKeyboard(page: Page, height: number): Promise<FreeArea> {
   const { width, height: full } = page.viewportSize()!;
   await resize(page, { width, height: full - height });
+  return { top: 0, bottom: full - height };
 }
 
 /**
@@ -60,7 +67,7 @@ export async function prepareIPhoneKeyboard(page: Page) {
 }
 
 /** `panned` is how far Safari has moved the visible part down the page to show the field. */
-export async function setIPhoneKeyboard(page: Page, covered: number, panned = 0): Promise<{ top: number; bottom: number }> {
+export async function setIPhoneKeyboard(page: Page, covered: number, panned = 0): Promise<FreeArea> {
   await page.evaluate(
     ([covered, panned]) => {
       (window as unknown as { setIPhoneKeyboard: (covered: number, panned: number) => void }).setIPhoneKeyboard(covered, panned);
@@ -109,13 +116,19 @@ export async function swipe(page: Page, from: { x: number; y: number }, by: { x:
   await touch("touchStart", 0);
   for (let step = 1; step <= STEPS; step++) await touch("touchMove", step);
   await touch("touchEnd", STEPS);
-  // The page keeps moving for a moment after the finger leaves.
+  await untilStill(page);
+}
+
+/** The page keeps moving after a finger leaves it, and the editor waits a moment before it shows its cursor. */
+export async function untilStill(page: Page) {
   await page.evaluate(async () => {
     const place = () => `${window.scrollX} ${window.scrollY}`;
+    // The editor scrolls in the next frame, so a pause alone is not enough on a busy computer.
+    const pause = () => new Promise((resolve) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(resolve)), 150));
     let last = "";
     while (last !== place()) {
       last = place();
-      await new Promise((resolve) => setTimeout(resolve, 150));
+      await pause();
     }
   });
 }
