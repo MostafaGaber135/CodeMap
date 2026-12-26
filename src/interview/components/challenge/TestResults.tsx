@@ -6,19 +6,22 @@ import { useLocalized } from "../../i18n/use-localized";
 import { formatJson } from "../../runner/format-json";
 import type { RunResult, TestOutcome } from "../../runner/harness";
 import { InlineText } from "../ui/RichText";
+import { ChallengeNext } from "./ChallengeNext";
 
 interface Props {
   challenge: Challenge;
-  /** null before the first run. */
+  running: boolean;
+  /** null before the first run, and while the tests run. */
   result: RunResult | null;
   headingRef: React.Ref<HTMLHeadingElement>;
 }
 
 /** The challenge's tests, with the outcome of the last run. */
-export function TestResults({ challenge, result, headingRef }: Props) {
+export function TestResults({ challenge, running, result, headingRef }: Props) {
   const t = useTranslations("challenge");
   const outcomes = result?.kind === "done" ? result.tests : null;
   const passed = outcomes?.filter((r) => r.pass).length ?? 0;
+  const allPassed = passed > 0 && passed === outcomes?.length;
 
   return (
     <section aria-labelledby="results-title" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
@@ -29,7 +32,7 @@ export function TestResults({ challenge, result, headingRef }: Props) {
         {outcomes ? (
           <span
             className={`rounded-full px-3 py-0.5 text-sm font-semibold ${
-              passed === outcomes.length ? "bg-known-soft text-known" : "bg-unknown-soft text-unknown"
+              allPassed ? "bg-known-soft text-known" : "bg-unknown-soft text-unknown"
             }`}
           >
             {t("summary", { passed, total: outcomes.length })}
@@ -38,8 +41,9 @@ export function TestResults({ challenge, result, headingRef }: Props) {
       </div>
 
       <div role="status" aria-live="polite" className="mt-3">
-        <RunStatus result={result} functionName={challenge.functionName} />
+        {running ? <p className="text-muted">{t("testsRunning")}</p> : <RunStatus result={result} functionName={challenge.functionName} />}
       </div>
+      {allPassed ? <ChallengeNext challenge={challenge} /> : null}
 
       <ol className="mt-4 divide-y divide-line">
         {challenge.tests.map((test, i) => (

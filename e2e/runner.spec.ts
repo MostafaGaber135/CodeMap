@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { getChallenge } from "../src/interview/content";
 
 // The code runner in a real browser: results, the 2-second stop, and isolation.
 
@@ -45,6 +46,38 @@ test("a wrong solution shows which tests failed and what it returned", async ({ 
   await run(page);
   await expect(page.getByText(/^نجح [0-8] من 9$/)).toBeVisible();
   await expect(page.getByText("الناتج:").first()).toBeVisible();
+});
+
+test("after every test has passed, the next step at the station and the way back to the map are shown", async ({ page }) => {
+  const next = page.getByRole("link", { name: "الخطوة التالية" });
+  await typeCode(page, "function once(fn) { return fn; }");
+  await run(page);
+  await expect(page.getByText(/^نجح [0-8] من 9$/)).toBeVisible();
+  await expect(next).toHaveCount(0);
+
+  await typeCode(page, getChallenge("js-once")!.solution);
+  await run(page);
+  await expect(page.getByText("كل الاختبارات نجحت")).toBeVisible();
+  await expect(page.getByText("التالي في هذه المحطة · تحدي كود")).toBeVisible();
+  await expect(page.locator('main a[href="/ar#map"]')).toBeVisible();
+  await next.click();
+  await expect(page).toHaveURL(/\/ar\/challenges\/js-memoize$/);
+});
+
+test("while the tests run, nothing of the last result is on the screen", async ({ page }) => {
+  await typeCode(page, "function once(fn) { return fn; }");
+  await run(page);
+  const summary = page.getByText(/^نجح [0-8] من 9$/);
+  const wrongValue = page.getByText("الناتج:");
+  await expect(summary).toBeVisible();
+  await expect(wrongValue.first()).toBeVisible();
+
+  await typeCode(page, "function once(fn) { while (true) {} }");
+  await run(page);
+  await expect(page.getByText("تعمل الاختبارات الآن…")).toBeVisible();
+  await expect(summary).toHaveCount(0);
+  await expect(wrongValue).toHaveCount(0);
+  await expect(page.getByText("أوقفنا الكود بعد ثانيتين")).toBeVisible({ timeout: 5000 });
 });
 
 test("an endless loop is stopped after about 2 seconds and the page stays responsive", async ({ page }) => {
