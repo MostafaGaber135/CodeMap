@@ -6,7 +6,7 @@ import base from "./playwright.config";
 export default defineConfig(base, {
   testDir: "e2e/responsive",
   testIgnore: [],
-  // One test measures a page at about 75 sizes.
+  // One test measures a page at more than 80 sizes.
   timeout: 180_000,
   fullyParallel: true,
   workers: 2,
