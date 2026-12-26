@@ -259,7 +259,7 @@ test.describe("notch and home bar", () => {
     ["upright", { width: 390, height: 844 }, { top: 59, right: 0, bottom: 34, left: 0 }],
     ["on its side", { width: 844, height: 390 }, { top: 0, right: 59, bottom: 21, left: 59 }],
   ] as const) {
-    for (const stateName of ["home, reviews due and an unfinished interview", "menu open", "answer open", "note sheet, long note saved", "challenge", "mock question", "progress, long history", "404"]) {
+    for (const stateName of ["home, reviews due and an unfinished interview", "menu open", "answer open", "note sheet, long note saved", "challenge", "mock question", "progress, long history", "sources page", "404"]) {
       test(`${name}: ${stateName}`, async ({ page }) => {
         await page.setViewportSize(size);
         await openState(page, "ar", state(stateName));
@@ -272,7 +272,7 @@ test.describe("notch and home bar", () => {
 });
 
 test.describe("text size at 200%", () => {
-  for (const name of ["home, reviews due and an unfinished interview", "menu open", "answer open", "note sheet, long note saved", "challenge, hint and failing results", "mock question", "search, everything", "progress, long history", "notes, long notes"]) {
+  for (const name of ["home, reviews due and an unfinished interview", "menu open", "answer open", "note sheet, long note saved", "challenge, hint and failing results", "mock question", "search, everything", "progress, long history", "notes, long notes", "sources page"]) {
     test(name, async ({ page }) => {
       await openState(page, "en", state(name));
       await doubleTextSize(page);

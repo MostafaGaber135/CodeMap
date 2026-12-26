@@ -16,7 +16,7 @@ export function SiteFooter() {
           </Link>
         </p>
         {/* Each link has room for a finger, and the text still lines up with the page's edges. */}
-        <nav aria-label={t("aboutLabel")} className="-mx-2 flex flex-wrap items-center gap-x-1">
+        <nav aria-label={t("aboutLabel")} className="-mx-overhang flex flex-wrap items-center gap-x-1">
           {infoPageIds.map((id) => (
             <Link key={id} href={`/${id}`} className={`${linkText} px-2 hover:text-ink`}>
               {infoPages[id].title[locale]}
