@@ -226,6 +226,9 @@ test("swiping over the editor scrolls the page down and only the code sideways",
   expect(await pageTop()).toBeGreaterThan(200);
   expect(await codeLeft()).toBe(0);
 
+  // A fast swipe may carry the page past the editor.
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await untilStill(page);
   const before = await pageTop();
   await swipe(page, onTheCode, { x: -180, y: 0 });
   expect(await codeLeft()).toBeGreaterThan(100);

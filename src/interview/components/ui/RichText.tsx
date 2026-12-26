@@ -16,19 +16,27 @@ const WORD_WITH_CODE = /(?:[^\s`]|\u00a0)*(?:`[^`]*`(?:[^\s`]|\u00a0)*)+/g;
 /** Code that no line ends in the middle of: one short name, such as `map` or `Promise.all`. */
 const SHORT_NAME = /^[\w$.]{1,14}(\(\))?$/;
 
+/** Code that is wider than a whole line may end that line after one of these signs. */
+const AFTER_SIGN = /(?<=[.,(])(?=.)/;
+
+function withBreaks(code: string): React.ReactNode {
+  return code.split(AFTER_SIGN).flatMap((piece, i) => (i === 0 ? [piece] : [<wbr key={i} />, piece]));
+}
+
 function WordWithCode({ word }: { word: string }) {
   const parts = word.split("`");
   const isCode = (i: number) => i % 2 === 1;
+  const isShort = parts.every((part, i) => !isCode(i) || SHORT_NAME.test(part));
   const content = parts.map((part, i) =>
     isCode(i) ? (
       <code key={i} className="code-inline" dir="ltr">
-        {part}
+        {isShort ? part : withBreaks(part)}
       </code>
     ) : (
       part
     )
   );
-  return parts.every((part, i) => !isCode(i) || SHORT_NAME.test(part)) ? content : <span className="code-whole">{content}</span>;
+  return isShort ? content : <span className="code-whole">{content}</span>;
 }
 
 /** Renders `inline code` between backticks as left-to-right code. */
@@ -48,7 +56,7 @@ export function CodeValue({ children }: { children: string }) {
   return (
     <span className="code-whole">
       <code dir="ltr" className="code-inline">
-        {children}
+        {withBreaks(children)}
       </code>
     </span>
   );

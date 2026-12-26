@@ -162,7 +162,8 @@
   box-decoration-break: clone;
 }
 /* Code that would not fit at the end of a line goes to the next one as a whole, with the "و" or the
-   full stop that touches it. Only when it is wider than a line does it break, anywhere. */
+   full stop that touches it. Only when it is wider than a line does it break: at a space or after a sign (RichText marks
+   those places), and in a very long word anywhere. */
 .code-whole {
   display: inline-block;
   max-width: 100%;
