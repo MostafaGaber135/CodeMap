@@ -97,8 +97,10 @@ function Answers({ result }: { result: MockRecord }) {
             <li key={questionId} className="flex gap-3">
               <span className="min-w-6 shrink-0 py-2 font-semibold text-muted">{i + 1}</span>
               <Link href={`/questions/${question.id}`} className="min-w-0 max-w-text flex-1 py-2 underline decoration-line underline-offset-4 hover:decoration-ink">
-                <InlineText text={text(question.prompt)} />
-                <span className={`ms-2 inline-block text-sm font-semibold ${ANSWER_COLOR[answer]}`}>({t(`answer.${answer}`)})</span>
+                <span className="me-2">
+                  <InlineText text={text(question.prompt)} />
+                </span>
+                <span className={`inline-block text-sm font-semibold ${ANSWER_COLOR[answer]}`}>({t(`answer.${answer}`)})</span>
               </Link>
             </li>
           );

@@ -64,7 +64,7 @@ function UpcomingReviews() {
           const question = getQuestion(id);
           if (!question) return null;
           return (
-            <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-1">
+            <li key={id} className="flex flex-col items-start gap-x-4 pt-1 pb-3 sm:flex-row sm:items-baseline sm:justify-between sm:pb-1">
               <Link href={`/questions/${id}`} className="min-w-0 py-2 underline decoration-line underline-offset-4 hover:decoration-ink">
                 <InlineText text={text(question.prompt)} />
               </Link>
