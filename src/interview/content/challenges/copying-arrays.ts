@@ -63,9 +63,9 @@ return [Object.keys(groups), groups["1"]];`,
       {
         name: { ar: "لا تغيّر المصفوفة الأصلية", en: "Does not change the original array" },
         code: `const list = [3, 1, 2];
-groupBy(list, (n) => (n > 1 ? "big" : "small"));
-return list;`,
-        expected: [3, 1, 2],
+const groups = groupBy(list, (n) => (n > 1 ? "big" : "small"));
+return [groups.big, list];`,
+        expected: [[3, 2], [3, 1, 2]],
       },
       {
         name: { ar: "مفاتيح بأسماء موجودة في كل كائن", en: "Keys named like built-in object methods" },
@@ -227,9 +227,9 @@ return [copy.self === copy, copy !== original, copy.name];`,
       {
         name: { ar: "لا تغيّر المصفوفة الأصلية", en: "Does not change the original array" },
         code: `const list = [1, 2, 3];
-chunk(list, 2);
-return list;`,
-        expected: [1, 2, 3],
+const parts = chunk(list, 2);
+return [parts, list];`,
+        expected: [[[1, 2], [3]], [1, 2, 3]],
       },
     ],
   },

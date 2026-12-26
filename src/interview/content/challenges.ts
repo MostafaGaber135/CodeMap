@@ -9,8 +9,8 @@ import { domEventsChallenges } from "./challenges/dom-events";
 
 // Every challenge, station by station, in route order. Each station has its own file in
 // ./challenges. content.test.ts runs each solution against its tests, checks that the starter
-// fails them, and runs common wrong answers (testing/wrong-solutions.ts) that must fail too, so a
-// half-right answer never looks finished. Timer tests use the harness's fake `clock`: they run at
+// passes none of them, and runs common wrong answers (testing/wrong-solutions.ts) that must fail
+// too, so a half-right answer never looks finished. Timer tests use the harness's fake `clock`: they run at
 // once and the same way every time.
 
 export const challenges: Challenge[] = [

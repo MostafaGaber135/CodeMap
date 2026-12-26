@@ -48,8 +48,8 @@ describe("challenges", () => {
       expect(await runTests(challenge, challenge.solution)).toEqual(challenge.tests.map(() => true));
     });
 
-    it(`${challenge.id}: the starter code fails (the tests really test something)`, async () => {
-      expect(await runTests(challenge, challenge.starter)).toContain(false);
+    it(`${challenge.id}: the starter code passes no test (each one really tests something)`, async () => {
+      expect(await runTests(challenge, challenge.starter)).toEqual(challenge.tests.map(() => false));
     });
   }
 });
