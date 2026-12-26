@@ -163,8 +163,11 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-/* Long values (test results) may break anywhere, not only where nothing else helps. */
-.code-inline.code-wrap {
+/* Code that would not fit at the end of a line goes to the next one as a whole, with the "و" or the
+   full stop that touches it. Only when it is wider than a line does it break, anywhere. */
+.code-whole {
+  display: inline-block;
+  max-width: 100%;
   overflow-wrap: anywhere;
 }
 .code-block {

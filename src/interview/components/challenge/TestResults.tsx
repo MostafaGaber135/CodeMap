@@ -5,7 +5,7 @@ import type { Challenge, ChallengeTest } from "../../content";
 import { useLocalized } from "../../i18n/use-localized";
 import { formatJson } from "../../runner/format-json";
 import type { RunResult, TestOutcome } from "../../runner/harness";
-import { InlineText } from "../ui/RichText";
+import { CodeValue, InlineText } from "../ui/RichText";
 import { ChallengeNext } from "./ChallengeNext";
 
 interface Props {
@@ -112,7 +112,7 @@ function TestRow({ test, outcome }: { test: ChallengeTest; outcome: TestOutcome 
           </p>
           <details>
             <summary className="cursor-pointer py-3 text-sm text-muted hover:text-ink">
-              {t("expected")}: <code dir="ltr" className="code-inline code-wrap">{formatJson(test.expected)}</code>
+              {t("expected")}: <CodeValue>{formatJson(test.expected)}</CodeValue>
             </summary>
             <pre dir="ltr" className="code-block mb-3 overflow-x-auto rounded-lg px-3 py-2 text-[0.82rem]">
               <code>{test.code}</code>
@@ -121,9 +121,7 @@ function TestRow({ test, outcome }: { test: ChallengeTest; outcome: TestOutcome 
           {outcome && !outcome.pass ? (
             <p className="pb-3 text-sm text-unknown">
               {outcome.error ? `${t("threw")}: ` : `${t("actual")}: `}
-              <code dir="ltr" className="code-inline code-wrap">
-                {outcome.error ?? outcome.actual}
-              </code>
+              <CodeValue>{outcome.error ?? outcome.actual ?? ""}</CodeValue>
             </p>
           ) : null}
         </div>

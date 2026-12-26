@@ -1,5 +1,3 @@
-import { Fragment } from "react";
-
 // "الـ" (alef, lam, tatweel) followed by a normal space, and the same with a no-break space.
 const ARTICLE_SPACE = /الـ /g;
 const ARTICLE_NBSP = "الـ ";
@@ -12,29 +10,47 @@ function keepArticle(text: string): string {
   return text.replace(ARTICLE_SPACE, ARTICLE_NBSP);
 }
 
-/**
- * Short code such as `useEffect` stays on one line. Longer code, such as a whole expression,
- * may wrap: on a phone it would otherwise push the page sideways.
- */
-function inlineCodeClass(code: string): string {
-  return code.includes(" ") || code.length > 24 ? "code-inline code-wrap" : "code-inline";
+/** A word with code in it, and what touches the code: "و`a`،" or, with a no-break space, "الـ `b`". */
+const WORD_WITH_CODE = /(?:[^\s`]|\u00a0)*(?:`[^`]*`(?:[^\s`]|\u00a0)*)+/g;
+
+/** Code that no line ends in the middle of: one short name, such as `map` or `Promise.all`. */
+const SHORT_NAME = /^[\w$.]{1,14}(\(\))?$/;
+
+function WordWithCode({ word }: { word: string }) {
+  const parts = word.split("`");
+  const isCode = (i: number) => i % 2 === 1;
+  const content = parts.map((part, i) =>
+    isCode(i) ? (
+      <code key={i} className="code-inline" dir="ltr">
+        {part}
+      </code>
+    ) : (
+      part
+    )
+  );
+  return parts.every((part, i) => !isCode(i) || SHORT_NAME.test(part)) ? content : <span className="code-whole">{content}</span>;
 }
 
 /** Renders `inline code` between backticks as left-to-right code. */
 export function InlineText({ text }: { text: string }) {
-  const parts = keepArticle(text).split("`");
+  const kept = keepArticle(text);
+  const nodes: React.ReactNode[] = [];
+  let end = 0;
+  for (const { 0: word, index } of kept.matchAll(WORD_WITH_CODE)) {
+    nodes.push(kept.slice(end, index), <WordWithCode key={index} word={word} />);
+    end = index + word.length;
+  }
+  return [...nodes, kept.slice(end)];
+}
+
+/** A value from the test results, which may be long. */
+export function CodeValue({ children }: { children: string }) {
   return (
-    <>
-      {parts.map((part, i) =>
-        i % 2 === 1 ? (
-          <code key={i} className={inlineCodeClass(part)} dir="ltr">
-            {part}
-          </code>
-        ) : (
-          <Fragment key={i}>{part}</Fragment>
-        )
-      )}
-    </>
+    <span className="code-whole">
+      <code dir="ltr" className="code-inline">
+        {children}
+      </code>
+    </span>
   );
 }
 
