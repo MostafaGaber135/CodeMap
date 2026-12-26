@@ -5,7 +5,8 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "e2e",
   // The whole responsive matrix takes much longer and has its own command: npm run test:responsive.
-  testIgnore: "responsive/**",
+  // The account tests need a local Supabase: npm run test:account.
+  testIgnore: ["responsive/**", "account/**"],
   timeout: 30_000,
   fullyParallel: false,
   workers: 1,
