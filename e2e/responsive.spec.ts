@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { routing } from "../src/interview/i18n/routing";
 import { auditSizes, describe, resize } from "./responsive/check";
-import { canPress, cursorIsVisible, openAndroidKeyboard } from "./responsive/phone";
+import { expectInView, openAndroidKeyboard } from "./responsive/phone";
 import { SAMPLE } from "./responsive/sizes";
 import { button, STATES, typeCode } from "./responsive/states";
 import { openState, PHONE } from "./responsive/visit";
@@ -26,12 +26,14 @@ for (const locale of routing.locales) {
 
 test("code can be typed and run with the phone keyboard open, and is kept when the phone is turned", async ({ page }) => {
   const { m } = await openState(page, "ar", { name: "challenge", path: () => "/challenges/js-once" });
+  const run = button(page, m.challenge.run);
+  await page.locator(".cm-line").first().tap();
+  const free = await openAndroidKeyboard(page, 390);
+  await expectInView(page, run, "when the keyboard has opened", free);
   await typeCode(page, `function once(fn) {\n${"  // one more line\n".repeat(40)}  return fn;\n}`);
-  await openAndroidKeyboard(page, 390);
   await page.keyboard.type("// mine");
-  await expect.poll(() => cursorIsVisible(page)).toBe(true);
-  expect(await canPress(button(page, m.challenge.run))).toBe(true);
-  await button(page, m.challenge.run).tap();
+  await expectInView(page, run, "while typing", free);
+  await run.tap();
   await expect(page.locator("#results-title")).toBeFocused();
 
   await resize(page, { width: 844, height: 390 });
