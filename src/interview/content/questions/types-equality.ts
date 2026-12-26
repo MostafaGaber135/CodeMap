@@ -22,8 +22,8 @@ console.log(NaN === NaN);`,
     output: "true\nfalse\ntrue\nfalse\nfalse",
     answer: {
       short: {
-        ar: "`===` يقارن القيمة والنوع معًا بدون أي تحويل. أما `==` فيحوّل النوع أولًا حسب قواعد محددة ثم يقارن. لذلك أستخدم `===` دائمًا، والاستثناء المقبول عادةً هو `value == null` لأنه يتحقق من `null` و`undefined` معًا.",
-        en: "The `===` operator compares value and type together, with no conversion. `==` first converts the types by fixed rules, then compares. So I always use `===`; the one exception most teams accept is `value == null`, which checks for both `null` and `undefined`.",
+        ar: "`===` يقارن القيمة والنوع معًا بدون أي تحويل. أما `==` فيحوّل النوع فقط إذا كان النوعان مختلفين، حسب قواعد محددة، ثم يقارن. لذلك أستخدم `===` دائمًا، والاستثناء المقبول عادةً هو `value == null` لأنه يتحقق من `null` و`undefined` معًا.",
+        en: "The `===` operator compares value and type together, with no conversion. `==` converts only when the types differ, by fixed rules, and then compares. So I always use `===`; the one exception most teams accept is `value == null`, which checks for both `null` and `undefined`.",
       },
       deep: {
         ar: "في `0 == \"\"` تحوّل JavaScript النص الفارغ إلى رقم فيصبح `0`، فتكون النتيجة `true`. أما `0 === \"\"` فتعطي `false` مباشرة لأن النوعين مختلفان.\n\nهناك قاعدة خاصة: `null` و`undefined` يساوي كل منهما الآخر مع `==`، ولا يساويان أي قيمة أخرى، لذلك `null == 0` تعطي `false`.\n\nو`NaN` هي القيمة الوحيدة التي لا تساوي نفسها. للتحقق منها نستخدم `Number.isNaN(value)`.",
