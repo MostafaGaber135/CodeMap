@@ -202,6 +202,13 @@ export const STATES: State[] = [
   },
   { name: "mock question", path: () => "/mock", saved: ({ prompt }) => ({ ...finishedLearner(), mockSession: runningInterview(prompt) }), shows: (m) => m.mock.skip },
   { name: "mock answer, last minute", path: () => "/mock", saved: ({ answer }) => ({ ...finishedLearner(), mockSession: runningInterview(answer, { revealed: true, minutesAgo: 29.5 }) }), shows: (m) => m.question.selfCheck },
+  {
+    name: "mock question, finish now?",
+    path: () => "/mock",
+    saved: ({ prompt }) => ({ ...finishedLearner(), mockSession: runningInterview(prompt) }),
+    steps: async ({ page, m }) => button(page, m.mock.finishNow).click(),
+    shows: (m) => m.mock.finishTitle,
+  },
   { name: "mock summary, time ran out", path: () => "/mock", saved: ({ prompt }) => ({ ...finishedLearner(), mockSession: runningInterview(prompt, { minutesAgo: 60, index: 12 }) }), shows: (m) => m.mock.timeUpAway },
 
   // ---- review

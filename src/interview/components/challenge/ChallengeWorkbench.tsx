@@ -8,7 +8,8 @@ import type { RunResult } from "../../runner/harness";
 import { runInSandbox } from "../../runner/sandbox";
 import { markChallenge } from "../../storage/actions";
 import { CodeBlock } from "../ui/CodeBlock";
-import { buttonPrimary, linkQuiet } from "../ui/styles";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
+import { buttonDanger, buttonPrimary, linkQuiet } from "../ui/styles";
 import { ChallengeHelp } from "./ChallengeHelp";
 import { TestResults } from "./TestResults";
 import { useChallengeCode } from "./use-challenge-code";
@@ -35,6 +36,7 @@ export function ChallengeWorkbench({ challenge, solution }: Props) {
   const [result, setResult] = useState<RunResult | null>(null);
   const runBar = useRef<HTMLDivElement>(null);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
+  const resetDialog = useRef<HTMLDialogElement>(null);
 
   async function run() {
     if (running || code === null) return;
@@ -52,8 +54,7 @@ export function ChallengeWorkbench({ challenge, solution }: Props) {
     resultsHeading.current?.focus();
   }
 
-  function confirmReset() {
-    if (!window.confirm(t("resetConfirm"))) return;
+  function startAgain() {
     reset();
     setResult(null);
     setResetKey((k) => k + 1);
@@ -99,12 +100,18 @@ export function ChallengeWorkbench({ challenge, solution }: Props) {
           <kbd dir="ltr" className="rounded-md border border-line px-2 py-0.5 font-mono text-xs text-muted max-sm:hidden pointer-coarse:hidden">
             {t("runShortcut")}
           </kbd>
-          {/* Not next to the keyboard: there it needs a second row, and it throws the code away. */}
-          <button type="button" onClick={confirmReset} disabled={running} className={`${linkQuiet} ms-auto text-sm font-medium max-sm:group-focus-within/editor:hidden`}>
+          {/* Not next to the keyboard: there it needs a second row, and it throws the code away. Only while
+              the code has the focus: hiding it for its own focus would swallow the press. */}
+          <button type="button" onClick={() => resetDialog.current?.showModal()} disabled={running} className={`${linkQuiet} ms-auto text-sm font-medium max-sm:group-has-[.cm-content:focus]/editor:hidden`}>
             {t("reset")}
           </button>
         </div>
       </div>
+      <ConfirmDialog ref={resetDialog} title={t("resetTitle")} body={t("resetBody")} cancel={t("resetCancel")}>
+        <button type="button" onClick={startAgain} className={buttonDanger}>
+          {t("resetConfirm")}
+        </button>
+      </ConfirmDialog>
       <p className="text-sm text-muted">{t("isolation")}</p>
 
       <TestResults challenge={challenge} running={running} result={result} headingRef={resultsHeading} />

@@ -204,6 +204,7 @@ test("the next interview question and the summary show from their start, below t
 
   await button(page, m.question.showAnswer).tap();
   await button(page, m.mock.finishNow).tap();
+  await button(page, m.mock.finishConfirm).tap();
   await expect(heading).toHaveText(m.mock.summaryTitle);
   await expect.poll(roomAbove).toBeGreaterThan(-1);
   await expect(heading).toBeInViewport();
@@ -232,7 +233,6 @@ test("swiping over the editor scrolls the page down and only the code sideways",
 });
 
 test("everything can be reached with a finger, without hovering", async ({ page }) => {
-  page.on("dialog", (dialog) => dialog.accept());
   const { m } = await openState(page, "ar", { ...question, path: () => "" });
   await button(page, m.nav.menu).tap();
   await page.getByRole("link", { name: m.nav.search }).tap();
@@ -244,6 +244,7 @@ test("everything can be reached with a finger, without hovering", async ({ page 
   await button(page, m.challenge.showSolution).tap();
   await expect(page.getByText(m.challenge.hideSolution)).toBeVisible();
   await button(page, m.challenge.reset).tap();
+  await button(page, m.challenge.resetConfirm).tap();
   await page.locator("details summary").first().tap();
   await expect(page.locator("details pre").first()).toBeVisible();
   await page.goto("/ar/questions/js-equality");

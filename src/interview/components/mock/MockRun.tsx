@@ -10,6 +10,7 @@ import type { MockAnswer, MockRecord, MockSession } from "../../storage/schema";
 import { dataStore } from "../../storage/store";
 import { AnswerPanel } from "../question/AnswerPanel";
 import { QuestionPrompt } from "../question/QuestionPrompt";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { PageColumn } from "../ui/Page";
 import { StepDashes } from "../ui/StepDashes";
 import { buttonPrimary, linkQuiet } from "../ui/styles";
@@ -25,6 +26,7 @@ export function MockRun({ session, onFinish }: { session: MockSession; onFinish:
   const t = useTranslations("mock");
   const tq = useTranslations("question");
   const remaining = useCountdown(session, onFinish);
+  const finishDialog = useRef<HTMLDialogElement>(null);
   const question = getQuestion(session.questionIds[session.index]);
   if (!question) return null;
 
@@ -69,9 +71,14 @@ export function MockRun({ session, onFinish }: { session: MockSession; onFinish:
           </div>
         )}
 
-        <button type="button" onClick={() => finishIfDone(finishMock())} className={`${linkQuiet} mt-9 text-sm font-medium`}>
+        <button type="button" onClick={() => finishDialog.current?.showModal()} className={`${linkQuiet} mt-9 text-sm font-medium`}>
           {t("finishNow")}
         </button>
+        <ConfirmDialog ref={finishDialog} title={t("finishTitle")} body={t("finishBody")} cancel={t("finishCancel")}>
+          <button type="button" onClick={() => finishIfDone(finishMock())} className={buttonPrimary}>
+            {t("finishConfirm")}
+          </button>
+        </ConfirmDialog>
       </div>
     </PageColumn>
   );
