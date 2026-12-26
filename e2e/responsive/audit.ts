@@ -23,7 +23,8 @@ export function auditPage(insets: Insets): Problem[] {
   const MIN_TARGET = 44;
   const MIN_FIELD_TEXT = 16;
   const MIN_TEXT = 12;
-  const MAX_LINE_CHARACTERS = 100;
+  /** Arabic letters are narrower, so a line of the same width has more of them. */
+  const MAX_LINE_CHARACTERS = { rtl: 100, ltr: 90 };
   /** Between spaces. Longer ones, such as the name of a function in large text, may have to break. */
   const WHOLE_WORD = /(?<=^|[\s(])[\p{L}\p{N}\p{M}_$]{2,14}(?=$|[\s.,:;!?)؟،؛])/gu;
   /** Rounding differs between browsers by up to a pixel. */
@@ -211,19 +212,29 @@ export function auditPage(insets: Insets): Problem[] {
   }
 
   function checkLineLength(element: Element) {
-    // Arabic vowel marks take no width.
-    const text = (element.textContent ?? "").trim().replace(/[\u064b-\u065f\u0670]/g, "");
-    if (text.length <= MAX_LINE_CHARACTERS) return;
+    const limit = MAX_LINE_CHARACTERS[getComputedStyle(element).direction as "rtl" | "ltr"];
+    if ((element.textContent ?? "").trim().length <= limit) return;
+    const lines: { middle: number; characters: number }[] = [];
     const range = document.createRange();
-    range.selectNodeContents(element);
-    const lines = new Map<number, number>();
-    for (const rect of range.getClientRects()) {
-      const line = Math.round((rect.top + rect.bottom) / 24);
-      lines.set(line, (lines.get(line) ?? 0) + rect.width);
+    const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      const text = texts.currentNode as Text;
+      // A long value in the test results is data, not a line to read.
+      if (text.parentElement?.closest(".code-wrap")) continue;
+      range.selectNodeContents(text);
+      const parts = [...range.getClientRects()].filter(({ width }) => width > 0);
+      const width = parts.reduce((sum, part) => sum + part.width, 0);
+      // Arabic vowel marks take no width.
+      const characters = text.data.replace(/[\u064b-\u065f\u0670]/g, "").length;
+      for (const part of parts) {
+        const middle = (part.top + part.bottom) / 2;
+        let line = lines.find((line) => Math.abs(line.middle - middle) < part.height / 2);
+        if (!line) lines.push((line = { middle, characters: 0 }));
+        line.characters += (characters * part.width) / width;
+      }
     }
-    const widths = [...lines.values()];
-    const characters = (text.length * Math.max(...widths)) / widths.reduce((sum, width) => sum + width, 0);
-    if (characters > MAX_LINE_CHARACTERS) report("line too long to read", element, `about ${Math.round(characters)} characters`);
+    const longest = Math.max(0, ...lines.map(({ characters }) => characters));
+    if (longest > limit) report("line too long to read", element, `about ${Math.round(longest)} characters`);
   }
 
   visit(dialog ?? document.body, { inCode: false, layer: null, box: null, previewEnd: Infinity });
