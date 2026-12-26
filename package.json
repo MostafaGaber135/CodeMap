@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node scripts/vitest.mjs run",
     "test:e2e": "playwright test",
-    "test:responsive": "playwright test -c playwright.responsive.config.ts"
+    "test:responsive": "playwright test -c playwright.responsive.config.ts",
+    "test:account": "playwright test -c playwright.account.config.ts"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
@@ -20,6 +21,7 @@
     "@codemirror/view": "^6.44.5",
     "@lezer/highlight": "^1.2.5",
     "@lezer/javascript": "^1.5.8",
+    "@supabase/supabase-js": "^2.121.0",
     "next": "^16.5.3",
     "next-intl": "^4.17.5",
     "react": "^19.3.1",
@@ -40,6 +42,6 @@
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22"
   }
 }

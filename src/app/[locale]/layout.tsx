@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import "../globals.css";
 import { localeDirection, routing } from "@/interview/i18n/routing";
 import { SITE_URL } from "@/interview/i18n/metadata";
+import { AccountNotice } from "@/interview/components/account/AccountNotice";
 import { fontVariables } from "@/interview/components/layout/fonts";
 import { KeyboardInset } from "@/interview/components/layout/KeyboardInset";
 import { SiteHeader } from "@/interview/components/layout/SiteHeader";
@@ -68,6 +69,7 @@ export default async function InterviewLayout({
           </a>
           <SiteHeader />
           <StorageNotice />
+          <AccountNotice />
           <main id="main" className="flex-1">
             {children}
           </main>

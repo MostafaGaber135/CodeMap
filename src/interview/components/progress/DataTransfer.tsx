@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useAccount } from "../../account/account";
 import { importData } from "../../storage/actions";
 import { LIMITS } from "../../storage/schema";
 import { dataStore } from "../../storage/store";
@@ -23,6 +24,7 @@ function downloadJson(fileName: string, text: string) {
 /** Export everything as one file, and import (merge) such a file. */
 export function DataTransfer() {
   const t = useTranslations("progress");
+  const signedIn = useAccount().user !== null;
   const input = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
@@ -59,7 +61,7 @@ export function DataTransfer() {
       <h2 id="data-title" className="text-xl font-bold">
         {t("dataTitle")}
       </h2>
-      <p className="mt-2 text-muted">{t("dataIntro")}</p>
+      <p className="mt-2 text-muted">{t(signedIn ? "dataIntroSignedIn" : "dataIntro")}</p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button type="button" onClick={exportFile} className={buttonPrimary}>
           {t("export")}

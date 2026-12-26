@@ -37,8 +37,8 @@ export function InfoArticle({ id }: { id: InfoPageId }) {
     <PageColumn>
       <PageTitle>{page.title[locale]}</PageTitle>
       <RichText text={page.intro[locale]} className="mt-4 text-lg text-muted" />
-      {page.sections.map(({ title, body, list, courses, links }) => (
-        <section key={title.en} className="mt-10">
+      {page.sections.map(({ id, title, body, list, courses, links }) => (
+        <section key={title.en} id={id} className="mt-10 scroll-mt-6">
           <h2 className="text-xl font-bold">{title[locale]}</h2>
           <RichText text={body[locale]} className="mt-2" />
           {list ? (

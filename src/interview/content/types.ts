@@ -56,6 +56,8 @@ export interface InfoLink {
 }
 
 export interface InfoSection {
+  /** For links to this part of the page: /privacy#account. */
+  id?: string;
   title: LocalizedText;
   body: LocalizedText;
   list?: LocalizedText[];

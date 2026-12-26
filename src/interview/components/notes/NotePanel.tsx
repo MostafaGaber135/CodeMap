@@ -2,6 +2,7 @@
 
 import { useId, useRef } from "react";
 import { useTranslations } from "next-intl";
+import { useAccount } from "../../account/account";
 import type { ItemRef } from "../../content";
 import { noteKey } from "../../storage/schema";
 import { iconButton } from "../ui/styles";
@@ -33,6 +34,7 @@ export function NotePanel(item: ItemRef) {
 
 function SideNote({ noteId, label, note }: VariantProps) {
   const t = useTranslations("notes");
+  const signedIn = useAccount().user !== null;
   return (
     <section aria-labelledby={`${noteId}-title`} className="hidden rounded-2xl border border-line bg-surface p-4 lg:block">
       <div className="mb-3 flex items-baseline justify-between gap-2">
@@ -41,7 +43,7 @@ function SideNote({ noteId, label, note }: VariantProps) {
         </h2>
       </div>
       <NoteEditor id={`${noteId}-side`} label={label} rows={6} note={note} />
-      <p className="mt-1 text-xs text-muted">{t("hint")}</p>
+      <p className="mt-1 text-xs text-muted">{t(signedIn ? "hintSignedIn" : "hint")}</p>
     </section>
   );
 }
@@ -50,6 +52,7 @@ function SideNote({ noteId, label, note }: VariantProps) {
 function NoteSheet({ noteId, label, note }: VariantProps) {
   const t = useTranslations("notes");
   const tc = useTranslations("common");
+  const signedIn = useAccount().user !== null;
   const sheet = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   return (
@@ -93,7 +96,7 @@ function NoteSheet({ noteId, label, note }: VariantProps) {
         </div>
         <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-col overflow-y-auto overscroll-contain px-gutter pb-[calc(1rem+max(0px,var(--safe-bottom)-var(--keyboard)))]">
           <NoteEditor id={`${noteId}-sheet`} label={label} rows={8} note={note} />
-          <p className="mt-1 shrink-0 text-xs text-muted">{t("hint")}</p>
+          <p className="mt-1 shrink-0 text-xs text-muted">{t(signedIn ? "hintSignedIn" : "hint")}</p>
         </div>
       </dialog>
     </>
