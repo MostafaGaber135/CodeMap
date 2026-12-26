@@ -16,9 +16,10 @@ Ideas and known gaps. The site does not need any of them to be useful today.
 
 ## Product
 
-- Accounts, so progress follows a learner to another device. The saved document is ready for it: a
-  sync can use the same rule as import, where the newer `updatedAt` wins for each record.
-- A reminder when reviews are due. It needs accounts first.
+- A reminder when reviews are due, for learners who sign in.
+- Verify the brand at Google, so its sign-in page shows "CodeMap" instead of the Supabase address.
+- The account tests need Docker and run by hand. They could run on GitHub too.
+- Netlify also builds this repository. Sign-in is not set up there; it could be disconnected.
 - Notes are plain text only. Formatting, or a code block inside a note, could come later.
 
 ## Technical
